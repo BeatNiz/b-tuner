@@ -33,6 +33,8 @@ En **Clavijero**, toca una clavija para fijar su cuerda o pulsa **Auto** para se
 
 La distribución sigue el encordado. La mandolina muestra cuatro pares, el bajo quinto cinco y el bajo sexto seis. En el banjo de cinco cuerdas, la quinta clavija aparece en el lateral del mástil. El arpa tiene una consola desplazable con sus 26 cuerdas. Para guitarras de seis y siete cuerdas y bajos hay varias disposiciones que puedes elegir según tu instrumento.
 
+**Escuchar y avanzar** activa el micrófono y selecciona la primera cuerda pendiente. Verifica cada cuerda al mantenerse estable dentro de la tolerancia y pasa a la siguiente. Entre dos cuerdas al unísono, apaga la anterior antes de tocar la siguiente. Al completar la ronda, se pausa el micrófono.
+
 ## Afinar de oído
 
 En instrumentos con clavijero, **Afinar de oído** abre la afinación seleccionada. Toca una clavija para escuchar su cuerda. **Anterior**, **Siguiente** y **Repetir tono** permiten recorrerla de oído. **Repetir automáticamente** alterna el tono con una pausa para tocar y comparar. Ajusta la pausa con **−** y **+**, entre 1 y 10 segundos (3 inicialmente). Si eliges otra clavija, la repetición continúa con esa cuerda. **Recorrer cuerdas automáticamente** empieza en la clavija seleccionada e ilumina cada cuerda al sonar. Usa la misma pausa y vuelve a la primera cuerda después de la última. Toca otra clavija para continuar desde ella o pulsa **Detener recorrido** para terminar. La app recuerda la pausa y detiene la reproducción al salir.

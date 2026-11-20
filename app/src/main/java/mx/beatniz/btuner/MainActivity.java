@@ -24,7 +24,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private boolean expanded,vibrate,referenceSound,locked;
     private final PitchTracker tracker=new PitchTracker();
     private TextView objective, stability;
-    private boolean resumeMic;
+    private boolean resumeMic, guidedListening, waitForRelease;
+    private int silentFrames;
     private Catalog.Profile custom;
     private int chipState=-1;
     private long lastVibration;
@@ -87,6 +88,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         referenceSound=prefs.getBoolean("sound",false);
         resumeMic=state!=null && state.getBoolean("listening");
         if(state!=null && state.containsKey("roundKey")){
+            guidedListening=state.getBoolean("guidedListening") && target>0;
+            waitForRelease=state.getBoolean("waitForRelease");
             roundKey=state.getString("roundKey","");
             round.confirmed.or(java.util.BitSet.valueOf(state.getLongArray("roundConfirmed")));
             round.shared.or(java.util.BitSet.valueOf(state.getLongArray("roundShared")));
@@ -192,6 +195,13 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }).show();
     }
     private void render() {
+        if(target==0)guidedListening=false;
+        String profileKey=family+"/"+variant+"/"+tuning+"/"+reference+"/"+tolerance+"/"+java.util.Arrays.toString(profile().notes);
+        if(!profileKey.equals(roundKey)){
+            guidedListening=false;
+            round.reset();
+            roundKey=profileKey;
+        }
         palette=new Appearance(theme,light,day,deep);
         design=DialDesign.forTheme(theme);
         BG=palette.background; PANEL=palette.panel; INK=palette.ink; MUTED=palette.muted; accent=palette.accent;
@@ -245,6 +255,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if(inlineAudio)stretch(ear);
         buttonIcon(ear,"Afinar de oído",R.drawable.ic_ear,accent);
         ear.setOnClickListener(v -> {
+            if(guidedListening)round.interrupt();
             earPanel=new EarPanel();
             earPanel.show();
         });
@@ -261,6 +272,17 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         PegLayout pegs=PegLayout.forInstrument(instrument().name,count,instrument().variants[variant].equals("Eléctrico"));
         headstock=null;
         if(pegs!=null){
+            Button guide=button(bank,guidedListening?"Salir del recorrido":"Escuchar y avanzar",guidedListening?palette.fill:palette.tile,guidedListening?palette.onFill:INK);
+            guide.setOnClickListener(v->{
+                if(guidedListening){selectTarget(target);return;}
+                if(round.confirmed.cardinality()==count)round.reset();
+                target=round.confirmed.nextClearBit(0)+1;
+                guidedListening=true;
+                waitForRelease=false;
+                save();
+                render();
+                if(!listening)action.performClick();
+            });
             String[] layouts=pegs.choices();
             String key=instrument().name.equals("Guitarra") && count==6?"headLayout":"pegLayout/"+family+"/"+variant+"/"+count;
             headLayout=valid(prefs.getInt(key,1),layouts.length);
@@ -285,13 +307,11 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             if(headstock==null)stringRow.addView(chip,lp);else headstock.addView(chip);
             chip.setOnClickListener(v->selectTarget(index));
         }
-        String key=family+"/"+variant+"/"+tuning+"/"+reference+"/"+tolerance+"/"+java.util.Arrays.toString(profile().notes);
-        if(!key.equals(roundKey)){round.reset();roundKey=key;}
         LinearLayout footer=row(bank);
         progress=label(footer,"",13,MUTED);stretch(progress);
         restart=button(footer,"Reiniciar",PANEL,INK);
         restart.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
-        restart.setOnClickListener(v->{round.reset();refreshRound();int current=highlighted;highlighted=-2;highlight(current,chipState);});
+        restart.setOnClickListener(v->{round.reset();if(guidedListening){target=1;waitForRelease=false;save();render();return;}refreshRound();int current=highlighted;highlighted=-2;highlight(current,chipState);});
         refreshRound();
         highlighted=-2; chipState=-1;
         space(page,6); advanced();
@@ -519,7 +539,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             .putInt("tolerance",tolerance).putInt("sensitivity",sensitivity).putInt("smoothing",smoothing)
             .putBoolean("vibrate",vibrate).putBoolean("latinNotes",latinNotes).putBoolean("confirmationSound",confirmationSound).putBoolean("sound",referenceSound).putBoolean("expanded",expanded).apply();
     }
-    private void selectTarget(int index){target=index;save();render();if(referenceSound && target>0)playReference();}
+    private void selectTarget(int index){guidedListening=false;target=index;save();render();if(referenceSound && target>0)playReference();}
     private void settings(){
         String[] options={"Color de luz · "+light.label,"Intensidad · "+(deep?"Oscura":"Clara"),
             "Tema · "+theme.label,"Fondo · "+(day?"Claro":"Oscuro")};
@@ -560,7 +580,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void favorites(){
         boolean has=prefs.contains("favFamily");
         dialog("Perfil favorito").setItems(has?new String[]{"Usar favorito","Guardar perfil actual"}:new String[]{"Guardar perfil actual"},(d,i)->{
-            if(has && i==0){family=prefs.getInt("favFamily",0);variant=prefs.getInt("favVariant",0);tuning=prefs.getInt("favTuning",0);target=0;save();render();}
+            if(has && i==0){guidedListening=false;family=prefs.getInt("favFamily",0);variant=prefs.getInt("favVariant",0);tuning=prefs.getInt("favTuning",0);target=0;save();render();}
             else {prefs.edit().putInt("favFamily",family).putInt("favVariant",variant).putInt("favTuning",tuning).apply();notice("Perfil guardado");}
         }).show();
     }
@@ -940,7 +960,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         meter.setCents(Double.NaN);guidance.setTextColor(INK);
         stability.setVisibility(design==null?View.VISIBLE:View.GONE);
         stability.setText(listening?"Esperando señal":"Micrófono en pausa");
-        guidance.setText(listening?"Toca una sola nota":"Activa el micrófono para afinar");
+        guidance.setText(!listening?"Activa el micrófono para afinar":guidedListening?
+            (waitForRelease?"Apaga la cuerda anterior y toca ":"Toca ")+position(target)+" · "+noteName(profile().notes[target-1]):"Toca una sola nota");
         objective.setText(target==0?"Objetivo automático":targetText(profile().notes[target-1]));
     }
     private void startListening() {
@@ -949,7 +970,12 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void stopListening() { mic.stop(); listening=false; resetFace(); }
     @Override public void failed() { stopListening(); status.setText("Micrófono no disponible"); guidance.setText("Pulsa Activar para reintentar"); }
     @Override public void pitch(double hz,double rms) {
-        if(android.os.SystemClock.elapsedRealtime()<toneEnds)return;
+        if(android.os.SystemClock.elapsedRealtime()<toneEnds || (guidedListening && earPanel!=null))return;
+        if(guidedListening && waitForRelease){
+            silentFrames=hz<=0?silentFrames+1:0;
+            if(silentFrames>=2){waitForRelease=false;clearReading();}
+            return;
+        }
         int bars=(int)Math.max(0,Math.min(5,Math.round(Math.log10(1+rms/35)*2)));
         level.setText("▁▂▃▄▅".substring(0,bars)+"·····".substring(bars));level.setAlpha(1);
         level.setContentDescription("Nivel de entrada "+bars+" de 5");
@@ -967,6 +993,23 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if(round.observe(profile().notes,idx,target==0,stable,inTune,android.os.SystemClock.elapsedRealtime())){
             if(confirmationSound && earPanel==null && !wasConfirmed && round.confirmed.get(idx))playSamples(CHIME,44100,false);
             highlighted=-2;refreshRound();
+            if(guidedListening && round.confirmed.get(idx)){
+                int next=round.confirmed.nextClearBit(0);
+                if(next>=profile().notes.length){
+                    guidedListening=false;
+                    stopListening();
+                    render();
+                    guidance.setText("✓ Ronda completa");
+                }else{
+                    waitForRelease=profile().notes[next]==goal;
+                    silentFrames=0;
+                    target=next+1;
+                    save();
+                    tracker.reset();
+                    clearReading();
+                }
+                return;
+            }
         }
         highlight(idx,stable?(inTune?2:cents<0?1:3):0);
         long now=android.os.SystemClock.elapsedRealtime();
@@ -993,6 +1036,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         else status.setText("Permite el micrófono en los ajustes de la app");
     }
     @Override protected void onSaveInstanceState(Bundle state){
+        state.putBoolean("guidedListening",guidedListening);
+        state.putBoolean("waitForRelease",waitForRelease);
         state.putString("roundKey",roundKey);
         state.putLongArray("roundConfirmed",round.confirmed.toLongArray());
         state.putLongArray("roundShared",round.shared.toLongArray());
