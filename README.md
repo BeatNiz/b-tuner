@@ -41,11 +41,11 @@ En **Auto**, si la señal alterna entre dos cuerdas, se mantiene el objetivo y a
 
 ## Afinar de oído
 
-En instrumentos con clavijero, **Afinar de oído** abre la afinación seleccionada. Toca una clavija para escuchar su cuerda. **Anterior**, **Siguiente** y **Repetir tono** permiten recorrerla de oído. **Repetir automáticamente** alterna el tono con una pausa para tocar y comparar. Ajusta la pausa con **−** y **+**, entre 1 y 10 segundos (3 inicialmente). Si eliges otra clavija, la repetición continúa con esa cuerda. **Recorrer cuerdas automáticamente** empieza en la clavija seleccionada e ilumina cada cuerda al sonar. Usa la misma pausa y vuelve a la primera cuerda después de la última. Toca otra clavija para continuar desde ella o pulsa **Detener recorrido** para terminar. La app recuerda la pausa y detiene la reproducción al salir.
+En instrumentos con clavijero, **Afinar de oído** abre la afinación seleccionada. Toca una clavija para escuchar su cuerda. **Anterior**, **Siguiente** y **Tocar esta nota** permiten recorrerla de oído. **Repetir cuerda** alterna el tono con una pausa para tocar y comparar. Ajusta la pausa con **−** y **+**, entre 1 y 10 segundos (3 inicialmente). Si eliges otra clavija, la repetición continúa con esa cuerda. **Recorrer cuerdas** empieza en la clavija seleccionada e ilumina cada cuerda al sonar. Usa la misma pausa y vuelve a la primera cuerda después de la última. Toca otra clavija para continuar desde ella o pulsa **Parar recorrido** para terminar. La app recuerda la pausa y detiene la reproducción al salir.
 
 Para elegir un tono libre, pulsa **Cambiar a tono libre** cuando aparezca el clavijero, elige la nota y la octava (A0–C8) y toca **Reproducir tono**. El tono usa el La4 configurado y suena hasta pulsar **Detener tono**, cerrar el apartado o salir de la app. Puedes cambiar la nota mientras suena. La selección se recuerda al volver y funciona con el micrófono apagado.
 
-En **Afinar de oído → Recorrer afinación**, se reproduce la primera posición (o el objetivo manual actual). Usa **Anterior**, **Repetir tono** y **Siguiente** para escuchar cada posición del perfil en orden.
+En **Afinar de oído → Recorrer afinación**, se reproduce la primera posición (o el objetivo manual actual). Usa **Anterior**, **Tocar esta nota** y **Siguiente** para escuchar cada posición del perfil en orden.
 
 Con el micrófono activo, una lectura estable dentro de la tolerancia durante 0.4 segundos deja una marca ✓. Una lectura estable fuera de tolerancia retira la marca de esa posición. En automático, ≈ identifica una altura compartida por varias cuerdas; selecciona cada cuerda en manual para verificarla por separado. **Reiniciar** borra la ronda actual.
 

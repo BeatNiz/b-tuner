@@ -751,7 +751,12 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         private final android.media.AudioManager.OnAudioFocusChangeListener focus=change->{if(change<0)stop();};
         private int midi=Math.max(21,Math.min(108,prefs.getInt("earNote",target>0?profile().notes[target-1]:69)));
         private boolean playing;
-        private TextView frequency,octave,stepLabel;
+        private TextView pitchLabel,frequency,phaseLabel,octave,stepLabel;
+        private boolean sounding;
+        private final Runnable finishPulse=()->{
+            sounding=false;
+            showPhase();
+        };
         private LinearLayout freeKeys,steps;
         private Button mode,previous,next;
         private Headstock referencePegs;
@@ -770,17 +775,26 @@ public final class MainActivity extends Activity implements MicInput.Listener {
 
         void show(){
             stopTone();
+            LinearLayout panel=column();
+            panel.setBackgroundColor(PANEL);
+            LinearLayout readout=row(panel);
+            pad(readout,16,6);
+            readout.setBackgroundColor(palette.tile);
+            pitchLabel=label(readout,"",46,INK);
+            pitchLabel.setIncludeFontPadding(false);
+            pitchLabel.setTypeface(design==null?Typeface.DEFAULT_BOLD:design.title);
+            LinearLayout metrics=column();weight(readout,metrics);
+            metrics.setGravity(Gravity.END);
+            frequency=label(metrics,"",18,INK);
+            frequency.setGravity(Gravity.END);frequency.setFontFeatureSettings("tnum");
+            phaseLabel=label(metrics,"",14,accent);phaseLabel.setGravity(Gravity.END);
             ScrollView scroll=new ScrollView(MainActivity.this);
+            panel.addView(scroll,-1,-2);
             LinearLayout body=column();
             scroll.addView(body);
-            pad(body,16,12);
-            body.setBackgroundColor(PANEL);
-            frequency=label(body,"",23,INK);
-            frequency.setGravity(Gravity.CENTER);
-            mode=button(body,"",palette.tile,INK);
-            mode.setOnClickListener(v->{stop();stopTone();guided=!guided;if(guided)playStep();else refresh();});
+            pad(body,12,8);
             steps=column();body.addView(steps,-1,-2);
-            stepLabel=label(steps,"",16,INK);stepLabel.setGravity(Gravity.CENTER);pad(stepLabel,4,8);
+            stepLabel=label(steps,"",15,MUTED);stepLabel.setGravity(Gravity.CENTER);pad(stepLabel,4,8);
             PegLayout layout=PegLayout.forInstrument(instrument().name,profile().notes.length,instrument().variants[variant].equals("Eléctrico"));
             if(layout!=null){
                 guided=true;
@@ -794,25 +808,35 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             }
             LinearLayout nav=row(steps);
             previous=button(nav,"Anterior",palette.tile,INK);stretch(previous);
+            nav.addView(new View(MainActivity.this),dp(6),1);
             next=button(nav,"Siguiente",palette.tile,INK);stretch(next);
             previous.setOnClickListener(v->{step--;playStep();});
             next.setOnClickListener(v->{step++;playStep();});
             if(referencePegs!=null){
-                repeat=button(steps,"",palette.tile,INK);
+                space(steps,6);
+                boolean inline=getResources().getConfiguration().screenWidthDp>=350 &&
+                    getResources().getConfiguration().fontScale<=1.15f;
+                LinearLayout sequences=inline?row(steps):steps;
+                repeat=button(sequences,"",palette.tile,INK);
+                if(inline){stretch(repeat);sequences.addView(new View(MainActivity.this),dp(6),1);}
                 repeat.setOnClickListener(v->toggleSequence(EarSequence.REPEAT));
-                walk=button(steps,"",palette.tile,INK);
+                walk=button(sequences,"",palette.tile,INK);
+                if(inline)stretch(walk);
                 walk.setOnClickListener(v->toggleSequence(EarSequence.WALK));
+                space(steps,6);
                 LinearLayout timing=row(steps);
+                timing.setBackground(background(palette.tile,12));
                 shorter=button(timing,"−",palette.tile,INK);
+                shorter.setLayoutParams(new LinearLayout.LayoutParams(dp(52),-2));
                 shorter.setContentDescription("Acortar pausa");
                 pauseLabel=label(timing,"",16,INK);
                 stretch(pauseLabel);
                 pauseLabel.setGravity(Gravity.CENTER);
                 longer=button(timing,"+",palette.tile,INK);
+                longer.setLayoutParams(new LinearLayout.LayoutParams(dp(52),-2));
                 longer.setContentDescription("Alargar pausa");
                 shorter.setOnClickListener(v->setPause(pauseSeconds-1));
                 longer.setOnClickListener(v->setPause(pauseSeconds+1));
-                updateRepeatControls();
             }
             freeKeys=column();body.addView(freeKeys,-1,-2);
             label(freeKeys,"Nota",14,MUTED);
@@ -826,7 +850,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                     key.setOnClickListener(v->select(midi/12*12+pitch));
                 }
             }
-            space(body,8);
+            space(freeKeys,8);
             LinearLayout register=row(freeKeys);
             lower=button(register,"−",palette.tile,INK);
             stretch(lower); lower.setContentDescription("Bajar octava");
@@ -845,8 +869,11 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 if(!playing)audio.abandonAudioFocus(focus);
                 refresh();
             });
+            space(body,6);
+            mode=button(body,"",PANEL,INK);
+            mode.setOnClickListener(v->{stop();stopTone();guided=!guided;if(guided)playStep();else refresh();});
             refresh();
-            window=dialog("Afinar de oído").setView(scroll).setNegativeButton("Cerrar",null).create();
+            window=dialog("Afinar de oído").setView(panel).setNegativeButton("Cerrar",null).create();
             window.setOnDismissListener(d->{stop();stopTone();earPanel=null;});
             window.show();
         }
@@ -875,6 +902,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 stop();
                 return;
             }
+            sounding=true;
+            showPhase();
+            timer.removeCallbacks(finishPulse);
+            timer.postDelayed(finishPulse,REFERENCE_TONE_MS);
             lastToneStart=android.os.SystemClock.uptimeMillis();
             if(sequence!=EarSequence.OFF)scheduleRepeat();
         }
@@ -911,32 +942,49 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }
 
         private void updateRepeatControls(){
-            repeat.setText(sequence==EarSequence.REPEAT?"Detener repetición":"Repetir automáticamente");
-            repeat.setSelected(sequence==EarSequence.REPEAT);
-            walk.setText(sequence==EarSequence.WALK?"Detener recorrido":"Recorrer cuerdas automáticamente");
-            walk.setSelected(sequence==EarSequence.WALK);
+            styleSequence(repeat,EarSequence.REPEAT,"Repetir cuerda","Parar repetición");
+            styleSequence(walk,EarSequence.WALK,"Recorrer cuerdas","Parar recorrido");
             pauseLabel.setText("Pausa: "+pauseSeconds+" s");
             shorter.setEnabled(pauseSeconds>1);
             longer.setEnabled(pauseSeconds<MAX_PAUSE_SECONDS);
+        }
+        private void styleSequence(Button button,EarSequence option,String start,String stop){
+            boolean active=sequence==option;
+            button.setSelected(active);
+            button.setBackground(background(active?palette.fill:palette.tile,12));
+            button.setTextColor(active?palette.onFill:INK);
+            if(active)buttonIcon(button,stop,R.drawable.ic_stop,palette.onFill);
+            else{button.setText(start);button.setContentDescription(start);}
+        }
+        private void showPhase(){
+            boolean audible=guided?sounding:playing;
+            phaseLabel.setText(audible?"●  Sonando":sequence!=EarSequence.OFF?"Pausa · toca y compara":"En espera");
+            phaseLabel.setTextColor(audible?accent:MUTED);
+            if(!guided || referencePegs==null)return;
+            for(int i=0;i<referencePegs.getChildCount();i++){
+                TextView peg=(TextView)referencePegs.getChildAt(i);
+                boolean active=i==step;
+                boolean lit=active && sounding;
+                peg.setSelected(active);
+                peg.setTextColor(lit?palette.onFill:active?accent:INK);
+                GradientDrawable surface=background(lit?palette.fill:palette.tile,9);
+                if(active)surface.setStroke(dp(2),accent);
+                peg.setBackground(surface);
+            }
         }
         private void refresh(){
             mode.setText(guided?"Cambiar a tono libre":referencePegs!=null?"Volver al clavijero":"Recorrer afinación");
             steps.setVisibility(guided?View.VISIBLE:View.GONE);
             freeKeys.setVisibility(guided?View.GONE:View.VISIBLE);
+            int keyMidi=guided?profile().notes[step]:midi;
+            pitchLabel.setText(noteName(keyMidi));
+            frequency.setText(String.format(Locale.getDefault(),"%.2f Hz",PitchTracker.frequency(keyMidi,reference)));
+            showPhase();
             if(guided){
-                int key=profile().notes[step];
-                frequency.setText(String.format(Locale.getDefault(),"%s  ·  %.2f Hz",noteName(key),PitchTracker.frequency(key,reference)));
                 stepLabel.setText(profile().title(latinNotes)+" · "+position(step+1)+" ("+(step+1)+"/"+profile().notes.length+")");
                 if(referencePegs!=null){
                     updateRepeatControls();
                     referencePegs.select(step);
-                    for(int i=0;i<referencePegs.getChildCount();i++){
-                        TextView peg=(TextView)referencePegs.getChildAt(i);
-                        boolean active=i==step;
-                        peg.setSelected(active);
-                        peg.setTextColor(active?palette.onFill:INK);
-                        peg.setBackground(background(active?palette.fill:palette.tile,9));
-                    }
                     if(referencePegs.harp()){
                         View peg=referencePegs.getChildAt(step);
                         HorizontalScrollView rail=(HorizontalScrollView)referencePegs.getParent();
@@ -944,10 +992,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                     }
                 }
                 previous.setEnabled(step>0);next.setEnabled(step+1<profile().notes.length);
-                buttonIcon(play,"Repetir tono",R.drawable.ic_play,palette.onFill);
+                buttonIcon(play,"Tocar esta nota",R.drawable.ic_play,palette.onFill);
                 return;
             }
-            frequency.setText(String.format(Locale.getDefault(),"%s  ·  %.2f Hz",noteName(midi),PitchTracker.frequency(midi,reference)));
             octave.setText("Octava "+(midi/12-1));
             for(int i=0;i<notes.length;i++){
                 int key=midi/12*12+i;
@@ -964,11 +1011,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }
         private void stop(){
             timer.removeCallbacks(repeatTick);
-            if(!playing && sequence==EarSequence.OFF)return;
+            timer.removeCallbacks(finishPulse);
+            boolean focused=playing || sequence!=EarSequence.OFF;
+            if(!focused && !sounding)return;
+            sounding=false;
             sequence=EarSequence.OFF;
             playing=false;
             stopTone();
-            audio.abandonAudioFocus(focus);
+            if(focused)audio.abandonAudioFocus(focus);
             refresh();
         }
     }
