@@ -14,7 +14,9 @@ final class Appearance {
         EL_BOHEMIO("El Bohemio",0xff070e28,0xff101e48,0xff172e62,0xff4269c6,
             0xffedf3ff,0xffffffff,0xffe4edff,0xff92afe6),
         CENTAUROS_Y_CAUDILLOS("Centauros y Caudillos",0xff0b1717,0xff152a2a,0xff203b39,0xff688884,
-            0xfff1e7d4,0xfffff8e9,0xffe9dfca,0xffa49177);
+            0xfff1e7d4,0xfffff8e9,0xffe9dfca,0xffa49177),
+        LOCOMOTION_LADTH("Locomotion - LADTH",0xff101116,0xff1d1e27,0xff2c2c3a,0xff696783,
+            0xffefedf5,0xfffdfbff,0xffe6e4ee,0xff9692aa);
         final String label;
         final int background,panel,tile,border;
         final int dayBackground,dayPanel,dayTile,dayBorder;
@@ -33,7 +35,8 @@ final class Appearance {
         AZUL("Azul",0xff9bbdff,0xff325eaf), VIOLETA("Violeta",0xffc1a1ff,0xff6635a2),
         MAGENTA("Magenta",0xffff9be3,0xff9b277e), MARRON("Marrón",0xffd7b399,0xff674632),
         BLANCO("Blanco",0xffffffff,0xffc9cacc), GRIS("Gris",0xffb4bac2,0xff535b65),
-        NEGRO("Negro",0xff53565c,0xff17191d), AZUL_ELECTRICO("Azul eléctrico",0xff2455ff,0xff123bc2);
+        NEGRO("Negro",0xff53565c,0xff17191d), AZUL_ELECTRICO("Azul eléctrico",0xff2455ff,0xff123bc2),
+        LIMA("Lima",0xffcfff43,0xff647e12);
         final String label;final int bright,deep;
         Light(String label,int bright,int deep){this.label=label;this.bright=bright;this.deep=deep;}
     }
@@ -47,7 +50,10 @@ final class Appearance {
         panel=day?theme.dayPanel:theme.panel;
         tile=day?theme.dayTile:theme.tile;
         border=day?theme.dayBorder:theme.border;
-        if(theme==Theme.CENTAUROS_Y_CAUDILLOS){
+        if(theme==Theme.LOCOMOTION_LADTH){
+            ink=day?0xff211f30:0xfffaf8ff;
+            muted=day?0xff514f64:0xffc9c5d8;
+        }else if(theme==Theme.CENTAUROS_Y_CAUDILLOS){
             ink=day?0xff192d2b:0xfffff1d1;
             muted=day?0xff4a5954:0xffc4cec0;
         }else if(theme==Theme.EL_BOHEMIO){

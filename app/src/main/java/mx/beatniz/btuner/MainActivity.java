@@ -84,13 +84,27 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         button.setBackground(background(color,12)); button.setMinHeight(dp(48));
         parent.addView(button,-1,-2); return button;
     }
-    private int themeIcon(int standard,int astro,int centauro,int bohemio,int caudillos){
+    private enum HeaderArt {
+        STANDARD(R.drawable.ic_pick,R.drawable.ic_favorite,R.drawable.ic_fork,R.drawable.ic_settings),
+        ASTRO(R.drawable.ic_pick,R.drawable.astro_star,R.drawable.astro_reference,R.drawable.astro_settings),
+        CENTAURO(R.drawable.centauro_wordmark,R.drawable.centauro_star,R.drawable.centauro_reference,R.drawable.centauro_settings),
+        BOHEMIO(R.drawable.bohemio_emblem,R.drawable.bohemio_heart,R.drawable.bohemio_reference,R.drawable.bohemio_settings),
+        CAUDILLOS(R.drawable.cyc_stamp,R.drawable.cyc_favorite,R.drawable.cyc_tone,R.drawable.cyc_controls),
+        LADTH(R.drawable.ladth_monogram,R.drawable.ladth_favorite,R.drawable.ladth_reference,R.drawable.ladth_controls);
+
+        final int logo,favorite,reference,settings;
+        HeaderArt(int logo,int favorite,int reference,int settings){
+            this.logo=logo;this.favorite=favorite;this.reference=reference;this.settings=settings;
+        }
+    }
+    private HeaderArt headerArt(){
         switch(theme){
-            case CENTAUROS_Y_CAUDILLOS: return caudillos;
-            case EL_BOHEMIO: return bohemio;
-            case EL_CENTAURO: return centauro;
-            case ASTRO_SKULL: return astro;
-            default: return standard;
+            case LOCOMOTION_LADTH: return HeaderArt.LADTH;
+            case CENTAUROS_Y_CAUDILLOS: return HeaderArt.CAUDILLOS;
+            case EL_BOHEMIO: return HeaderArt.BOHEMIO;
+            case EL_CENTAURO: return HeaderArt.CENTAURO;
+            case ASTRO_SKULL: return HeaderArt.ASTRO;
+            default: return HeaderArt.STANDARD;
         }
     }
     private void render() {
@@ -107,29 +121,30 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         LinearLayout header=row(page);
         boolean centauro=theme==Appearance.Theme.EL_CENTAURO;
         boolean bohemio=theme==Appearance.Theme.EL_BOHEMIO;
-        boolean caudillos=theme==Appearance.Theme.CENTAUROS_Y_CAUDILLOS;
-        boolean themedHeader=caudillos || bohemio || centauro || theme==Appearance.Theme.ASTRO_SKULL;
+        HeaderArt art=headerArt();
+        boolean ladth=art==HeaderArt.LADTH;
+        boolean themedHeader=art!=HeaderArt.STANDARD;
         ImageView logo=new ImageView(this);
-        logo.setImageResource(themeIcon(R.drawable.ic_pick,R.drawable.ic_pick,R.drawable.centauro_wordmark,R.drawable.bohemio_emblem,R.drawable.cyc_stamp));
-        if(!bohemio && !caudillos)logo.setColorFilter(centauro?INK:accent);
+        logo.setImageResource(art.logo);
+        if(centauro || art==HeaderArt.ASTRO || art==HeaderArt.STANDARD)logo.setColorFilter(centauro?INK:accent);
         header.addView(logo,dp(centauro?56:40),dp(centauro?56:40));
         LinearLayout branding=column(); weight(header,branding); pad(branding,8,0);
         bold(label(branding,"B-Tuner",23,INK)); label(branding,themedHeader?theme.label:"Afinador de instrumentos",12,themedHeader?accent:MUTED);
-        icon(header,themeIcon(R.drawable.ic_favorite,R.drawable.astro_star,R.drawable.centauro_star,R.drawable.bohemio_heart,R.drawable.cyc_favorite),"Favorito",this::favorites);
-        icon(header,themeIcon(R.drawable.ic_fork,R.drawable.astro_reference,R.drawable.centauro_reference,R.drawable.bohemio_reference,R.drawable.cyc_tone),"Tocar nota de referencia",this::playReference);
-        icon(header,themeIcon(R.drawable.ic_settings,R.drawable.astro_settings,R.drawable.centauro_settings,R.drawable.bohemio_settings,R.drawable.cyc_controls),"Ajustes de apariencia",this::settings);
+        icon(header,art.favorite,"Favorito",this::favorites);
+        icon(header,art.reference,"Tocar nota de referencia",this::playReference);
+        icon(header,art.settings,"Ajustes de apariencia",this::settings);
         space(page,10);
         LinearLayout face=card(page); LinearLayout top=row(face);
         status=label(top,"",12,accent); stretch(status);
-        if(bohemio){
+        if(bohemio || ladth){
             ImageView signature=new ImageView(this);
-            signature.setImageResource(R.drawable.bohemio_corazon);
-            signature.setColorFilter(day?0xff1745da:0xffffffff);
-            signature.setContentDescription("Corazón");
+            signature.setImageResource(ladth?R.drawable.ladth_wordmark:R.drawable.bohemio_corazon);
+            signature.setColorFilter(ladth?(day?0xff5a4898:0xffc6b9ff):(day?0xff1745da:0xffffffff));
+            signature.setContentDescription(ladth?"LADTH":"Corazón");
             top.addView(signature,dp(84),dp(26));
         }
         level=label(top,"",12,accent);
-        if(bohemio){stretch(level);level.setGravity(Gravity.END);}
+        if(bohemio || ladth){stretch(level);level.setGravity(Gravity.END);}
         FrameLayout dial=new FrameLayout(this); face.addView(dial,-1,dp(185));
         meter=new Meter(this,palette,tolerance,theme); dial.addView(meter,-1,-1);
         LinearLayout values=column(); values.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);

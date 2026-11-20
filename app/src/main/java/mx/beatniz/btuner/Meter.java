@@ -16,6 +16,10 @@ final class Meter extends View {
         boolean astro=theme==Appearance.Theme.ASTRO_SKULL;
         boolean bohemio=theme==Appearance.Theme.EL_BOHEMIO;
         switch(theme){
+            case LOCOMOTION_LADTH:
+                chart=context.getDrawable(R.drawable.ladth_trails).mutate();
+                badge=context.getDrawable(R.drawable.ladth_disc);
+                break;
             case CENTAUROS_Y_CAUDILLOS:
                 chart=context.getDrawable(R.drawable.cyc_riffs).mutate();
                 badge=context.getDrawable(R.drawable.cyc_guitarist);
@@ -39,7 +43,7 @@ final class Meter extends View {
         if(chart!=null){
             chart.setTint(palette.accent); chart.setAlpha(palette.day?112:140);
             chart.setBounds(-175,-209,175,-76);
-            if(bohemio || theme==Appearance.Theme.CENTAUROS_Y_CAUDILLOS)badge.setBounds(-122,-100,-48,-26);
+            if(bohemio || theme==Appearance.Theme.CENTAUROS_Y_CAUDILLOS || theme==Appearance.Theme.LOCOMOTION_LADTH)badge.setBounds(-122,-100,-48,-26);
             else badge.setBounds(-116,-94,-51,-29);
         }
         if(orbit!=null){
