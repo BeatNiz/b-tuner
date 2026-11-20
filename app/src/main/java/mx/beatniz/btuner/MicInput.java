@@ -17,6 +17,8 @@ final class MicInput {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private volatile int generation;
     private volatile double minimumRms=35;
+    private volatile double targetHz;
+    void setTarget(double hz){targetHz=hz;}
     void setSensitivity(int value) {
         minimumRms=35*Math.pow(20,(100-value)/100.0);
     }
@@ -66,8 +68,9 @@ final class MicInput {
                 double energy=0;
                 for(short sample:samples) energy+=(double)sample*sample;
                 double rms=Math.sqrt(energy/samples.length);
-                double hz=rms>=minimumRms?detector.frequency(samples):0;
-                ui.post(() -> { if (generation == id) listener.pitch(hz,rms); });
+                double expected=targetHz;
+                double hz=rms>=minimumRms?detector.frequency(samples,expected):0;
+                ui.post(() -> { if (generation == id && expected==targetHz) listener.pitch(hz,rms); });
             }
 
         } finally {

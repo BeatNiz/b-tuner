@@ -270,6 +270,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         space(bank,6);
         int count=profile().notes.length;
         PegLayout pegs=PegLayout.forInstrument(instrument().name,count,instrument().variants[variant].equals("Eléctrico"));
+        updateMicTarget(pegs!=null);
         headstock=null;
         if(pegs!=null){
             Button guide=button(bank,guidedListening?"Salir del recorrido":"Escuchar y avanzar",guidedListening?palette.fill:palette.tile,guidedListening?palette.onFill:INK);
@@ -964,6 +965,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             (waitForRelease?"Apaga la cuerda anterior y toca ":"Toca ")+position(target)+" · "+noteName(profile().notes[target-1]):"Toca una sola nota");
         objective.setText(target==0?"Objetivo automático":targetText(profile().notes[target-1]));
     }
+    private void updateMicTarget(boolean hasStrings){
+        mic.setTarget(hasStrings && target>0?PitchTracker.frequency(profile().notes[target-1],reference):0);
+    }
     private void startListening() {
         mic.setSensitivity(sensitivity);resumeMic=false;listening=true; resetFace(); mic.start(this);
     }
@@ -1004,6 +1008,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                     waitForRelease=profile().notes[next]==goal;
                     silentFrames=0;
                     target=next+1;
+                    updateMicTarget(true);
                     save();
                     tracker.reset();
                     clearReading();

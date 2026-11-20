@@ -43,6 +43,26 @@ public class PitchDetectorTest {
             assertEquals(0,PitchTracker.cents(detector.frequency(frame),hz),3);
         }
     }
+    @Test public void distinguishesWeakLowBFromActualUpperOctaveWithLowBSelected(){
+        PitchDetector detector=new PitchDetector();
+        for(int reference:new int[]{432,440,446}){
+            double target=PitchTracker.frequency(23,reference);
+            for(int cents:new int[]{-35,0,27})for(boolean higher:new boolean[]{false,true}){
+                double actual=target*(higher?2:1)*Math.pow(2,cents/1200.0);
+                for(int frame=0;frame<8;frame++){
+                    short[] samples=new short[PitchDetector.FRAME];
+                    for(int i=0;i<samples.length;i++){
+                        double t=(i+frame*samples.length)/(double)PitchDetector.RATE;
+                        double phase=2*Math.PI*actual*t;
+                        double signal=higher?Math.sin(phase)+.3*Math.sin(2*phase+.4):
+                            .025*Math.sin(phase)+Math.sin(2*phase+.4);
+                        samples[i]=(short)(12000*Math.exp(-.4*t)*signal);
+                    }
+                    assertEquals(0,PitchTracker.cents(detector.frequency(samples,target),actual),3);
+                }
+            }
+        }
+    }
     @Test public void separatesMeasuredNoteFromManualAndAutomaticTargets(){
         for(int reference:new int[]{430,440,450}){
             double e4=PitchTracker.frequency(64,reference);

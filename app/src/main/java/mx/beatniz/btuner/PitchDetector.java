@@ -5,6 +5,9 @@ final class PitchDetector {
     static final int RATE = 44100, FRAME = 4096;
     private final double[] raw = new double[1801];
     double frequency(short[] samples) {
+        return frequency(samples,0);
+    }
+    double frequency(short[] samples,double targetHz) {
         double energy = 0;
         for (short sample : samples) energy += (double) sample * sample;
         if (energy < samples.length * 35.0 * 35.0) return 0;
@@ -30,6 +33,15 @@ final class PitchDetector {
                 // must repeat the waveform substantially better than that first period.
                 period=refine(samples,period);
                 double residual = residual(samples, period);
+                // When the selected string is an octave below, look for alternating
+                // cycles. A genuine upper note already repeats at the shorter period.
+                double doubled=period*2;
+                if(targetHz>0 && doubled<raw.length-2 &&
+                        Math.abs(PitchTracker.cents(RATE/doubled,targetHz))<=120 &&
+                        residual>energy*0.000035){
+                    double longer=refine(samples,doubled);
+                    if(residual(samples,longer)<0.25*residual)return RATE/longer;
+                }
                 if (residual > energy * 0.0025) {
                     for (int multiple=2; multiple<=3 && period*multiple<raw.length-2; multiple++) {
                         double longer=refine(samples,period*multiple);

@@ -33,6 +33,8 @@ En **Clavijero**, toca una clavija para fijar su cuerda o pulsa **Auto** para se
 
 La distribución sigue el encordado. La mandolina muestra cuatro pares, el bajo quinto cinco y el bajo sexto seis. En el banjo de cinco cuerdas, la quinta clavija aparece en el lateral del mástil. El arpa tiene una consola desplazable con sus 26 cuerdas. Para guitarras de seis y siete cuerdas y bajos hay varias disposiciones que puedes elegir según tu instrumento.
 
+En modo manual y en el recorrido guiado, el detector usa la cuerda seleccionada para comprobar posibles errores de octava. Si predomina el segundo armónico, compara cómo se repite la señal a ambos períodos y conserva la desviación medida en cents.
+
 **Escuchar y avanzar** activa el micrófono y selecciona la primera cuerda pendiente. Verifica cada cuerda al mantenerse estable dentro de la tolerancia y pasa a la siguiente. Entre dos cuerdas al unísono, apaga la anterior antes de tocar la siguiente. Al completar la ronda, se pausa el micrófono.
 
 ## Afinar de oído
