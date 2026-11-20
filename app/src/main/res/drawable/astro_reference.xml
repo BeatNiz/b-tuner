@@ -1,7 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeAlpha="1" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M7.5,3v6.3a4.5,4.5 0,0 0,9 0V3 M12,14v6 M10,21h4"/>
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.2" android:strokeAlpha="0.65" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M4.3,5.4v3.5 M19.7,5.4v3.5"/>
+    <!-- Squared tuning fork seated in a two-piece ferrule. -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M7.3,3 V9.6 Q7.3,14.2 12,14.2 Q16.7,14.2 16.7,9.6 V3 M12,14.4 V19.6"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M9.3,19.2 H14.7 V21.8 H9.3 Z"/>
+    <path android:strokeColor="#FFFFFF" android:strokeAlpha=".58" android:strokeWidth="1.25" android:strokeLineCap="round"
+        android:pathData="M4,4.2 V8.3 M20,4.2 V8.3 M10,16.3 H14"/>
 </vector>

@@ -11,7 +11,7 @@ final class Appearance {
             R.drawable.grafito_favorite,R.drawable.grafito_tone,R.drawable.grafito_controls,
             0xff101115,0xff191b21,0xff282b33,0xff575a62,
             0xfff0f1f5,0xfffdfdff,0xffe5e7ed,0xff999eaa),
-        ASTRO_SKULL("Astro Skull",R.drawable.brand_astro_skull,R.drawable.watermark_astro,R.mipmap.launcher_astro_skull,R.style.Launch_astro_skull,R.style.Launch_astro_skull_day,
+        ASTRO_SKULL("Astro Skull",R.drawable.brand_astro_skull,0,R.mipmap.launcher_astro_skull,R.style.Launch_astro_skull,R.style.Launch_astro_skull_day,
             R.drawable.astro_star,R.drawable.astro_reference,R.drawable.astro_settings,
             0xff090a0b,0xff151719,0xff212427,0xff555a5e,
             0xffe1e2df,0xfff2f2ee,0xffe0e2df,0xff858b8b),

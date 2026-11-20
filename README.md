@@ -73,7 +73,7 @@ Los temas utilizan una aguja con pivote y una escala de −50 a +50 cents. Un ar
 | --- | --- |
 | Bosque | Esmalte verde, escala de instrumento de campo y pivote de latón. |
 | Grafito | Acero cepillado, ranuras mecanizadas y cifras monoespaciadas. |
-| Astro Skull | Carcasa negra, bisel de titanio y calavera grabada bajo el visor. El violeta queda en los detalles del emblema y de la escala. |
+| Astro Skull | Casco de grafito con calavera tras el visor y una luna en segundo plano. Carátula de carbón o gris cerámico, metal cepillado, ranuras biseladas y controles de navegación espacial. |
 | El Centauro | Cobre, esmalte carmín y cuernos grabados en las esquinas. |
 | BLSC | Laca azul, filetes escalonados y lectura en cursiva. |
 | CyC | Metal estriado, remates dorados y chevrones que retoman el monograma. |

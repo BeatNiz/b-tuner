@@ -13,7 +13,7 @@ import android.graphics.Typeface;
 final class AnalogDial {
     private static final int[] MARKS={-50,-25,-10,0,10,25,50};
     private static final String[] LABELS={"−50","−25","−10","0","+10","+25","+50"};
-    private static final float CX=160,CY=131,R=104,DEGREES_PER_CENT=1.39f;
+    private static final float CX=160,CY=131,SCALE_RADIUS=104,DEGREES_PER_CENT=1.39f;
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path needle=new Path(),glass=new Path();
     private final Path collar=new Path(),incisions=new Path();
@@ -22,6 +22,7 @@ final class AnalogDial {
     private final Shader enamel,metal,paper,glassLight,cap,lamp;
 
     private final android.graphics.drawable.Drawable etching;
+    private final android.graphics.drawable.Drawable moon;
     private final DialWatermark watermark;
     private final DialLight lightGuide;
     private final Path engraving=new Path();
@@ -44,7 +45,7 @@ final class AnalogDial {
             default: trim=0xffbbaa83;
         }
         watermark=colors.theme.watermark==0?null:new DialWatermark(context,colors,trim);
-        lightGuide=new DialLight(colors,R-18,50*DEGREES_PER_CENT);
+        lightGuide=new DialLight(colors,SCALE_RADIUS-18,50*DEGREES_PER_CENT);
         brass=colors.bosque?(day?0xff80602e:0xffc8ad75):Appearance.mix(trim,ink,.38);
         metal=colors.bosque?wash(0,144,0xffa5a698,0xff555c54,0xff303c34,0xff878c7c):
             wash(0,144,Appearance.mix(trim,Color.WHITE,.45),trim,Appearance.mix(trim,Color.BLACK,.73),trim);
@@ -53,10 +54,21 @@ final class AnalogDial {
         paper=colors.bosque?(day?wash(6,137,0xffb9b69e,0xffede7ce,0xffe4dfc6,0xffd1cbb0)
             :wash(6,137,0xff283a31,0xff44574b,0xff394b40,0xff293c32)):
             wash(6,137,colors.tile,Appearance.mix(colors.panel,trim,day?.22:.33),colors.panel,colors.tile);
+        if(design==DialDesign.ORBIT){
+            moon=context.getDrawable(R.drawable.astro_moon).mutate();
+            moon.setBounds(195,69,223,97);
+            moon.setAlpha(day?85:104);
+        }else moon=null;
         if(design!=null){
             android.content.Context themed=new android.view.ContextThemeWrapper(context,day?design.dayStyle:design.nightStyle);
             etching=themed.getDrawable(design.artwork).mutate();
-            if(design==DialDesign.PRISM){
+            if(design==DialDesign.ORBIT){
+                // Keep the visor to the left of the zero-cent mark.
+                int height=74;
+                int width=Math.round(height*(float)etching.getIntrinsicWidth()/etching.getIntrinsicHeight());
+                etching.setBounds(126-width/2,52,126-width/2+width,52+height);
+                etching.setAlpha(day?150:170);
+            }else if(design==DialDesign.PRISM){
                 int width=etching.getIntrinsicWidth(),height=etching.getIntrinsicHeight();
                 float scale=Math.min(234f/width,76f/height);
                 int halfWidth=Math.round(width*scale/2),halfHeight=Math.round(height*scale/2);
@@ -90,9 +102,12 @@ final class AnalogDial {
                 collar.moveTo(-2,-29);collar.lineTo(3,-29);collar.lineTo(3,-17);
                 collar.lineTo(1,-15);collar.lineTo(-3,-15);collar.lineTo(-3,-27);collar.close();
                 incisions.moveTo(-2,-23);incisions.lineTo(2,-26);incisions.moveTo(-2,-19);incisions.lineTo(2,-22);break;
-            case ASTRO_SKULL: // A visor latch with one recessed index mark.
-                collar.addRoundRect(-3.4f,-23,3.4f,-16,1,1,Path.Direction.CW);
-                incisions.moveTo(1,-21.5f);incisions.lineTo(1,-17.5f);break;
+            case ASTRO_SKULL: // A machined visor latch, with a shoulder and two grip grooves.
+                collar.moveTo(-2,-26);collar.lineTo(2,-26);collar.lineTo(3.2f,-23);
+                collar.lineTo(3.2f,-17);collar.lineTo(2,-15.5f);collar.lineTo(-2,-15.5f);
+                collar.lineTo(-3.2f,-17);collar.lineTo(-3.2f,-23);collar.close();
+                incisions.moveTo(-2,-22);incisions.lineTo(2,-22);
+                incisions.moveTo(-2,-19);incisions.lineTo(2,-19);break;
             case EL_CENTAURO: // Two swept horns rising from the foot of the pointer.
                 collar.moveTo(-1,-14);collar.quadTo(-6,-19,-5,-29);collar.quadTo(-3,-23,0,-21);
                 collar.quadTo(3,-23,5,-29);collar.quadTo(6,-19,1,-14);collar.close();
@@ -130,9 +145,12 @@ final class AnalogDial {
                 case GRAFITO:
                     for(int i=0;i<6;i++){mark.moveTo(18+i*3,28);mark.lineTo(26+i*3,18);}
                     mark.moveTo(16,42);mark.lineTo(16,20);mark.lineTo(22,14);mark.lineTo(53,14);break;
-                case ASTRO_SKULL:
-                    mark.moveTo(18,30);mark.lineTo(18,18);mark.lineTo(36,18);
-                    mark.moveTo(22,22);mark.lineTo(28,22);break;
+                case ASTRO_SKULL: // Recessed vents with a chamfered retaining lip.
+                    mark.moveTo(17,35);mark.lineTo(17,20);mark.lineTo(22,15);mark.lineTo(46,15);
+                    for(int i=0;i<3;i++){
+                        mark.moveTo(22+i*6,25);mark.lineTo(26+i*6,21);
+                    }
+                    break;
                 case EL_CENTAURO:
                     mark.moveTo(18,16);mark.cubicTo(19,29,31,45,57,48);mark.quadTo(33,39,30,23);
                     mark.moveTo(19,22);mark.quadTo(30,48,52,51);break;
@@ -162,6 +180,14 @@ final class AnalogDial {
     private void solid(int color){p.setShader(null);p.setColor(color);p.setStyle(Paint.Style.FILL);}
     private void material(Shader shader){solid(Color.WHITE);p.setShader(shader);}
     private void bolt(Canvas c,float x,float y){
+        if(colors.theme==Appearance.Theme.ASTRO_SKULL){
+            solid(0xff111316);c.drawCircle(x,y+.45f,3.7f,p);
+            solid(0xff63696d);c.drawCircle(x,y,2.9f,p);
+            solid(0xffd8dbd9);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.55f);
+            c.drawArc(x-2.6f,y-2.6f,x+2.6f,y+2.6f,195,118,false,p);
+            solid(0xff171a1e);c.drawCircle(x,y,1.25f,p);
+            return;
+        }
         solid(0xff121b16);c.drawCircle(x,y+.6f,3.5f,p);
         solid(0xffa3a294);c.drawCircle(x,y,2.65f,p);
         solid(0xff474b40);p.setStrokeWidth(.95f);c.drawLine(x-1.55f,y+.9f,x+1.55f,y-.9f,p);
@@ -175,7 +201,9 @@ final class AnalogDial {
         solid(0xff121b16);c.drawRoundRect(7,5,313,139,8,8,p);
         material(paper);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
         if(etching!=null){
-            c.save();c.clipRect(12,9,308,135);etching.draw(c);c.restore();
+            c.save();c.clipRect(12,9,308,135);
+            if(moon!=null)moon.draw(c);
+            etching.draw(c);c.restore();
         }
         if(watermark!=null)watermark.draw(c);
         material(lamp);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
@@ -184,6 +212,11 @@ final class AnalogDial {
         c.drawRoundRect(9.7f,7.7f,310.3f,136,6,6,p);
         solid(0x65f4f2d8);p.setStrokeWidth(.75f);c.drawLine(17,7.5f,302,7.5f,p);
         solid(brass);p.setAlpha(colors.day?145:175);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.25f);
+        if(colors.theme==Appearance.Theme.ASTRO_SKULL){
+            c.save();c.translate(0,.7f);p.setColor(colors.day?0xb8ffffff:0x647b8288);
+            c.drawPath(engraving,p);c.restore();
+            p.setColor(colors.day?0xff768084:0xff16191b);
+        }
         c.drawPath(engraving,p);
         bolt(c,4.6f,9);bolt(c,315.4f,9);bolt(c,4.6f,134);bolt(c,315.4f,134);
 
@@ -191,23 +224,23 @@ final class AnalogDial {
         float angle=Double.isNaN(cents)?-76:(float)cents*DEGREES_PER_CENT;
         lightGuide.draw(c,CX,CY,angle,cents,tolerance);
         solid(ink);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.85f);
-        c.drawArc(CX-R,CY-R,CX+R,CY+R,270-50*DEGREES_PER_CENT,100*DEGREES_PER_CENT,false,p);
+        c.drawArc(CX-SCALE_RADIUS,CY-SCALE_RADIUS,CX+SCALE_RADIUS,CY+SCALE_RADIUS,270-50*DEGREES_PER_CENT,100*DEGREES_PER_CENT,false,p);
         solid(brass);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.6f);
-        c.drawArc(CX-R+5,CY-R+5,CX+R-5,CY+R-5,270-tolerance*DEGREES_PER_CENT,2*tolerance*DEGREES_PER_CENT,false,p);
+        c.drawArc(CX-SCALE_RADIUS+5,CY-SCALE_RADIUS+5,CX+SCALE_RADIUS-5,CY+SCALE_RADIUS-5,270-tolerance*DEGREES_PER_CENT,2*tolerance*DEGREES_PER_CENT,false,p);
         for(int t=-50;t<=50;t++){
             if(t%2!=0 && t%5!=0)continue;
             c.save();c.rotate(t*DEGREES_PER_CENT,CX,CY);
             boolean major=t%5==0;
             solid(ink);p.setStrokeWidth(t==0?2.3f:major?1.25f:.7f);
-            if(colors.theme==Appearance.Theme.ASTRO_SKULL && !major)c.drawCircle(CX,CY-R+4,1.1f,p);
-            else c.drawLine(CX,CY-R,CX+(colors.theme==Appearance.Theme.LOCOMOTION_LADTH && !major?2:0),CY-R+(t==0?15:major?9:4),p);
+            if(colors.theme==Appearance.Theme.ASTRO_SKULL && !major)c.drawCircle(CX,CY-SCALE_RADIUS+4,1.1f,p);
+            else c.drawLine(CX,CY-SCALE_RADIUS,CX+(colors.theme==Appearance.Theme.LOCOMOTION_LADTH && !major?2:0),CY-SCALE_RADIUS+(t==0?15:major?9:4),p);
             c.restore();
         }
         p.setTextSize(small?16:11);solid(ink);
         for(int i=0;i<MARKS.length;i++){
             if(small && Math.abs(MARKS[i])==10)continue;
             double labelAngle=Math.toRadians(MARKS[i]*DEGREES_PER_CENT);
-            c.drawText(LABELS[i],CX+(float)Math.sin(labelAngle)*(R+13),CY-(float)Math.cos(labelAngle)*(R+13)+3,p);
+            c.drawText(LABELS[i],CX+(float)Math.sin(labelAngle)*(SCALE_RADIUS+13),CY-(float)Math.cos(labelAngle)*(SCALE_RADIUS+13)+3,p);
         }
         p.setTextSize(small?13:9);c.drawText("CENTS",59,121,p);
         int signal=Double.isNaN(cents)?brass:colors.needleColor(cents,tolerance);
@@ -222,7 +255,7 @@ final class AnalogDial {
         c.restore();
         solid(0xff15221a);c.drawCircle(CX,CY,8.2f,p);
         material(cap);c.drawCircle(CX,CY-.5f,6.7f,p);
-        solid(0xffd0c29b);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.65f);
+        solid(colors.theme==Appearance.Theme.ASTRO_SKULL?0xffc9ced0:0xffd0c29b);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.65f);
         c.drawArc(CX-6.2f,CY-6.7f,CX+6.2f,CY+5.7f,194,105,false,p);
         solid(0xff515344);p.setStrokeWidth(1.1f);c.drawLine(CX-2.7f,CY+.8f,CX+2.7f,CY-1.8f,p);
         c.restoreToCount(save);

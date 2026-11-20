@@ -40,6 +40,10 @@ final class InstrumentHardware extends Drawable {
                 case GRAFITO: case CENTAUROS_Y_CAUDILLOS:
                     alpha+=(theme==Appearance.Theme.GRAFITO?y:x)%4==0?12:0;
                     highlight=(theme==Appearance.Theme.GRAFITO?y:x)%4<2;break;
+                case ASTRO_SKULL: // Fine directional brushing on the anodized shell and keys.
+                    alpha=alpha/3+(y%8==0?9:y%8==1?5:0);
+                    if(y%8<2)highlight=y%8==0;
+                    break;
                 case EL_BOHEMIO: alpha/=3;break;
                 case LOCOMOTION_LADTH: alpha+=(x+y)%16==0?12:0;break;
                 case EL_CENTAURO: alpha+=(x-y)%8==0?10:0;break;
