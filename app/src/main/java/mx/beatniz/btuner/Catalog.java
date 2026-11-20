@@ -27,7 +27,8 @@ final class Catalog {
         new Catalog("Guitarra", "Acústica/Eléctrica/Electroacústica",
             p("Estándar",40,45,50,55,59,64), p("Drop D",38,45,50,55,59,64),
             p("Medio tono abajo",39,44,49,54,58,63), p("Drop C",36,43,48,53,57,62),
-            p("Open G",38,43,50,55,59,62), p("DADGAD",38,45,50,55,57,62)),
+            p("Open G",38,43,50,55,59,62), p("DADGAD",38,45,50,55,57,62),
+            p("Open D",38,45,50,54,57,62), p("Personalizada",40,45,50,55,59,64)),
         new Catalog("Bajo","Eléctrico/Acústico/Electroacústico",
             p("Estándar · 4 cuerdas",28,33,38,43), p("Drop D",26,33,38,43),
             p("Estándar · 5 cuerdas",23,28,33,38,43), p("Estándar · 6 cuerdas",23,28,33,38,43,48)),
@@ -49,7 +50,8 @@ final class Catalog {
         new Catalog("Requinto","Acústico/Electroacústico",p("Romántico · 6 cuerdas",45,50,55,60,64,69)),
         new Catalog("Viola","Acústica/Eléctrica",p("Estándar",48,55,62,69)),
         new Catalog("Contrabajo","Acústico/Eléctrico",p("Orquesta",28,33,38,43),p("Solista",30,35,40,45)),
-        new Catalog("Bajo quinto","Acústico/Electroacústico",p("Estándar · 5 pares",33,45,38,50,43,43,48,48,53,53))
+        new Catalog("Bajo quinto","Acústico/Electroacústico",p("Estándar · 5 pares",33,45,38,50,43,43,48,48,53,53)),
+        new Catalog("Cromático","Universal",p("Doce semitonos · A0–C8",keyboard()))
     };
     static int nearest(int[] notes, double midi) {
         int best = notes[0];

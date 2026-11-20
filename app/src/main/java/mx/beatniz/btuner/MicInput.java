@@ -16,12 +16,29 @@ final class MicInput {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private volatile int generation;
+    private volatile double minimumRms=35;
+    void setSensitivity(int value) {
+        minimumRms=35*Math.pow(20,(100-value)/100.0);
+    }
     void start(Listener listener) {
         int id = ++generation;
-        worker.execute(() -> capture(id, listener));
+        worker.execute(() -> {
+            try {
+                capture(id,listener);
+            } catch (IllegalStateException interrupted) {
+                if(generation!=id)return;
+                // Recreate the recorder once when Android invalidates the audio route.
+                try { capture(id,listener); }
+                catch(RuntimeException unavailable){ reportFailure(id,listener); }
+            } catch(RuntimeException unavailable){ reportFailure(id,listener); }
+        });
     }
     void stop() { generation++; }
     void close() { stop(); worker.shutdown(); }
+
+    private void reportFailure(int id,Listener listener) {
+        ui.post(() -> { if(generation==id)listener.failed(); });
+    }
 
     private void capture(int id, Listener listener) {
         AudioRecord record = null;
@@ -46,14 +63,13 @@ final class MicInput {
                     filled += count;
                 }
                 if (generation != id) break;
-                double hz = detector.frequency(samples);
                 double energy=0;
                 for(short sample:samples) energy+=(double)sample*sample;
                 double rms=Math.sqrt(energy/samples.length);
+                double hz=rms>=minimumRms?detector.frequency(samples):0;
                 ui.post(() -> { if (generation == id) listener.pitch(hz,rms); });
             }
-        } catch (RuntimeException ex) {
-            ui.post(() -> { if (generation == id) listener.failed(); });
+
         } finally {
             if (record != null) record.release();
         }

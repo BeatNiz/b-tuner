@@ -31,4 +31,37 @@ public class PitchDetectorTest {
         assertEquals(67,Catalog.nearest(new int[]{67,60,64,69},66.8));
         assertEquals(43,Catalog.nearest(new int[]{38,50,43,43,48,48},43.2));
     }
+    @Test public void keepsFundamentalUnderDominantSecondHarmonicAndNoise() {
+        PitchDetector detector=new PitchDetector();
+        java.util.Random random=new java.util.Random(9);
+        for(double hz:new double[]{32.7,82.41,146.83,329.63,440}){
+            short[] frame=new short[PitchDetector.FRAME];
+            for(int i=0;i<frame.length;i++){
+                double phase=2*Math.PI*i*hz/PitchDetector.RATE;
+                frame[i]=(short)(1700*Math.sin(phase)+9000*Math.sin(2*phase)+random.nextGaussian()*120);
+            }
+            assertEquals(0,PitchTracker.cents(detector.frequency(frame),hz),3);
+        }
+    }
+    @Test public void separatesMeasuredNoteFromManualAndAutomaticTargets(){
+        for(int reference:new int[]{430,440,450}){
+            double e4=PitchTracker.frequency(64,reference);
+            assertEquals(reference,PitchTracker.frequency(69,reference),0.001);
+            assertEquals(329.62756*reference/440,e4,0.001);
+            double sharp=e4*Math.pow(2,8/1200.0);
+            assertEquals(64,PitchTracker.detected(sharp,reference));
+            assertEquals(8,PitchTracker.cents(sharp,e4),0.001);
+            assertEquals(500,PitchTracker.cents(reference,e4),0.001);
+            assertEquals(64,Catalog.nearest(Catalog.ALL[0].profiles[0].notes,64.08));
+        }
+    }
+    @Test public void confirmsChangesAndExpiresStaleReadings(){
+        PitchTracker tracker=new PitchTracker();
+        tracker.update(110,50);assertFalse(tracker.stable());
+        tracker.update(110.2,50);tracker.update(110,50);assertTrue(tracker.stable());
+        assertEquals(110,tracker.update(220,50),0.2);
+        assertEquals(220,tracker.update(220,50),0.01);
+        tracker.update(0,50);assertEquals(0,tracker.update(0,50),0);
+        assertFalse(tracker.stable());
+    }
 }

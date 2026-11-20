@@ -14,12 +14,17 @@ import android.widget.*;
 import java.util.Locale;
 
 public final class MainActivity extends Activity implements MicInput.Listener {
-    private static final int INK=0xffeff6f1, MUTED=0xffb5c9bf;
+    private static final int INK=0xfff1f5f2, MUTED=0xffa8b9b0;
     private Appearance.Theme theme;
     private Appearance.Light light;
     private int BG,PANEL,GREEN, reference,tolerance,sensitivity,smoothing;
     private boolean expanded,vibrate,referenceSound,locked;
-    private double filtered=Double.NaN;
+    private final PitchTracker tracker=new PitchTracker();
+    private TextView objective, stability;
+    private boolean resumeMic;
+    private Catalog.Profile custom;
+    private int chipState=-1;
+    private long lastVibration;
     private int lastGoal=-1, highlighted=-2;
     private LinearLayout stringRow;
     private TextView level, detail;
@@ -35,7 +40,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private SharedPreferences prefs;
     private int dp(float value) { return Math.round(getResources().getDisplayMetrics().density * value); }
     private Catalog instrument() { return Catalog.ALL[family]; }
-    private Catalog.Profile profile() { return instrument().profiles[tuning]; }
+    private Catalog.Profile profile() { Catalog.Profile selected=instrument().profiles[tuning];
+        return selected.name.equals("Personalizada") ? custom : selected; }
     private int valid(int value,int size) { return value >= 0 && value < size ? value : 0; }
 
     @Override public void onCreate(Bundle state) {
@@ -44,13 +50,17 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         family = valid(prefs.getInt("family",0),Catalog.ALL.length);
         variant = valid(prefs.getInt("variant",0),instrument().variants.length);
         tuning = valid(prefs.getInt("tuning",0),instrument().profiles.length);
+        int[] strings=new int[6];
+        for(int i=0;i<6;i++) strings[i]=prefs.getInt("customNote"+i,Catalog.ALL[0].profiles[0].notes[i]);
+        custom=Catalog.p("Personalizada",strings);
         target = valid(prefs.getInt("target",0),profile().notes.length+1);
         theme=Appearance.Theme.valueOf(prefs.getString("theme","BOSQUE"));
         light=Appearance.Light.valueOf(prefs.getString("light","MENTA"));
-        reference=prefs.getInt("reference",440); tolerance=prefs.getInt("tolerance",5);
+        reference=prefs.getInt("reference",440); tolerance=prefs.getInt("tolerance",3);
         sensitivity=prefs.getInt("sensitivity",75); smoothing=prefs.getInt("smoothing",40);
-        expanded=prefs.getBoolean("expanded",true); vibrate=prefs.getBoolean("vibrate",false);
+        expanded=prefs.getBoolean("expanded",false); vibrate=prefs.getBoolean("vibrate",false);
         referenceSound=prefs.getBoolean("sound",false);
+        resumeMic=state!=null && state.getBoolean("listening");
         render();
     }
     private GradientDrawable background(int color, int radius) {
@@ -87,12 +97,15 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         space(page,10);
         LinearLayout face=card(page); LinearLayout top=row(face);
         status=label(top,"",12,GREEN); stretch(status); level=label(top,"",12,GREEN);
-        FrameLayout dial=new FrameLayout(this); face.addView(dial,-1,dp(150));
-        meter=new Meter(this,GREEN); dial.addView(meter,-1,-1);
+        FrameLayout dial=new FrameLayout(this); face.addView(dial,-1,dp(185));
+        meter=new Meter(this,GREEN,tolerance); dial.addView(meter,-1,-1);
         LinearLayout values=column(); values.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
         dial.addView(values,-1,-1); note=label(values,"—",48,INK); bold(note);
         reading=label(values,"",17,INK); detail=label(values,"",13,MUTED);
+        for(TextView value:new TextView[]{note,reading,detail}) value.setGravity(Gravity.CENTER);
+        stability=label(face,"",13,MUTED); stability.setGravity(Gravity.CENTER);
         guidance=label(face,"",15,GREEN); guidance.setGravity(Gravity.CENTER); pad(guidance,8,5);
+        objective=label(face,"",13,MUTED); objective.setGravity(Gravity.CENTER);
         space(page,8);
         LinearLayout bank=card(page); LinearLayout modes=row(bank);
         TextView summary=label(modes,instrument().name+" · "+profile().name+" ▾",14,INK);
@@ -113,7 +126,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(48),1); lp.setMargins(dp(1),0,dp(1),0);
             stringRow.addView(chip,lp); chip.setOnClickListener(v->selectTarget(index));
         }
-        highlighted=-2;
+        highlighted=-2; chipState=-1;
         space(page,8); action=button(page,"",GREEN,BG);
         action.setOnClickListener(v -> {
             if(listening) stopListening();
@@ -133,6 +146,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             for(int i=1;i<targets.length;i++) targets[i]=position(i)+" · "+Catalog.note(profile().notes[i-1]);
             choose("Objetivo",targets,target,i->target=i);
         });
+        if(profile()==custom) button(page,"Editar las seis cuerdas",PANEL,INK).setOnClickListener(v->editCustom());
         space(page,6); advanced();
         if (instrument().name.equals("Batería"))
             label(page,"Toca un tom a la vez. Las notas son referencias ajustables por elección de perfil. En batería electrónica, usa el altavoz del módulo.",14,MUTED);
@@ -141,6 +155,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private String position(int i) {
         String name=instrument().name;
         if (name.equals("Batería")) return new String[]{"Tom de piso","Tom medio","Tom agudo"}[i-1];
+        if (name.equals("Cromático")) return "Nota "+Catalog.note(profile().notes[i-1]);
         if (name.equals("Piano")) return "Tecla "+i;
         if (name.equals("Bajo sexto") || name.equals("Bajo quinto"))
             return "Par "+((i+1)/2)+" · cuerda "+((i-1)%2+1);
@@ -157,7 +172,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private LinearLayout card(LinearLayout parent){LinearLayout c=column();pad(c,12,9);c.setBackground(background(PANEL,15));parent.addView(c,-1,-2);return c;}
     private void quick(LinearLayout r,String glyph,String desc,Runnable click){
         TextView t=label(r,glyph, glyph.length()>2?13:21,INK);pad(t,7,4);
-        t.setMinHeight(dp(38));t.setGravity(Gravity.CENTER);t.setContentDescription(desc);
+        t.setMinWidth(dp(48)); t.setMinHeight(dp(48));t.setGravity(Gravity.CENTER);t.setContentDescription(desc);
         t.setBackground(background(PANEL,20));t.setOnClickListener(v->click.run());
     }
     private void tile(LinearLayout r,String title,String value,Runnable click){
@@ -165,6 +180,30 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         lp.setMargins(dp(2),dp(2),dp(2),dp(2));r.addView(c,lp);pad(c,12,6);
         c.setBackground(background(theme.tile,11));label(c,title,11,MUTED);label(c,value+" ▾",15,INK);
         c.setMinimumHeight(dp(48));c.setOnClickListener(v->click.run());
+    }
+    private void editCustom(){
+        LinearLayout notes=column();
+        NumberPicker[] pickers=new NumberPicker[6];
+        String[] labels=new String[88];
+        for(int n=0;n<labels.length;n++) labels[n]=Catalog.note(n+21);
+        for(int rowIndex=0;rowIndex<2;rowIndex++){
+            LinearLayout group=row(notes);
+            for(int col=0;col<3;col++){
+                int i=rowIndex*3+col; LinearLayout field=column(); weight(group,field);
+                label(field,"Cuerda "+(6-i),13,MUTED).setGravity(Gravity.CENTER);
+                NumberPicker picker=new NumberPicker(this); pickers[i]=picker;
+                picker.setMinValue(0);picker.setMaxValue(87);picker.setDisplayedValues(labels);
+                picker.setValue(custom.notes[i]-21);picker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
+                field.addView(picker,-1,-2);
+            }
+        }
+        ScrollView scroll=new ScrollView(this);scroll.addView(notes);
+        new AlertDialog.Builder(this).setTitle("Afinación personalizada").setView(scroll)
+            .setPositiveButton("Guardar",(d,which)->{
+                SharedPreferences.Editor edit=prefs.edit();
+                for(int i=0;i<6;i++){custom.notes[i]=pickers[i].getValue()+21;edit.putInt("customNote"+i,custom.notes[i]);}
+                edit.apply();render();
+            }).setNegativeButton("Cancelar",null).show();
     }
     private void chooseTuning(){
         String[] names=new String[instrument().profiles.length];
@@ -212,7 +251,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             new AlertDialog.Builder(this).setTitle("Referencia (Hz)").setView(p).setPositiveButton("Aplicar",(d,i)->{p.clearFocus();reference=p.getValue();save();render();}).setNegativeButton("Cancelar",null).show();
         });
         tile(r,"Tolerancia","±"+tolerance+" cents",()->{
-            int[] choices={2,3,5,10};choose("Tolerancia",new String[]{"±2 cents","±3 cents","±5 cents","±10 cents"},java.util.Arrays.binarySearch(choices,tolerance),i->tolerance=choices[i]);
+            int[] choices={1,2,3,5,10};choose("Tolerancia",new String[]{"±1 cent","±2 cents","±3 cents","±5 cents","±10 cents"},java.util.Arrays.binarySearch(choices,tolerance),i->tolerance=choices[i]);
         });
         LinearLayout sliders=row(c);slider(sliders,"Sensibilidad",sensitivity,true);slider(sliders,"Suavizado",smoothing,false);
         LinearLayout switches=row(c);toggle(switches,"Vibración al afinar",vibrate,true);toggle(switches,"Sonido de referencia",referenceSound,false);
@@ -221,7 +260,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         LinearLayout c=column();weight(r,c);label(c,name,12,MUTED);
         SeekBar s=new SeekBar(this);s.setContentDescription(name);s.setProgress(value);s.setProgressTintList(android.content.res.ColorStateList.valueOf(GREEN));s.setThumbTintList(android.content.res.ColorStateList.valueOf(GREEN));c.addView(s,-1,dp(36));
         s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            public void onProgressChanged(SeekBar bar,int val,boolean user){if(gain)sensitivity=val;else smoothing=val;}
+            public void onProgressChanged(SeekBar bar,int val,boolean user){if(gain){sensitivity=val;mic.setSensitivity(val);}else smoothing=val;}
             public void onStartTrackingTouch(SeekBar bar){} public void onStopTrackingTouch(SeekBar bar){save();}
         });
     }
@@ -232,7 +271,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private void playReference(){
         stopTone();int midi=target>0?profile().notes[target-1]:lastGoal>=0?lastGoal:profile().notes[0];
-        double hz=reference*Math.pow(2,(midi-69)/12.0);int rate=44100;short[] data=new short[rate/2];
+        double hz=PitchTracker.frequency(midi,reference);int rate=44100;short[] data=new short[rate/2];
         for(int i=0;i<data.length;i++)data[i]=(short)(6500*Math.min(1,Math.min(i,data.length-1-i)/350.0)*Math.sin(2*Math.PI*hz*i/rate));
         android.media.AudioTrack t=new android.media.AudioTrack(android.media.AudioManager.STREAM_MUSIC,rate,android.media.AudioFormat.CHANNEL_OUT_MONO,
             android.media.AudioFormat.ENCODING_PCM_16BIT,data.length*2,android.media.AudioTrack.MODE_STATIC);
@@ -242,46 +281,79 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         page.postDelayed(()->{if(tone==t)stopTone();},650);
     }
     private void stopTone(){if(tone!=null){tone.release();tone=null;}}
-    private void highlight(int index){
-        if(index==highlighted)return;highlighted=index;
-        for(int i=0;i<stringRow.getChildCount();i++){TextView chip=(TextView)stringRow.getChildAt(i);
-            chip.setTextColor(i==index?BG:INK);chip.setBackground(background(i==index?GREEN:theme.tile,9));}
-        if(index>=0){View chip=stringRow.getChildAt(index);chip.post(()->((HorizontalScrollView)chip.getParent().getParent()).smoothScrollTo(chip.getLeft()-dp(90),0));}
+    private String targetText(int midi){
+        return String.format(Locale.getDefault(),"Objetivo  %s  ·  %.2f Hz",Catalog.note(midi),PitchTracker.frequency(midi,reference));
+    }
+    private void highlight(int index,int state){
+        if(index==highlighted && state==chipState)return;
+        int old=highlighted; highlighted=index;chipState=state;
+        for(int i=0;i<stringRow.getChildCount();i++){
+            if(old!=-2 && i!=old && i!=index)continue;
+            TextView chip=(TextView)stringRow.getChildAt(i);
+            String marker=i==index?new String[]{""," ↓"," ✓"," ↑"}[state]:"";
+            chip.setText(Catalog.note(profile().notes[i])+marker+"\n"+position(i+1).replace("Cuerda ","").replace("Tecla ",""));
+            chip.setSelected(i==index);
+            chip.setContentDescription(position(i+1)+" · "+Catalog.note(profile().notes[i])+
+                (i==index?new String[]{""," · Grave"," · Afinado"," · Agudo"}[state]:""));
+            chip.setTextColor(i==index?BG:INK);chip.setBackground(background(i==index?GREEN:theme.tile,9));
+        }
+        if(index>=0 && old!=index){
+            View chip=stringRow.getChildAt(index);
+            HorizontalScrollView strip=(HorizontalScrollView)stringRow.getParent();
+            chip.post(()->strip.smoothScrollTo(chip.getLeft()-(strip.getWidth()-chip.getWidth())/2,0));
+        }
     }
     private void resetFace() {
-        filtered=Double.NaN;locked=false;lastGoal=-1;highlight(target-1);level.setText("▁▂▃▄▅");level.setAlpha(0.35f);
-        detail.setText(""); action.setText(listening ? "Pausar micrófono" : "Activar micrófono");
-        status.setText(listening ? "Escuchando" : "Micrófono en pausa");
-        note.setText(target==0 ? "—" : Catalog.note(profile().notes[target-1]));
-        reading.setText("La4 = "+reference+" Hz"); meter.setCents(Double.NaN);
-        guidance.setText(listening ? "Toca una sola nota" : "Afinador por micrófono");
+        tracker.reset(); clearReading();
+        level.setText("▁▂▃▄▅");level.setAlpha(0.35f);
+        action.setText(listening ? "Pausar micrófono" : "Activar micrófono");
+        status.setText(listening ? "●  ESCUCHANDO" : "○  EN PAUSA");
+    }
+    private void clearReading(){
+        locked=false;lastGoal=-1;highlight(target-1,0);
+        note.setText("—");reading.setText("— Hz");detail.setText("— cents");
+        meter.setCents(Double.NaN);guidance.setTextColor(INK);
+        stability.setText(listening?"Esperando señal":"Micrófono en pausa");
+        guidance.setText(listening?"Toca una sola nota":"Activa el micrófono para afinar");
+        objective.setText(target==0?"Objetivo automático":targetText(profile().notes[target-1]));
     }
     private void startListening() {
-        listening=true; resetFace(); mic.start(this);
+        mic.setSensitivity(sensitivity);resumeMic=false;listening=true; resetFace(); mic.start(this);
     }
     private void stopListening() { mic.stop(); listening=false; resetFace(); }
-    @Override public void failed() { stopListening(); status.setText("Micrófono no disponible"); }
+    @Override public void failed() { stopListening(); status.setText("Micrófono no disponible"); guidance.setText("Pulsa Activar para reintentar"); }
     @Override public void pitch(double hz,double rms) {
         if(android.os.SystemClock.elapsedRealtime()<toneEnds)return;
-        if(rms < 35*Math.pow(20,(100-sensitivity)/100.0))hz=0;
-        if (hz <= 0) { resetFace(); return; }
-        level.setAlpha((float)Math.min(1,0.4+rms/4000));
-        if(!Double.isNaN(filtered) && Math.abs(Math.log(hz/filtered))<0.04)
-            hz+=(filtered-hz)*smoothing/110.0;
-        filtered=hz;
-        double midi=69 + 12*Math.log(hz/reference)/Math.log(2);
-        int goal=target==0 ? Catalog.nearest(profile().notes,midi) : profile().notes[target-1];
-        double cents=(midi-goal)*100;
-        status.setText("●  ESCUCHANDO");int idx=target-1;
+        int bars=(int)Math.max(0,Math.min(5,Math.round(Math.log10(1+rms/35)*2)));
+        level.setText("▁▂▃▄▅".substring(0,bars)+"·····".substring(bars));level.setAlpha(1);
+        level.setContentDescription("Nivel de entrada "+bars+" de 5");
+        double measured=tracker.update(hz,smoothing);
+        if(measured==0){if(lastGoal!=-1)clearReading();return;}
+        int detected=PitchTracker.detected(measured,reference);
+        double midi=69+PitchTracker.cents(measured,reference)/100;
+        int goal=target==0?Catalog.nearest(profile().notes,midi):profile().notes[target-1];
+        double cents=PitchTracker.cents(measured,PitchTracker.frequency(goal,reference));
+        int idx=target-1;
         if(target==0){idx=0;while(profile().notes[idx]!=goal)idx++;}
-        highlight(idx);boolean inTune=Math.abs(cents)<=tolerance;
-        if(inTune && vibrate && (!locked || lastGoal!=goal)) guidance.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
-        locked=inTune;lastGoal=goal;
-        note.setText(Catalog.note(goal));
-        reading.setText(String.format(Locale.getDefault(),"%.1f Hz",hz));
-        detail.setText(String.format(Locale.getDefault(),"%+.0f cents",cents));
-        guidance.setText(inTune ? "✓  Afinado" : cents<0 ? "Sube el tono ↑" : "Baja el tono ↓");
-        meter.setCents(cents);
+        boolean inTune=Math.abs(cents)<=tolerance;
+        boolean stable=tracker.stable();
+        highlight(idx,stable?(inTune?2:cents<0?1:3):0);
+        long now=android.os.SystemClock.elapsedRealtime();
+        if(stable && inTune && vibrate && (!locked || lastGoal!=goal) && now-lastVibration>1000){
+            guidance.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);lastVibration=now;
+        }
+        if(stable)locked=inTune;
+        lastGoal=goal;
+        note.setText(Catalog.note(detected));
+        reading.setText(String.format(Locale.getDefault(),"%.2f Hz",measured));
+        detail.setText(String.format(Locale.getDefault(),"%+.1f cents",cents));
+        stability.setText(tracker.state());
+        guidance.setTextColor(stable?Meter.colorFor(cents,tolerance):MUTED);
+        boolean strings=!instrument().name.equals("Piano") && !instrument().name.equals("Cromático") && !instrument().name.equals("Batería");
+        guidance.setText(!stable?"Escuchando la nota…":inTune?"✓  AFINADO":cents<0?
+            (strings?"↓  GRAVE · Aumenta la tensión":"↓  GRAVE · Sube el tono"):
+            (strings?"↑  AGUDO · Disminuye la tensión":"↑  AGUDO · Baja el tono"));
+        objective.setText(targetText(goal)); meter.setCents(cents);
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results) {
         super.onRequestPermissionsResult(code,permissions,results);
@@ -289,6 +361,13 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if (results.length>0 && results[0]==PackageManager.PERMISSION_GRANTED) startListening();
         else status.setText("Permite el micrófono en los ajustes de la app");
     }
-    @Override protected void onStop() { stopTone(); stopListening(); super.onStop(); }
+    @Override protected void onSaveInstanceState(Bundle state){
+        state.putBoolean("listening",listening || resumeMic);super.onSaveInstanceState(state);
+    }
+    @Override protected void onStart(){
+        super.onStart();
+        if(resumeMic && checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)startListening();
+    }
+    @Override protected void onStop() { resumeMic=listening;stopTone(); stopListening(); super.onStop(); }
     @Override protected void onDestroy() { mic.close(); super.onDestroy(); }
 }

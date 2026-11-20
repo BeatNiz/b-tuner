@@ -1,6 +1,6 @@
 # B-Tuner
 
-Afinador Android en español para 15 instrumentos. Procesa el micrófono en el dispositivo. La referencia inicial es La4 = 440 Hz y puede ajustarse entre 415 y 466 Hz.
+Afinador Android en español para 15 instrumentos y modo cromático. Procesa el micrófono en el dispositivo. La referencia inicial es La4 = 440 Hz y puede ajustarse entre 415 y 466 Hz.
 
 ## Instalar o compilar
 
@@ -19,7 +19,11 @@ La compilación genera `app/build/outputs/apk/debug/app-debug.apk`. En macOS y L
 1. Selecciona instrumento, variante y afinación. Las variantes que usan el mismo encordado comparten las notas de referencia.
 2. Selecciona **Automático** para seguir la nota más cercana del perfil, o fija un objetivo para trabajar una cuerda, tecla o tom.
 3. Pulsa **Activar micrófono**, concede el permiso y toca una nota a la vez. Con instrumentos eléctricos o digitales, usa un sonido limpio y coloca el teléfono cerca del altavoz.
-4. Sigue la indicación para subir o bajar el tono. El indicador marca **Afinado** dentro de la tolerancia elegida (±5 cents inicialmente). Para un instrumento muy desafinado, fija primero el objetivo.
+4. Sigue la indicación para subir o bajar el tono. El indicador marca **Afinado** dentro de la tolerancia elegida (±3 cents en instalaciones nuevas). Para un instrumento muy desafinado, fija primero el objetivo.
+
+La nota grande corresponde al sonido detectado. La línea **Objetivo** indica la nota y frecuencia contra las que se calcula la desviación. Por ejemplo, E4 corresponde a 329.63 Hz con La4 calibrado en 440 Hz. La confirmación requiere tres ventanas de señal consistente. Si el sonido desaparece, la lectura se limpia después de dos ventanas sin señal válida.
+
+En guitarra, **Afinación → Personalizada → Editar las seis cuerdas** permite guardar un encordado propio. **Open D** también está disponible. Para identificar semitonos fuera de un encordado concreto, utiliza el modo cromático.
 
 El piano cubre A0–C8 en temperamento igual. Los perfiles de batería proponen alturas para tres toms. El timbre, la resonancia y el micrófono del teléfono influyen en la lectura, especialmente en percusión y registros extremos.
 
