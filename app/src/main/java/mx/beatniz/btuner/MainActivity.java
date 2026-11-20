@@ -86,6 +86,17 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         button.setBackground(background(color,12)); button.setMinHeight(dp(48));
         parent.addView(button,-1,-2); return button;
     }
+    private void buttonIcon(Button button,String title,int resource,int tint){
+        android.graphics.drawable.Drawable icon=getDrawable(resource).mutate();
+        icon.setTint(tint);
+        int size=Math.round(button.getTextSize()*1.28f);
+        icon.setBounds(0,0,size,size);
+        android.text.SpannableString caption=new android.text.SpannableString("\uFFFC\u2002"+title);
+        int align=android.os.Build.VERSION.SDK_INT>=29?android.text.style.ImageSpan.ALIGN_CENTER:android.text.style.ImageSpan.ALIGN_BOTTOM;
+        caption.setSpan(new android.text.style.ImageSpan(icon,align),0,1,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        button.setText(caption);
+        button.setContentDescription(title);
+    }
     private void header(LinearLayout bar) {
         if(design==null){
             ImageView pick=new ImageView(this);
@@ -201,7 +212,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},1);
         });
         space(page,8);
-        button(page,"Afinar de oído",PANEL,INK).setOnClickListener(v -> {
+        Button ear=button(page,"",PANEL,INK);
+        buttonIcon(ear,"Afinar de oído",R.drawable.ic_ear,accent);
+        ear.setOnClickListener(v -> {
             earPanel=new EarPanel();
             earPanel.show();
         });
@@ -541,7 +554,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             }
             lower.setEnabled(midi/12>21/12);
             higher.setEnabled(midi/12<108/12);
-            play.setText(playing?"Detener tono":"Reproducir tono");
+            buttonIcon(play,playing?"Detener tono":"Reproducir tono",playing?R.drawable.ic_stop:R.drawable.ic_play,palette.onFill);
         }
         private void stop(){
             if(!playing)return;
@@ -576,10 +589,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void resetFace() {
         tracker.reset(); clearReading();
         level.setText("▁▂▃▄▅");level.setAlpha(0.35f);
-        android.graphics.drawable.Drawable symbol=getDrawable(listening?R.drawable.ic_pause:R.drawable.ic_mic).mutate();
-        symbol.setTint(palette.onFill);symbol.setBounds(0,0,dp(22),dp(22));
-        action.setCompoundDrawablesRelative(symbol,null,null,null);pad(action,14,6);
-        action.setText(listening ? "Pausar micrófono" : "Activar micrófono");
+        buttonIcon(action,listening?"Pausar micrófono":"Activar micrófono",
+            listening?R.drawable.ic_pause:R.drawable.ic_mic,palette.onFill);
         status.setText(listening ? "●  ESCUCHANDO" : "○  EN PAUSA");
     }
     private void clearReading(){
