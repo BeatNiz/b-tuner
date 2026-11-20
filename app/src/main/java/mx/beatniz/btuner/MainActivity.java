@@ -272,11 +272,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 }));
         }
         if(pegs!=null && headLayout!=0){
-            headstock=new Headstock(this,palette,pegs,pegs.leftCounts[headLayout-1],leftHanded);
-            if(headstock.harp()){
-                HorizontalScrollView rail=new HorizontalScrollView(this);bank.addView(rail,-1,-2);rail.addView(headstock);
-                if(leftHanded && target==0)rail.post(()->rail.fullScroll(View.FOCUS_RIGHT));
-            }else bank.addView(headstock,-1,-2);
+            headstock=addHeadstock(bank,pegs);
             stringRow=headstock;
         }else{
             HorizontalScrollView strip=new HorizontalScrollView(this);strip.setHorizontalScrollBarEnabled(false);
@@ -284,11 +280,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             stringRow=new LinearLayout(this);strip.addView(stringRow);
         }
         for(int i=0;i<profile().notes.length;i++){
-            final int index=i+1; TextView chip=new TextView(this); chip.setGravity(Gravity.CENTER);
-            String pos=position(index);
-            chip.setText(noteName(profile().notes[i])+"\n"+chipPosition(index));
-            chip.setTextSize(14); chip.setMinWidth(dp(48)); pad(chip,4,4);
-            chip.setContentDescription(pos+" · "+noteName(profile().notes[i]));
+            final int index=i+1; TextView chip=pegButton(index);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(48),1); lp.setMargins(dp(1),0,dp(1),0);
             if(headstock==null)stringRow.addView(chip,lp);else headstock.addView(chip);
             chip.setOnClickListener(v->selectTarget(index));
@@ -332,6 +324,22 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if(profile()==custom) button(page,"Editar las seis cuerdas",PANEL,INK).setOnClickListener(v->editCustom());
     }
 
+    private Headstock addHeadstock(LinearLayout bank,PegLayout pegs){
+        Headstock view=new Headstock(this,palette,pegs,pegs.leftCounts[Math.max(1,headLayout)-1],leftHanded);
+        if(view.harp()){
+            HorizontalScrollView rail=new HorizontalScrollView(this);bank.addView(rail,-1,-2);rail.addView(view);
+            if(leftHanded && target==0)rail.post(()->rail.fullScroll(View.FOCUS_RIGHT));
+        }else bank.addView(view,-1,-2);
+        return view;
+    }
+    private TextView pegButton(int index){
+        TextView chip=new TextView(this); chip.setGravity(Gravity.CENTER);
+        String pos=position(index);
+        chip.setText(noteName(profile().notes[index-1])+"\n"+chipPosition(index));
+        chip.setTextSize(14); chip.setMinWidth(dp(48)); pad(chip,4,4);
+        chip.setContentDescription(pos+" · "+noteName(profile().notes[index-1]));
+        return chip;
+    }
     private String chipPosition(int i){
         return position(i).replace("Cuerda ","").replace("Tecla ","").replace("Orden ","").replace("Par ","").replace(" · cuerda ","·");
     }
@@ -657,6 +665,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         private TextView frequency,octave,stepLabel;
         private LinearLayout freeKeys,steps;
         private Button mode,previous,next;
+        private Headstock referencePegs;
         private boolean guided;
         private int step=Math.max(0,target-1);
         private Button lower,higher,play;
@@ -675,6 +684,17 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             mode.setOnClickListener(v->{stop();stopTone();guided=!guided;if(guided)playStep();else refresh();});
             steps=column();body.addView(steps,-1,-2);
             stepLabel=label(steps,"",16,INK);stepLabel.setGravity(Gravity.CENTER);pad(stepLabel,4,8);
+            PegLayout layout=PegLayout.forInstrument(instrument().name,profile().notes.length,instrument().variants[variant].equals("Eléctrico"));
+            if(layout!=null){
+                guided=true;
+                referencePegs=addHeadstock(steps,layout);
+                for(int i=0;i<layout.strings;i++){
+                    final int string=i;
+                    TextView peg=pegButton(i+1);
+                    peg.setOnClickListener(v->{step=string;playStep();});
+                    referencePegs.addView(peg);
+                }
+            }
             LinearLayout nav=row(steps);
             previous=button(nav,"Anterior",palette.tile,INK);stretch(previous);
             next=button(nav,"Siguiente",palette.tile,INK);stretch(next);
@@ -733,13 +753,28 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             refresh();
         }
         private void refresh(){
-            mode.setText(guided?"Cambiar a tono libre":"Recorrer afinación");
+            mode.setText(guided?"Cambiar a tono libre":referencePegs!=null?"Volver al clavijero":"Recorrer afinación");
             steps.setVisibility(guided?View.VISIBLE:View.GONE);
             freeKeys.setVisibility(guided?View.GONE:View.VISIBLE);
             if(guided){
                 int key=profile().notes[step];
                 frequency.setText(String.format(Locale.getDefault(),"%s  ·  %.2f Hz",noteName(key),PitchTracker.frequency(key,reference)));
                 stepLabel.setText(profile().title(latinNotes)+" · "+position(step+1)+" ("+(step+1)+"/"+profile().notes.length+")");
+                if(referencePegs!=null){
+                    referencePegs.select(step);
+                    for(int i=0;i<referencePegs.getChildCount();i++){
+                        TextView peg=(TextView)referencePegs.getChildAt(i);
+                        boolean active=i==step;
+                        peg.setSelected(active);
+                        peg.setTextColor(active?palette.onFill:INK);
+                        peg.setBackground(background(active?palette.fill:palette.tile,9));
+                    }
+                    if(referencePegs.harp()){
+                        View peg=referencePegs.getChildAt(step);
+                        HorizontalScrollView rail=(HorizontalScrollView)referencePegs.getParent();
+                        rail.post(()->rail.scrollTo(peg.getLeft()-(rail.getWidth()-peg.getWidth())/2,0));
+                    }
+                }
                 previous.setEnabled(step>0);next.setEnabled(step+1<profile().notes.length);
                 buttonIcon(play,"Repetir tono",R.drawable.ic_play,palette.onFill);
                 return;

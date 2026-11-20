@@ -35,7 +35,9 @@ La distribución sigue el encordado. La mandolina muestra cuatro pares, el bajo 
 
 ## Afinar de oído
 
-Pulsa **Afinar de oído**, elige la nota y la octava (A0–C8) y toca **Reproducir tono**. El tono usa el La4 configurado y suena hasta pulsar **Detener tono**, cerrar el apartado o salir de la app. Puedes cambiar la nota mientras suena. La selección se recuerda al volver y funciona con el micrófono apagado.
+En instrumentos con clavijero, **Afinar de oído** abre la afinación seleccionada. Toca una clavija para escuchar su cuerda. **Anterior**, **Siguiente** y **Repetir tono** permiten recorrerla de oído.
+
+Para elegir un tono libre, pulsa **Cambiar a tono libre** cuando aparezca el clavijero, elige la nota y la octava (A0–C8) y toca **Reproducir tono**. El tono usa el La4 configurado y suena hasta pulsar **Detener tono**, cerrar el apartado o salir de la app. Puedes cambiar la nota mientras suena. La selección se recuerda al volver y funciona con el micrófono apagado.
 
 En **Afinar de oído → Recorrer afinación**, se reproduce la primera posición (o el objetivo manual actual). Usa **Anterior**, **Repetir tono** y **Siguiente** para escuchar cada posición del perfil en orden.
 
