@@ -22,6 +22,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private Appearance.Light light;
     private int BG,PANEL,accent, reference,tolerance,sensitivity,smoothing;
     private boolean expanded,vibrate,referenceSound,locked;
+    private final AutoStringSelector autoStrings=new AutoStringSelector();
+    private boolean stringInstrument;
     private final PitchTracker tracker=new PitchTracker();
     private TextView objective, stability;
     private boolean resumeMic, guidedListening, waitForRelease;
@@ -270,7 +272,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         space(bank,6);
         int count=profile().notes.length;
         PegLayout pegs=PegLayout.forInstrument(instrument().name,count,instrument().variants[variant].equals("Eléctrico"));
-        updateMicTarget(pegs!=null);
+        stringInstrument=pegs!=null;
+        updateMicTarget(stringInstrument);
         headstock=null;
         if(pegs!=null){
             Button guide=button(bank,guidedListening?"Salir del recorrido":"Escuchar y avanzar",guidedListening?palette.fill:palette.tile,guidedListening?palette.onFill:INK);
@@ -982,6 +985,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         status.setText(listening ? "●  ESCUCHANDO" : "○  EN PAUSA");
     }
     private void clearReading(){
+        autoStrings.reset();
         round.interrupt();locked=false;lastGoal=-1;highlight(target-1,0);
         if(design==null){
             note.setText("—");reading.setText("— Hz");detail.setText("— cents");
@@ -1021,6 +1025,29 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         int detected=PitchTracker.detected(measured,reference);
         double midi=69+PitchTracker.cents(measured,reference)/100;
         int goal=target==0?Catalog.nearest(profile().notes,midi):profile().notes[target-1];
+        if(target==0 && stringInstrument){
+            if(hz<=0){round.interrupt();return;}
+            int rawGoal=Catalog.nearest(profile().notes,69+PitchTracker.cents(hz,reference)/100);
+            int held=autoStrings.update(rawGoal,android.os.SystemClock.elapsedRealtime());
+            if(autoStrings.ambiguous() || held!=rawGoal || held!=goal){
+                round.interrupt();
+                locked=false;
+                int index=0;
+                while(profile().notes[index]!=held)index++;
+                highlight(index,0);
+                lastGoal=held;
+                objective.setText(targetText(held));
+                guidance.setTextColor(MUTED);
+                guidance.setText(autoStrings.ambiguous()?
+                    (headstock==null?"Toca la nota de la cuerda que quieres afinar":"Toca la clavija de la cuerda que quieres afinar"):
+                    "Escuchando la nota…");
+                stability.setVisibility(View.VISIBLE);
+                stability.setText(autoStrings.ambiguous()?"Entre dos cuerdas":"Detectando");
+                note.setText(noteName(held));reading.setText("— Hz");detail.setText("— cents");
+                meter.setCents(Double.NaN);
+                return;
+            }
+        }
         double cents=PitchTracker.cents(measured,PitchTracker.frequency(goal,reference));
         int idx=target-1;
         if(target==0){idx=0;while(profile().notes[idx]!=goal)idx++;}
