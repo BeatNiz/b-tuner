@@ -221,6 +221,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if (name.equals("Piano")) return "Tecla "+i;
         if (name.equals("Bajo sexto") || name.equals("Bajo quinto"))
             return "Par "+((i+1)/2)+" · cuerda "+((i-1)%2+1);
+        if (name.equals("Charango") || (name.equals("Guitarra") && profile().notes.length==12))
+            return "Orden "+((profile().notes.length-i)/2+1)+" · cuerda "+((i-1)%2+1);
         if (name.equals("Mandolina")) return "Orden "+i;
         return "Cuerda "+(profile().notes.length-i+1);
     }

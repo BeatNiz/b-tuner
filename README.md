@@ -1,6 +1,6 @@
 # B-Tuner
 
-Afinador Android en español para 15 instrumentos y modo cromático. Procesa el micrófono en el dispositivo. La referencia inicial es La4 = 440 Hz y puede ajustarse entre 415 y 466 Hz.
+Afinador Android en español para 19 instrumentos y modo cromático. Procesa el micrófono en el dispositivo. La referencia inicial es La4 = 440 Hz y puede ajustarse entre 415 y 466 Hz.
 
 ## Instalar o compilar
 
@@ -29,7 +29,9 @@ El piano cubre A0–C8 en temperamento igual. Los perfiles de batería proponen 
 
 ## Catálogo
 
-Guitarra, bajo, banjo, batería, mandolina, ukelele, violín, violonchelo, piano, bajo sexto, tololoche, requinto romántico, viola, contrabajo y bajo quinto. El catálogo editable se encuentra en [Catalog.java](app/src/main/java/mx/beatniz/btuner/Catalog.java).
+Guitarra (6, 7 y 12 cuerdas), bajo (4, 5 y 6 cuerdas), banjo, batería, mandolina, ukelele, violín, violonchelo, piano, bajo sexto, tololoche, requinto romántico, viola, contrabajo, bajo quinto, guitalele, charango, cuatro venezolano y arpa diatónica (26 cuerdas en Do mayor, C3–G6). El catálogo editable se encuentra en [Catalog.java](app/src/main/java/mx/beatniz/btuner/Catalog.java).
+
+La guitarra de 12 cuerdas ofrece seis pares y el charango permite seleccionar por separado los dos Mi del tercer par. El guitalele usa La–Re–Sol–Do–Mi–La. [Afinación del guitalele Yamaha](https://usa.yamaha.com/products/musical_instruments/guitars_basses/cl_guitars/gl/index.html) · [Órdenes del charango, UNLP](https://sedici.unlp.edu.ar/bitstream/handle/10915/73952/Documento_completo.pdf-PDFA.pdf)
 
 Los perfiles regionales incluyen las cuerdas compañeras del bajo sexto, el tololoche en La–Re–Sol–Do y el requinto romántico una cuarta por encima de la guitarra. [Encordado de bajo sexto](https://www.daddario.com/products/ej86-bajo-sexto-strings) · [Encordado de tololoche](https://thegcs.co/shop/tololoche) · [Referencia del requinto](https://escholarship.org/content/qt59b695pb/qt59b695pb_noSplash_cba486db7a0429a6e6d8f382e89bb200.pdf)
 

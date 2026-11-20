@@ -25,10 +25,12 @@ final class Catalog {
     }
     static final Catalog[] ALL = {
         new Catalog("Guitarra", "Acústica/Eléctrica/Electroacústica",
-            p("Estándar",40,45,50,55,59,64), p("Drop D",38,45,50,55,59,64),
+            p("Estándar · 6 cuerdas",40,45,50,55,59,64), p("Drop D",38,45,50,55,59,64),
             p("Medio tono abajo",39,44,49,54,58,63), p("Drop C",36,43,48,53,57,62),
             p("Open G",38,43,50,55,59,62), p("DADGAD",38,45,50,55,57,62),
-            p("Open D",38,45,50,54,57,62), p("Personalizada",40,45,50,55,59,64)),
+            p("Open D",38,45,50,54,57,62), p("Personalizada",40,45,50,55,59,64),
+            p("Estándar · 7 cuerdas",35,40,45,50,55,59,64),
+            p("Estándar · 12 cuerdas",40,52,45,57,50,62,55,67,59,59,64,64)),
         new Catalog("Bajo","Eléctrico/Acústico/Electroacústico",
             p("Estándar · 4 cuerdas",28,33,38,43), p("Drop D",26,33,38,43),
             p("Estándar · 5 cuerdas",23,28,33,38,43), p("Estándar · 6 cuerdas",23,28,33,38,43,48)),
@@ -51,7 +53,12 @@ final class Catalog {
         new Catalog("Viola","Acústica/Eléctrica",p("Estándar",48,55,62,69)),
         new Catalog("Contrabajo","Acústico/Eléctrico",p("Orquesta",28,33,38,43),p("Solista",30,35,40,45)),
         new Catalog("Bajo quinto","Acústico/Electroacústico",p("Estándar · 5 pares",33,45,38,50,43,43,48,48,53,53)),
-        new Catalog("Cromático","Universal",p("Doce semitonos · A0–C8",keyboard()))
+        new Catalog("Cromático","Universal",p("Doce semitonos · A0–C8",keyboard())),
+        new Catalog("Guitalele","Acústico/Electroacústico",p("Estándar en La",45,50,55,60,64,69)),
+        new Catalog("Charango","Acústico/Electroacústico",p("Temple natural · 5 pares",67,67,72,72,64,76,69,69,76,76)),
+        new Catalog("Cuatro venezolano","Acústico/Electroacústico",p("Tradicional · Si reentrante",57,62,66,59)),
+        new Catalog("Arpa","Diatónica",p("Do mayor · 26 cuerdas (C3–G6)",
+            48,50,52,53,55,57,59,60,62,64,65,67,69,71,72,74,76,77,79,81,83,84,86,88,89,91))
     };
     static int nearest(int[] notes, double midi) {
         int best = notes[0];
