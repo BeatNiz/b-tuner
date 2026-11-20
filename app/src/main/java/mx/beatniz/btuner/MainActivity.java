@@ -527,6 +527,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         emblem.setColorFilter(accent);
         if(!compactPortrait())bar.addView(emblem,dp(26),dp(26));
         LinearLayout summary=column();weight(bar,summary);pad(summary,10,2);
+        if(compactPortrait() && !editingProfile)label(summary,"Cambiar instrumento",12,accent);
         TextView name=label(summary,editingProfile?"Perfil de afinación":
             instrument().name+(compactPortrait()?" ⌄":""),18,INK);
         name.setTypeface(design==null?Typeface.DEFAULT_BOLD:design.title);
