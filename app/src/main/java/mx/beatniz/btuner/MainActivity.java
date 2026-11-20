@@ -102,8 +102,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             TextView app=label(branding,"B-TUNER",11,accent);
             app.setLetterSpacing(.18f);
             bold(app);
-            String title=theme==Appearance.Theme.LOCOMOTION_LADTH?"Locomotion":theme.label;
-            TextView name=label(branding,title,theme==Appearance.Theme.CENTAUROS_Y_CAUDILLOS?24:28,INK);
+            TextView name=label(branding,theme.label,28,INK);
             name.setTypeface(design.title);
             name.setIncludeFontPadding(false);
             name.setPadding(0,dp(2),0,dp(3));

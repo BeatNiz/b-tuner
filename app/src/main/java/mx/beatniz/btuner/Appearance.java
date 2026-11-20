@@ -11,11 +11,11 @@ final class Appearance {
             0xffece8f5,0xfffcf9ff,0xffe9e0f2,0xff9d89ae),
         EL_CENTAURO("El Centauro",0xff120e10,0xff24191d,0xff37272b,0xff795b56,
             0xfff2e9df,0xfffffaf4,0xffeee1d6,0xffab8e7f),
-        EL_BOHEMIO("El Bohemio",0xff070e28,0xff101e48,0xff172e62,0xff4269c6,
+        EL_BOHEMIO("BLSC",0xff070e28,0xff101e48,0xff172e62,0xff4269c6,
             0xffedf3ff,0xffffffff,0xffe4edff,0xff92afe6),
-        CENTAUROS_Y_CAUDILLOS("Centauros y Caudillos",0xff101820,0xff1b2938,0xff283a4e,0xff627589,
+        CENTAUROS_Y_CAUDILLOS("CyC",0xff101820,0xff1b2938,0xff283a4e,0xff627589,
             0xffedf1f4,0xfffafbfc,0xffe0e7ee,0xff899bad),
-        LOCOMOTION_LADTH("Locomotion - LADTH",0xff161615,0xff232321,0xff30302e,0xff66645d,
+        LOCOMOTION_LADTH("LLADTH",0xff161615,0xff232321,0xff30302e,0xff66645d,
             0xfff3f1e9,0xfffffef9,0xffe8e6dd,0xff9d9a8d);
         final String label;
         final int background,panel,tile,border;

@@ -35,18 +35,18 @@ Los perfiles regionales incluyen las cuerdas compañeras del bajo sexto, el tolo
 
 ## Apariencia y controles
 
-En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, El Bohemio, Centauros y Caudillos o Locomotion - LADTH, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Las muestras muestran el tono que aplicarás. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
+En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, BLSC, CyC o LLADTH, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Las muestras muestran el tono que aplicarás. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
 
 Cada tema ilustrado tiene una escala propia de −50 a +50 cents. Las marcas y la aguja comparten la misma trayectoria. En pausa, el centro muestra el La de referencia o la nota objetivo elegida. Al detectar sonido muestra la nota medida, su frecuencia y la desviación.
 
 | Tema | Diseño del medidor |
 | --- | --- |
-| Centauros y Caudillos | Escala angular sobre una sierra de planos azul acero. Los filetes escalonados recogen la geometría del emblema. |
-| Locomotion - LADTH | El lomo de un dragón de tinta forma la escala ondulante. Las marcas oblicuas recorren el cuerpo entre nubes trazadas a pluma. |
-| El Bohemio | Solapas azul eléctrico enmarcan el arco y un corazón señala el centro. La nota en cursiva retoma la rotulación del cartel. |
+| CyC | Escala angular sobre una sierra de planos azul acero. Los filetes escalonados recogen la geometría del emblema. |
+| LLADTH | El lomo de un dragón de tinta forma la escala ondulante. Las marcas oblicuas recorren el cuerpo entre nubes trazadas a pluma. |
+| BLSC | Solapas azul eléctrico enmarcan el arco y un corazón señala el centro. La nota en cursiva retoma la rotulación del cartel. |
 | El Centauro | Dos cuernos escarlata en relieve enmarcan la escala facetada, con una estrella en el centro. |
 | Astro Skull | Una órbita graduada con puntos rodea la lectura. Un casco con calavera emerge del borde lunar. |
 
-Para ver las fotografías y dibujos de Centauros y Caudillos o Locomotion, abre **Apariencia → Imágenes de referencia**.
+Para ver las fotografías y dibujos de CyC o LLADTH, abre **Apariencia → Imágenes de referencia**.
 
 Toca una cuerda para fijarla o pulsa **Auto** para seguir el perfil. La estrella guarda un perfil favorito y el control de tono reproduce el objetivo. Los ajustes avanzados permiten cambiar la sensibilidad, el suavizado, la vibración y la reproducción de referencia al seleccionar una cuerda.
