@@ -26,7 +26,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private TextView objective, stability;
     private boolean resumeMic, guidedListening, waitForRelease;
     private int silentFrames;
-    private Catalog.Profile custom;
+    private NamedTunings named;
     private int chipState=-1;
     private long lastVibration;
     private int lastGoal=-1, highlighted=-2;
@@ -57,8 +57,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private SharedPreferences prefs;
     private int dp(float value) { return Math.round(getResources().getDisplayMetrics().density * value); }
     private Catalog instrument() { return Catalog.ALL[family]; }
-    private Catalog.Profile profile() { Catalog.Profile selected=instrument().profiles[tuning];
-        return selected.name.equals("Personalizada") ? custom : selected; }
+    private Catalog.Profile profile(){
+        return tuning<0?named.list(family).get(-tuning-1):instrument().profiles[tuning];
+    }
     private int valid(int value,int size) { return value >= 0 && value < size ? value : 0; }
 
     @Override public void onCreate(Bundle state) {
@@ -66,10 +67,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         prefs = getSharedPreferences("selection",MODE_PRIVATE);
         family = valid(prefs.getInt("family",0),Catalog.ALL.length);
         variant = valid(prefs.getInt("variant",0),instrument().variants.length);
-        tuning = valid(prefs.getInt("tuning",0),instrument().profiles.length);
-        int[] strings=new int[6];
-        for(int i=0;i<6;i++) strings[i]=prefs.getInt("customNote"+i,Catalog.ALL[0].profiles[0].notes[i]);
-        custom=Catalog.p("Personalizada",strings);
+        named=new NamedTunings(prefs);
+        tuning=prefs.getInt("tuning",0);
+        if(tuning < -named.list(family).size() || tuning>=instrument().profiles.length)tuning=0;
         target = valid(prefs.getInt("target",0),profile().notes.length+1);
         if(!prefs.getBoolean("mandolinPairs",false)){
             if(instrument().name.equals("Mandolina") && target>0)target=2*target-1;
@@ -341,8 +341,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         tile(first,"Variante",instrument().variants[variant],instrument().variants.length==1 ? null :
             ()->choose("Variante",instrument().variants,variant,i->variant=i));
         LinearLayout second=row(page);
-        tile(second,"Afinación",profile().title(latinNotes),instrument().profiles.length==1 ? null : this::chooseTuning);
-        if(profile()==custom) button(page,"Editar las seis cuerdas",PANEL,INK).setOnClickListener(v->editCustom());
+        tile(second,"Afinación",profile().title(latinNotes),instrument().profiles.length>1 || canCustomize()?this::chooseTuning:null);
     }
 
     private Headstock addHeadstock(LinearLayout bank,PegLayout pegs){
@@ -500,34 +499,68 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         c.setMinimumHeight(dp(48));
         if(click!=null)c.setOnClickListener(v->click.run());
     }
-    private void editCustom(){
+    private boolean canCustomize(){
+        return !instrument().name.equals("Piano") && !instrument().name.equals("Cromático");
+    }
+    private void editCustom(boolean editing){
         LinearLayout notes=column();
-        NumberPicker[] pickers=new NumberPicker[6];
+        pad(notes,12,8);
+        EditText name=new EditText(this);
+        name.setSingleLine();
+        name.setHint("Nombre de la afinación");
+        name.setTextColor(INK);name.setHintTextColor(MUTED);
+        if(editing)name.setText(profile().name);
+        notes.addView(name,-1,-2);
+        NumberPicker[] pickers=new NumberPicker[profile().notes.length];
         String[] labels=new String[88];
-        for(int n=0;n<labels.length;n++) labels[n]=noteName(n+21);
-        for(int rowIndex=0;rowIndex<2;rowIndex++){
-            LinearLayout group=row(notes);
-            for(int col=0;col<3;col++){
-                int i=rowIndex*3+col; LinearLayout field=column(); weight(group,field);
-                label(field,"Cuerda "+(6-i),13,MUTED).setGravity(Gravity.CENTER);
-                NumberPicker picker=numberPicker(); pickers[i]=picker;
-                picker.setMinValue(0);picker.setMaxValue(87);picker.setDisplayedValues(labels);
-                picker.setValue(custom.notes[i]-21);picker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
-                field.addView(picker,-1,-2);
-            }
+        for(int n=0;n<labels.length;n++)labels[n]=noteName(n+21);
+        LinearLayout group=null;
+        for(int i=0;i<pickers.length;i++){
+            if(i%3==0)group=row(notes);
+            LinearLayout field=column();weight(group,field);
+            label(field,position(i+1),13,MUTED).setGravity(Gravity.CENTER);
+            NumberPicker picker=numberPicker();pickers[i]=picker;
+            picker.setMinValue(0);picker.setMaxValue(87);picker.setDisplayedValues(labels);
+            picker.setValue(profile().notes[i]-21);
+            picker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
+            field.addView(picker,-1,-2);
         }
         ScrollView scroll=new ScrollView(this);scroll.addView(notes);
-        dialog("Afinación personalizada").setView(scroll)
-            .setPositiveButton("Guardar",(d,which)->{
-                SharedPreferences.Editor edit=prefs.edit();
-                for(int i=0;i<6;i++){custom.notes[i]=pickers[i].getValue()+21;edit.putInt("customNote"+i,custom.notes[i]);}
-                edit.apply();render();
-            }).setNegativeButton("Cancelar",null).show();
+        AlertDialog editor=dialog(editing?"Editar afinación":"Crear afinación").setView(scroll)
+            .setPositiveButton("Guardar",null).setNegativeButton("Cancelar",null).show();
+        editor.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            String title=name.getText().toString().trim();
+            if(title.isEmpty()){name.setError("Escribe un nombre");name.requestFocus();return;}
+            for(int i=0;i<named.list(family).size();i++){
+                if((!editing || tuning!=-i-1) && named.list(family).get(i).name.equalsIgnoreCase(title)){
+                    name.setError("Ya existe una afinación con ese nombre");name.requestFocus();return;
+                }
+            }
+            int[] values=new int[pickers.length];
+            for(int i=0;i<values.length;i++)values[i]=pickers[i].getValue()+21;
+            SharedPreferences.Editor change=prefs.edit();
+            tuning=named.store(change,family,editing?tuning:0,title,values);
+            target=0;
+            change.putInt("tuning",tuning).putInt("target",target).apply();
+            editor.dismiss();render();
+        });
     }
     private void chooseTuning(){
-        String[] names=new String[instrument().profiles.length];
-        for(int i=0;i<names.length;i++)names[i]=instrument().profiles[i].title(latinNotes);
-        choose("Afinación",names,tuning,i->{tuning=i;target=0;});
+        java.util.ArrayList<Integer> ids=new java.util.ArrayList<>();
+        java.util.ArrayList<String> names=new java.util.ArrayList<>();
+        for(int i=0;i<named.list(family).size();i++){
+            ids.add(-i-1);names.add(named.list(family).get(i).name+" · Propia");
+        }
+        for(int i=0;i<instrument().profiles.length;i++){
+            if(family==0 && i==7)continue;
+            ids.add(i);names.add(instrument().profiles[i].title(latinNotes));
+        }
+        AlertDialog.Builder chooser=dialog("Afinación").setSingleChoiceItems(names.toArray(new String[0]),ids.indexOf(tuning),(d,i)->{
+            tuning=ids.get(i);target=0;save();d.dismiss();render();
+        }).setNegativeButton("Cerrar",null);
+        if(canCustomize())chooser.setPositiveButton("Crear",(d,i)->editCustom(false));
+        if(tuning<0)chooser.setNeutralButton("Editar",(d,i)->editCustom(true));
+        chooser.show();
     }
     private void choose(String title,String[] options,int current,Selection change){
         dialog(title).setSingleChoiceItems(options,current,(dialog,i)->{
