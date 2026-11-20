@@ -37,6 +37,7 @@ final class Meter extends View {
             fieldColor = field.data;
             setBackgroundColor(fieldColor);
             artwork = themed.getDrawable(design.artwork).mutate();
+            artwork.setAlpha(185);
             artwork.setBounds(0, 0, 360, 184);
             for (int i = -50; i <= 50; i++) {
                 float u = i / 50f;
@@ -111,7 +112,7 @@ final class Meter extends View {
             canvas.restore();
         }
         paint.setTypeface(SCALE_FONT);
-        paint.setTextSize(10);
+        paint.setTextSize(12);
         paint.setTextAlign(Paint.Align.CENTER);
         for (int i=0;i<MARKS.length;i++) {
             int tick=MARKS[i];
@@ -125,6 +126,14 @@ final class Meter extends View {
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(tick == 0 ? palette.accent : palette.ink);
             canvas.drawText(numeral, x(u), y, paint);
+        }
+        // Bracket the in-tune zone with two longer ticks, visible with every light.
+        for(int sign:new int[]{-1,1}){
+            canvas.save();
+            orient(canvas,sign*tolerance/50f);
+            paint.setColor(palette.accent);paint.setStrokeWidth(2.4f);
+            canvas.drawLine(0,0,0,12,paint);
+            canvas.restore();
         }
         if (!Double.isNaN(cents)) {
             float u = (float) Math.max(-1, Math.min(1, cents / 50));
@@ -152,8 +161,8 @@ final class Meter extends View {
             pointer.close();
             canvas.drawPath(pointer, paint);
             paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(1.25f);
-            paint.setColor(palette.panel);
+            paint.setStrokeWidth(1.8f);
+            paint.setColor(fieldColor);
             canvas.drawPath(pointer, paint);
             if (design == DialDesign.GRIDIRON) {
                 canvas.drawLine(0, 2, 0, 11, paint);
@@ -195,13 +204,15 @@ final class Meter extends View {
             paint.setAlpha(255); paint.setStrokeWidth(1); c.drawLine(0, -158, 0, t % 10 == 0 ? -143 : -152, paint);
             c.restore();
         }
-        paint.setTextSize(10); paint.setTextAlign(Paint.Align.CENTER); paint.setColor(palette.muted);
+        paint.setTextSize(12); paint.setTextAlign(Paint.Align.CENTER); paint.setColor(palette.muted);
         for (int t : MARKS) {
             double angle = Math.toRadians(t * 1.48);
             c.drawText((t > 0 ? "+" : "") + t, (float) (169 * Math.sin(angle)), (float) (-169 * Math.cos(angle)), paint);
         }
         if (!Double.isNaN(cents)) {
             c.rotate((float) Math.max(-50, Math.min(50, cents)) * 1.48f);
+            paint.setStrokeCap(Paint.Cap.ROUND);paint.setColor(palette.panel);paint.setStrokeWidth(7);
+            c.drawLine(0,-164,0,-132,paint);
             needleLight(c, -148); paint.setStrokeWidth(4); paint.setStrokeCap(Paint.Cap.ROUND);
             c.drawLine(0, -164, 0, -132, paint);
         }

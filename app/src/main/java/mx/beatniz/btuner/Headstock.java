@@ -101,13 +101,13 @@ final class Headstock extends ViewGroup {
         }
         for(int i=0;i<count;i++){
             float x=postX(i), y=postY(i);
-            paint.setColor(i==selected?palette.accent:palette.muted);paint.setStrokeWidth(2*d);
+            paint.setColor(i==selected?palette.accent:palette.muted);paint.setStrokeWidth((i==selected?3:1.5f)*d);
             c.drawLine((bassSide(i)?.24f:.76f)*w,y,x,y,paint);
             float nut=(.42f+.16f*i/(count-1))*w;
-            paint.setStrokeWidth((1.65f-.75f*i/(count-1))*d);
+            paint.setStrokeWidth((i==selected?2.8f:1.65f-.75f*i/(count-1))*d);
             float start=banjo() && i==0?y:nutY;
             c.drawLine(nut,h,nut,start,paint);c.drawLine(nut,start,x,y,paint);
-            c.drawCircle(x,y,4.6f*d,paint);paint.setColor(palette.panel);c.drawCircle(x,y,2*d,paint);
+            c.drawCircle(x,y,(i==selected?6:4.6f)*d,paint);paint.setColor(palette.panel);c.drawCircle(x,y,2*d,paint);
         }
         paint.setStrokeWidth(3*d);paint.setColor(palette.muted);
         c.drawLine(.403f*w,nutY,.597f*w,nutY,paint);
