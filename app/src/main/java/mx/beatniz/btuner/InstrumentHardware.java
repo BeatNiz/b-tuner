@@ -6,6 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
@@ -17,6 +18,39 @@ import android.graphics.drawable.Drawable;
 /** Powder-coated housing, raised keys and recessed windows for the tuner enclosures. */
 final class InstrumentHardware extends Drawable {
     enum Surface { CASE, PANEL, KEY, WELL }
+    private enum Mount { SLOT, SOCKET, STUD, INLAY }
+    private enum Finish {
+        FIELD(0xffbaa06a,.18f,.12f,Mount.SLOT),
+        MILLED(0xff9caeb9,.28f,.68f,Mount.SOCKET),
+        TITANIUM(0xff9fa7aa,.16f,.35f,Mount.SOCKET),
+        CARMINE(0xffc58968,.43f,.24f,Mount.STUD),
+        PORCELAIN(0xffced9eb,.39f,.74f,Mount.INLAY),
+        STEEL(0xffbc9b68,.26f,.85f,Mount.SLOT),
+        BRONZE(0xffb59965,.22f,.50f,Mount.STUD),
+        NAVY(0xffb9c7d0,.35f,.20f,Mount.INLAY),
+        SMOKE(0xffa8b5b1,.30f,.92f,Mount.INLAY);
+
+        final int metal;
+        final float gloss, direction;
+        final Mount mount;
+        Finish(int metal,float gloss,float direction,Mount mount){
+            this.metal=metal;this.gloss=gloss;this.direction=direction;this.mount=mount;
+        }
+        static Finish forTheme(Appearance.Theme theme){
+            switch(theme){
+                case BOSQUE:return FIELD;
+                case GRAFITO:return MILLED;
+                case ASTRO_SKULL:return TITANIUM;
+                case EL_CENTAURO:return CARMINE;
+                case EL_BOHEMIO:return PORCELAIN;
+                case CENTAUROS_Y_CAUDILLOS:return STEEL;
+                case LOCOMOTION_LADTH:return BRONZE;
+                case DALLAS:return NAVY;
+                case PINK_FLOYD:return SMOKE;
+                default:throw new AssertionError(theme);
+            }
+        }
+    }
     private static final Bitmap[] tiles=new Bitmap[Appearance.Theme.values().length];
     private final BitmapShader texture;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -24,11 +58,19 @@ final class InstrumentHardware extends Drawable {
     private final int base,edge;
     private final float radius,density;
     private final Surface surface;
+    private final Finish material;
+    private final Paint detail=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF trim=new RectF();
     private Shader chrome,finish;
+    private int opacity=255;
     private boolean pressed;
     InstrumentHardware(Appearance.Theme theme,Surface surface,int base,int edge,float radius,float density){
         if(tiles[theme.ordinal()]==null)tiles[theme.ordinal()]=grainTile(theme);
         texture=new BitmapShader(tiles[theme.ordinal()],Shader.TileMode.REPEAT,Shader.TileMode.REPEAT);
+        Matrix grainScale=new Matrix();
+        grainScale.setScale(density*.54f,density*.54f);
+        texture.setLocalMatrix(grainScale);
+        material=Finish.forTheme(theme);
         this.surface=surface;this.base=base;this.edge=edge;this.radius=radius*density;this.density=density;
     }
     private static Bitmap grainTile(Appearance.Theme theme){
@@ -63,28 +105,85 @@ final class InstrumentHardware extends Drawable {
         }
         return Bitmap.createBitmap(pixels,64,64,Bitmap.Config.ARGB_8888);
     }
-    private int tint(int toward,float amount){return android.graphics.Color.rgb(
-        Math.round(Color.red(base)+(Color.red(toward)-Color.red(base))*amount),
-        Math.round(Color.green(base)+(Color.green(toward)-Color.green(base))*amount),
-        Math.round(Color.blue(base)+(Color.blue(toward)-Color.blue(base))*amount));}
+    private int tint(int toward,float amount){
+        return android.graphics.Color.rgb(
+            Math.round(Color.red(base)+(Color.red(toward)-Color.red(base))*amount),
+            Math.round(Color.green(base)+(Color.green(toward)-Color.green(base))*amount),
+            Math.round(Color.blue(base)+(Color.blue(toward)-Color.blue(base))*amount));
+    }
     @Override protected void onBoundsChange(Rect bounds){super.onBoundsChange(bounds);prepare();}
     private void prepare(){
         shell.set(getBounds());inner.set(shell);
         if(shell.isEmpty())return;
         boolean inset=surface==Surface.WELL || pressed;
-        if(surface!=Surface.CASE)inner.inset(density*(surface==Surface.KEY?1.8f:1.3f),density*1.5f);
-        int first=inset?tint(Color.BLACK,.45f):tint(Color.WHITE,surface==Surface.KEY?.36f:.18f);
-        int last=inset?tint(Color.WHITE,.18f):tint(Color.BLACK,.48f);
-        chrome=new LinearGradient(0,shell.top,0,shell.bottom,new int[]{first,edge,last},null,Shader.TileMode.CLAMP);
-        int top=inset?tint(Color.BLACK,.20f):tint(Color.WHITE,surface==Surface.KEY?.15f:.065f);
-        finish=new LinearGradient(0,shell.top,0,shell.bottom,new int[]{top,base,tint(Color.BLACK,inset?.04f:.16f)},null,Shader.TileMode.CLAMP);
+        if(surface!=Surface.CASE){
+            inner.inset(1.65f*density,1.5f*density);
+            if(surface==Surface.KEY && !pressed)inner.bottom-=1.4f*density;
+        }
+        int metal=tint(material.metal,.70f);
+        int bright=tint(material.metal,.92f),shadow=tint(Color.BLACK,.55f);
+        chrome=new LinearGradient(shell.left,shell.top,shell.right,shell.bottom,
+            inset?new int[]{shadow,edge,metal,bright}:new int[]{bright,edge,metal,shadow},
+            new float[]{0,.30f,.63f,1},Shader.TileMode.CLAMP);
+        float sheen=material.gloss;
+        int[] coat;
+        float[] stops;
+        if(inset){
+            coat=new int[]{tint(Color.BLACK,.27f),base,tint(material.metal,.07f),tint(Color.WHITE,.07f)};
+            stops=new float[]{0,.12f,.75f,1};
+        }else{
+            float depth=surface==Surface.KEY?1f:surface==Surface.PANEL?.66f:.45f;
+            coat=new int[]{tint(material.metal,sheen*depth),tint(Color.WHITE,sheen*depth*.46f),
+                base,tint(Color.BLACK,.15f*depth),tint(Color.BLACK,.27f*depth)};
+            stops=new float[]{0,.13f,.50f,.88f,1};
+        }
+        // Project both corners onto the light direction so long keys keep their full tonal range.
+        float slope=material.direction*Math.min(1f,shell.height()/shell.width());
+        float travel=(shell.width()*slope+shell.height())/(1+slope*slope);
+        finish=new LinearGradient(shell.left,shell.top,shell.left+travel*slope,shell.top+travel,coat,stops,Shader.TileMode.CLAMP);
     }
     @Override public void draw(Canvas c){
         if(shell.isEmpty())return;
-        paint.setShader(chrome);c.drawRoundRect(shell,radius,radius,paint);
+        if(surface!=Surface.CASE){paint.setShader(chrome);c.drawRoundRect(shell,radius,radius,paint);}
         float r=Math.max(0,radius-(inner.left-shell.left));
         paint.setShader(finish);c.drawRoundRect(inner,r,r,paint);
         paint.setShader(texture);c.drawRoundRect(inner,r,r,paint);
+        if(surface==Surface.PANEL && shell.width()>132*density && shell.height()>52*density){
+            float inset=Math.max(5.2f*density,Math.min(radius*.50f,7*density));
+            mount(c,shell.left+inset,shell.top+inset);
+            mount(c,shell.right-inset,shell.bottom-inset);
+        }
+        if(surface==Surface.WELL || surface==Surface.KEY){
+            trim.set(inner);
+            trim.inset(.5f*density,.5f*density);
+            detail.setStyle(Paint.Style.STROKE);detail.setStrokeWidth(.65f*density);
+            detail.setColor(surface==Surface.WELL || pressed?Color.BLACK:Color.WHITE);
+            detail.setAlpha(opacity*(surface==Surface.WELL?60:55)/255);
+            c.drawRoundRect(trim,r,r,detail);
+        }
+    }
+    private void mount(Canvas c,float x,float y){
+        float d=density;
+        detail.setStyle(Paint.Style.FILL);
+        detail.setColor(tint(Color.BLACK,.73f));detail.setAlpha(opacity);
+        if(material.mount==Mount.INLAY){
+            detail.setStrokeWidth(1.25f*d);
+            c.drawLine(x-2*d,y+d,x+2*d,y+d,detail);
+            detail.setColor(material.metal);detail.setAlpha(opacity*3/4);
+            c.drawLine(x-2*d,y,x+2*d,y,detail);
+            return;
+        }
+        c.drawCircle(x,y+.45f*d,1.9f*d,detail);
+        detail.setColor(material.metal);detail.setAlpha(opacity*4/5);
+        c.drawCircle(x,y,1.45f*d,detail);
+        detail.setColor(tint(Color.BLACK,.6f));detail.setAlpha(opacity);
+        if(material.mount==Mount.SLOT){
+            detail.setStrokeWidth(.55f*d);c.drawLine(x-.95f*d,y+.4f*d,x+.95f*d,y-.4f*d,detail);
+        }else if(material.mount==Mount.SOCKET)c.drawCircle(x,y,.68f*d,detail);
+        else{
+            detail.setColor(Color.WHITE);detail.setAlpha(opacity/2);
+            c.drawCircle(x-.42f*d,y-.42f*d,.53f*d,detail);
+        }
     }
     @Override public boolean isStateful(){return surface==Surface.KEY;}
     @Override protected boolean onStateChange(int[] state){
@@ -98,7 +197,7 @@ final class InstrumentHardware extends Drawable {
         pressed=down;prepare();invalidateSelf();return true;
     }
     @Override public void getOutline(Outline outline){outline.setRoundRect(getBounds(),radius);}
-    @Override public void setAlpha(int alpha){paint.setAlpha(alpha);invalidateSelf();}
-    @Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);invalidateSelf();}
+    @Override public void setAlpha(int alpha){opacity=alpha;paint.setAlpha(alpha);invalidateSelf();}
+    @Override public void setColorFilter(ColorFilter filter){paint.setColorFilter(filter);detail.setColorFilter(filter);invalidateSelf();}
     @Override public int getOpacity(){return PixelFormat.TRANSLUCENT;}
 }

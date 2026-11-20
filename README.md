@@ -81,6 +81,8 @@ Los temas utilizan una aguja con pivote y una escala de −50 a +50 cents. Un ar
 | Dallas | Estrella de cinco puntas en esmalte azul marino con canto plateado, sobre un panel acanalado. |
 | Pink Floyd | Un haz blanco atraviesa un prisma de vidrio pulido y se abre en un espectro bajo la aguja facetada, sobre carbón o marfil. |
 
+El acabado del tema se extiende al clavijero, a los controles de «Afinar de oído» y a los diálogos. Las teclas tienen relieve al soltarlas y se hunden al pulsarlas. Las lecturas y los campos editables van en superficies rebajadas. En Apariencia, cada muestra de luz conserva el color elegido en el centro de la lente.
+
 Para ver las fotografías y dibujos de CyC o LLADTH, abre **Apariencia → Tema → Imágenes de referencia**.
 
 Toca una cuerda para fijarla o pulsa **Auto** para seguir el perfil. Abre la estrella y pulsa **Guardar perfil actual** para crear un favorito con nombre. Toca una tarjeta para activar su instrumento, variante y afinación. La marca **✓ Activo** identifica el favorito en uso. **Editar** permite cambiar su nombre o reemplazar su perfil. El control de tono reproduce el objetivo. Los ajustes avanzados permiten cambiar la sensibilidad, el suavizado, la vibración y la reproducción de referencia al seleccionar una cuerda.
