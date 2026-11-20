@@ -602,12 +602,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         playTone(midi,false);
     }
 
+    private static final int REFERENCE_TONE_MS=500;
+
     private boolean playTone(int midi,boolean continuous){
         double hz=PitchTracker.frequency(midi,reference);
         int rate=44100;
         // Fit whole cycles into the sustained buffer so the loop joins at zero.
         int cycles=(int)Math.round(hz);
-        int frames=continuous?(int)Math.round(rate*cycles/hz):rate/2;
+        int frames=continuous?(int)Math.round(rate*cycles/hz):rate*REFERENCE_TONE_MS/1000;
         short[] data=new short[frames];
         for(int i=0;i<frames;i++){
             double phase=continuous?2*Math.PI*cycles*i/frames:2*Math.PI*hz*i/rate;
@@ -666,7 +668,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         private LinearLayout freeKeys,steps;
         private Button mode,previous,next;
         private Headstock referencePegs;
-        private boolean guided;
+        private boolean guided,repeating;
+        private static final int MAX_PAUSE_SECONDS=10;
+        private int pauseSeconds=Math.max(1,Math.min(MAX_PAUSE_SECONDS,prefs.getInt("earPauseSeconds",3)));
+        private long lastToneStart;
+        private final android.os.Handler timer=new android.os.Handler(android.os.Looper.getMainLooper());
+        private final Runnable repeatTick=this::soundStep;
+        private Button repeat,shorter,longer;
+        private TextView pauseLabel;
         private int step=Math.max(0,target-1);
         private Button lower,higher,play;
         private AlertDialog window;
@@ -700,6 +709,27 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             next=button(nav,"Siguiente",palette.tile,INK);stretch(next);
             previous.setOnClickListener(v->{step--;playStep();});
             next.setOnClickListener(v->{step++;playStep();});
+            if(referencePegs!=null){
+                repeat=button(steps,"",palette.tile,INK);
+                repeat.setOnClickListener(v->{
+                    if(repeating){stop();return;}
+                    if(acquireFocus()){
+                        repeating=true;
+                        playStep();
+                    }
+                });
+                LinearLayout timing=row(steps);
+                shorter=button(timing,"−",palette.tile,INK);
+                shorter.setContentDescription("Acortar pausa");
+                pauseLabel=label(timing,"",16,INK);
+                stretch(pauseLabel);
+                pauseLabel.setGravity(Gravity.CENTER);
+                longer=button(timing,"+",palette.tile,INK);
+                longer.setContentDescription("Alargar pausa");
+                shorter.setOnClickListener(v->setPause(pauseSeconds-1));
+                longer.setOnClickListener(v->setPause(pauseSeconds+1));
+                updateRepeatControls();
+            }
             freeKeys=column();body.addView(freeKeys,-1,-2);
             label(freeKeys,"Nota",14,MUTED);
             for(int r=0;r<3;r++){
@@ -726,11 +756,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             play.setOnClickListener(v->{
                 if(guided){playStep();return;}
                 if(playing){stop();return;}
-                if(audio.requestAudioFocus(focus,android.media.AudioManager.STREAM_MUSIC,
-                        android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)!=android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED){
-                    notice("Audio no disponible");
-                    return;
-                }
+                if(!acquireFocus())return;
                 playing=playTone(midi,true);
                 if(!playing)audio.abandonAudioFocus(focus);
                 refresh();
@@ -749,8 +775,44 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             refresh();
         }
         private void playStep(){
-            playTone(profile().notes[step],false);
+            soundStep();
             refresh();
+        }
+
+        private boolean acquireFocus(){
+            if(audio.requestAudioFocus(focus,android.media.AudioManager.STREAM_MUSIC,
+                    android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)==android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED)return true;
+            notice("Audio no disponible");
+            return false;
+        }
+
+        private void soundStep(){
+            if(!playTone(profile().notes[step],false)){
+                stop();
+                return;
+            }
+            lastToneStart=android.os.SystemClock.uptimeMillis();
+            if(repeating)scheduleRepeat();
+        }
+
+        private void scheduleRepeat(){
+            timer.removeCallbacks(repeatTick);
+            timer.postAtTime(repeatTick,lastToneStart+REFERENCE_TONE_MS+pauseSeconds*1000L);
+        }
+
+        private void setPause(int seconds){
+            pauseSeconds=seconds;
+            prefs.edit().putInt("earPauseSeconds",seconds).apply();
+            updateRepeatControls();
+            if(repeating)scheduleRepeat();
+        }
+
+        private void updateRepeatControls(){
+            repeat.setText(repeating?"Detener repetición":"Repetir automáticamente");
+            repeat.setSelected(repeating);
+            pauseLabel.setText("Pausa: "+pauseSeconds+" s");
+            shorter.setEnabled(pauseSeconds>1);
+            longer.setEnabled(pauseSeconds<MAX_PAUSE_SECONDS);
         }
         private void refresh(){
             mode.setText(guided?"Cambiar a tono libre":referencePegs!=null?"Volver al clavijero":"Recorrer afinación");
@@ -761,6 +823,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 frequency.setText(String.format(Locale.getDefault(),"%s  ·  %.2f Hz",noteName(key),PitchTracker.frequency(key,reference)));
                 stepLabel.setText(profile().title(latinNotes)+" · "+position(step+1)+" ("+(step+1)+"/"+profile().notes.length+")");
                 if(referencePegs!=null){
+                    updateRepeatControls();
                     referencePegs.select(step);
                     for(int i=0;i<referencePegs.getChildCount();i++){
                         TextView peg=(TextView)referencePegs.getChildAt(i);
@@ -795,7 +858,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             buttonIcon(play,playing?"Detener tono":"Reproducir tono",playing?R.drawable.ic_stop:R.drawable.ic_play,palette.onFill);
         }
         private void stop(){
-            if(!playing)return;
+            timer.removeCallbacks(repeatTick);
+            if(!playing && !repeating)return;
+            repeating=false;
             playing=false;
             stopTone();
             audio.abandonAudioFocus(focus);
@@ -880,7 +945,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         boolean stable=tracker.stable();
         boolean wasConfirmed=round.confirmed.get(idx);
         if(round.observe(profile().notes,idx,target==0,stable,inTune,android.os.SystemClock.elapsedRealtime())){
-            if(confirmationSound && !wasConfirmed && round.confirmed.get(idx))playSamples(CHIME,44100,false);
+            if(confirmationSound && earPanel==null && !wasConfirmed && round.confirmed.get(idx))playSamples(CHIME,44100,false);
             highlighted=-2;refreshRound();
         }
         highlight(idx,stable?(inTune?2:cents<0?1:3):0);
