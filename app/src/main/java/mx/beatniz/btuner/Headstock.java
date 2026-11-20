@@ -34,6 +34,10 @@ final class Headstock extends ViewGroup {
     private int selected=-1;
     private long pluckStart;
     private int pluckDuration;
+    // Audio normally arrives every ~93 ms. Let a late frame arrive before fading out.
+    private static final int LEVEL_HOLD_MS=140, LEVEL_FADE_MS=130;
+    private long levelAt=-1;
+    private float fromLevel, targetLevel;
     private final GestureDetector stringTaps;
 
     Headstock(Context context,Appearance palette,PegLayout layout,int left,boolean leftHanded,String instrument,String variant,int[] notes){
@@ -90,34 +94,67 @@ final class Headstock extends ViewGroup {
         }
     }
     void select(int index){
-        if(index!=selected)pluckDuration=0;
+        if(index!=selected)damp();
         selected=index;
         invalidate();
     }
     void pluck(int index,int durationMs){
         select(index);
-        if(android.provider.Settings.Global.getFloat(getContext().getContentResolver(),
-                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,1f)==0)return;
+        damp();
+        if(!motionEnabled())return;
         pluckStart=SystemClock.uptimeMillis();
         pluckDuration=durationMs;
     }
-    void damp(){
-        if(pluckDuration==0)return;
+    private boolean motionEnabled(){
+        if(android.os.Build.VERSION.SDK_INT>=26)return android.animation.ValueAnimator.areAnimatorsEnabled();
+        return android.provider.Settings.Global.getFloat(getContext().getContentResolver(),
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,1f)!=0;
+    }
+    void followStringLevel(double rms){
+        if(selected<0 || !motionEnabled()){damp();return;}
+        long now=SystemClock.uptimeMillis();
+        if(levelAt<0 || now-levelAt>=LEVEL_HOLD_MS+LEVEL_FADE_MS){
+            fromLevel=0;
+            pluckStart=now;
+        }else fromLevel=microphoneEnvelope(now);
+        // Compress 16-bit PCM levels so a quiet string is visible and loud attacks stay subtle.
+        targetLevel=(float)Math.sqrt(rms/(rms+2000.0));
+        levelAt=now;
         pluckDuration=0;
         invalidate();
     }
+    private float microphoneEnvelope(long now){
+        long age=now-levelAt;
+        float ramp=Math.min(1f,age/(targetLevel>fromLevel?36f:84f));
+        float level=fromLevel+(targetLevel-fromLevel)*ramp;
+        float fade=Math.max(0f,1f-Math.max(0L,age-LEVEL_HOLD_MS)/(float)LEVEL_FADE_MS);
+        return level*fade;
+    }
+    void damp(){
+        if(pluckDuration==0 && levelAt<0)return;
+        pluckDuration=0;
+        levelAt=-1;
+        invalidate();
+    }
     private float displacement(float density){
-        if(pluckDuration==0)return 0;
-        long elapsed=SystemClock.uptimeMillis()-pluckStart;
-        if(elapsed>=pluckDuration){pluckDuration=0;return 0;}
+        long now=SystemClock.uptimeMillis();
+        long elapsed=now-pluckStart;
+        float amplitude;
+        if(levelAt>=0){
+            if(now-levelAt>=LEVEL_HOLD_MS+LEVEL_FADE_MS){levelAt=-1;return 0;}
+            amplitude=microphoneEnvelope(now);
+        }else{
+            if(elapsed>=pluckDuration){pluckDuration=0;return 0;}
+            float remaining=1f-(float)elapsed/pluckDuration;
+            amplitude=remaining*remaining;
+        }
         postInvalidateOnAnimation();
-        float remaining=1f-(float)elapsed/pluckDuration;
         float thickness=(gauges[selected]-MIN_GAUGE)/(MAX_GAUGE-MIN_GAUGE);
         float periodMs=THIN_PERIOD_MS+thickness*(THICK_PERIOD_MS-THIN_PERIOD_MS);
-        return (float)Math.sin(elapsed*2*Math.PI/periodMs)*remaining*remaining*(paired?1.4f:2.3f)*density;
+        return (float)Math.sin(elapsed*2*Math.PI/periodMs)*amplitude*(paired?1.4f:2.3f)*density;
     }
     @Override protected void onDetachedFromWindow(){
-        pluckDuration=0;
+        damp();
         super.onDetachedFromWindow();
     }
     @Override public boolean onTouchEvent(MotionEvent event){return stringTaps.onTouchEvent(event);}

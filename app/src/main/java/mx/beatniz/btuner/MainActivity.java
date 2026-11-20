@@ -35,7 +35,6 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private int lastGoal=-1, highlighted=-2;
     private android.view.ViewGroup stringRow;
     private Headstock headstock;
-    private double previousStringRms;
     private int headLayout;
     private boolean leftHanded;
 
@@ -1434,6 +1433,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }
     }
     private void resetFace() {
+        if(headstock!=null)headstock.damp();
         tracker.reset(); clearReading();
         level.setText("▁▂▃▄▅");level.setAlpha(0.35f);
         buttonIcon(action,listening?"Pausar micrófono":"Activar micrófono",
@@ -1441,7 +1441,6 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         status.setText(listening ? "●  ESCUCHANDO" : "○  EN PAUSA");
     }
     private void clearReading(){
-        previousStringRms=0;
         autoStrings.reset();
         round.interrupt();locked=false;lastGoal=-1;highlight(target-1,0);
         if(design==null){
@@ -1534,10 +1533,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             }
         }
         highlight(idx,stable?(inTune?2:cents<0?1:3):0);
-        if(headstock!=null && earPanel==null && hz>0 &&
-                (lastGoal!=goal || rms>previousStringRms*1.9))
-            headstock.pluck(idx,REFERENCE_TONE_MS);
-        previousStringRms=hz>0?rms:0;
+        if(headstock!=null && earPanel==null && hz>0)headstock.followStringLevel(rms);
         long now=android.os.SystemClock.elapsedRealtime();
         if(stable && inTune && vibrate && (!locked || lastGoal!=goal) && now-lastVibration>1000){
             guidance.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);lastVibration=now;
