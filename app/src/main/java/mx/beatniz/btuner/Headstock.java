@@ -2,6 +2,8 @@ package mx.beatniz.btuner;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.view.View;
@@ -16,11 +18,31 @@ final class Headstock extends ViewGroup {
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path=new Path();
     private final int pitch, inset;
+    private final LinearGradient metal, grip;
+    private final Path washer=new Path(),wing=new Path();
+    private final boolean friction;
     private int selected=-1;
 
     Headstock(Context context,Appearance palette,PegLayout layout,int left,boolean leftHanded){
         super(context);
         this.palette=palette;this.layout=layout;this.count=layout.strings;this.left=left;this.inline=left==count;this.leftHanded=leftHanded;
+        friction=layout.form==PegLayout.Form.SCROLL;
+        metal=new LinearGradient(0,-1,0,1,new int[]{palette.border,palette.muted,palette.tile,palette.border},
+            new float[]{0,.28f,.72f,1},Shader.TileMode.CLAMP);
+        grip=new LinearGradient(0,-1,.38f,1,new int[]{palette.muted,palette.border,palette.tile},
+            new float[]{0,.38f,1},Shader.TileMode.CLAMP);
+        for(int k=0;k<6;k++){
+            double angle=k*Math.PI/3;
+            float x=(float)Math.cos(angle),y=(float)Math.sin(angle);
+            if(k==0)washer.moveTo(x,y);else washer.lineTo(x,y);
+        }
+        washer.close();
+        // Front view of the tuner key, with a narrow waist at the shaft.
+        wing.moveTo(-.86f,-.96f);
+        wing.cubicTo(-.25f,-1.12f,.88f,-.68f,.94f,-.35f);
+        wing.quadTo(1.07f,0,.94f,.35f);
+        wing.cubicTo(.88f,.68f,-.25f,1.12f,-.86f,.96f);
+        wing.quadTo(-1.14f,0,-.86f,-.96f);wing.close();
         float density=getResources().getDisplayMetrics().density;
         pitch=Math.round(54*density*Math.max(1,getResources().getConfiguration().fontScale));
         inset=Math.round(14*density);
@@ -60,6 +82,53 @@ final class Headstock extends ViewGroup {
             v.layout(x,y,x+v.getMeasuredWidth(),y+v.getMeasuredHeight());
         }
     }
+    private void drawKey(Canvas c,int i,float x,float y,float d){
+        float sign=bassSide(i)?1:-1;
+        float edge=(bassSide(i)?.265f:.735f)*getWidth();
+        float center=edge+sign*3*d;
+        paint.setColor(palette.border);
+        paint.setStrokeWidth(4*d);
+        c.drawLine(center,y,x,y,paint);
+        paint.setColor(palette.muted);
+        paint.setStrokeWidth(d);
+        c.drawLine(center,y-d,x,y-d,paint);
+        c.save();
+        c.translate(center,y);
+        c.scale(sign*(friction?6.5f:5.4f)*d,(friction?11:9)*d);
+        paint.setColor(0xffffffff);
+        paint.setShader(friction?grip:metal);
+        if(friction)c.drawOval(-1,-1,1,1,paint);else c.drawPath(wing,paint);
+        paint.setShader(null);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(.15f);
+        paint.setColor(i==selected?palette.accent:palette.border);
+        if(friction)c.drawOval(-1,-1,1,1,paint);else c.drawPath(wing,paint);
+        paint.setStyle(Paint.Style.FILL);
+        c.restore();
+    }
+
+    private void drawPost(Canvas c,float x,float y,float radius,boolean active){
+        c.save();
+        c.translate(x,y);c.scale(radius,radius);
+        paint.setColor(palette.panel);
+        c.drawCircle(.05f,.14f,1.04f,paint);
+        paint.setColor(active?palette.accent:palette.border);
+        if(friction || harp())c.drawCircle(0,0,1,paint);else c.drawPath(washer,paint);
+        paint.setColor(0xffffffff);
+        paint.setShader(friction?grip:metal);
+        c.drawCircle(0,0,.78f,paint);
+        paint.setShader(null);
+        if(harp()){
+            c.rotate(30);
+            paint.setColor(palette.tile);c.drawRect(-.4f,-.4f,.4f,.4f,paint);
+            paint.setColor(palette.muted);c.drawRect(-.4f,-.4f,.4f,-.18f,paint);
+        }else{
+            paint.setColor(palette.panel);c.drawCircle(0,0,.38f,paint);
+            paint.setColor(active?palette.accent:palette.muted);paint.setStrokeWidth(.15f);
+            c.drawLine(-.50f,.33f,.19f,-.12f,paint);
+        }
+        c.restore();
+    }
     @Override protected void onDraw(Canvas c){
         super.onDraw(c);
         float w=getWidth(),h=getHeight(),d=getResources().getDisplayMetrics().density;
@@ -72,7 +141,8 @@ final class Headstock extends ViewGroup {
                 paint.setColor(palette.border);paint.setStrokeWidth(inset*.42f);
                 if(i<count-1)c.drawLine(x,y,x+pitch,pitch*(1.25f+.32f*(float)Math.sin(Math.PI*(i+1)/(count-1))),paint);
                 paint.setColor(i==selected?palette.accent:palette.muted);paint.setStrokeWidth(d*1.5f);
-                c.drawLine(x,pitch,x,h-inset-i*pitch*.027f,paint);c.drawCircle(x,y,4*d,paint);
+                c.drawLine(x,pitch,x,h-inset-i*pitch*.027f,paint);
+                drawPost(c,x,y,(i==selected?6:5)*d,i==selected);
             }
             paint.setColor(palette.border);paint.setStrokeWidth(inset*.42f);
             c.drawLine(pitch*.5f,h-inset,w-pitch*.5f,h-inset-(count-1)*pitch*.027f,paint);
@@ -101,13 +171,13 @@ final class Headstock extends ViewGroup {
         }
         for(int i=0;i<count;i++){
             float x=postX(i), y=postY(i);
-            paint.setColor(i==selected?palette.accent:palette.muted);paint.setStrokeWidth((i==selected?3:1.5f)*d);
-            c.drawLine((bassSide(i)?.24f:.76f)*w,y,x,y,paint);
+            drawKey(c,i,x,y,d);
+            paint.setColor(i==selected?palette.accent:palette.muted);
             float nut=(.42f+.16f*i/(count-1))*w;
             paint.setStrokeWidth((i==selected?2.8f:1.65f-.75f*i/(count-1))*d);
             float start=banjo() && i==0?y:nutY;
             c.drawLine(nut,h,nut,start,paint);c.drawLine(nut,start,x,y,paint);
-            c.drawCircle(x,y,(i==selected?6:4.6f)*d,paint);paint.setColor(palette.panel);c.drawCircle(x,y,2*d,paint);
+            drawPost(c,x,y,(i==selected?7.4f:6.4f)*d,i==selected);
         }
         paint.setStrokeWidth(3*d);paint.setColor(palette.muted);
         c.drawLine(.403f*w,nutY,.597f*w,nutY,paint);
