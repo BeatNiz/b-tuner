@@ -26,6 +26,8 @@ final class Headstock extends ViewGroup {
     private enum Shape { SOLID, SLOTTED, PADDLE, COMPACT, CROWN, LEAF, SCROLL }
     private final Shape shape;
     private final boolean friction, paired;
+    private static final float MIN_GAUGE=.8f, MAX_GAUGE=2.6f;
+    private static final float THIN_PERIOD_MS=106f, THICK_PERIOD_MS=184f;
     private final float[] gauges;
     private final android.graphics.Matrix geometry=new android.graphics.Matrix();
     private final Path body=new Path();
@@ -42,7 +44,7 @@ final class Headstock extends ViewGroup {
         paired=instrument.equals("Bajo sexto") || instrument.equals("Bajo quinto") || instrument.equals("Charango") ||
             instrument.equals("Mandolina") || (instrument.equals("Guitarra") && count==12);
         gauges=new float[count];
-        for(int i=0;i<count;i++)gauges[i]=Math.max(.8f,Math.min(2.6f,1.45f*(float)Math.pow(2,(50-notes[i])/36.0)));
+        for(int i=0;i<count;i++)gauges[i]=Math.max(MIN_GAUGE,Math.min(MAX_GAUGE,1.45f*(float)Math.pow(2,(50-notes[i])/36.0)));
         metal=new LinearGradient(0,-1,0,1,new int[]{palette.border,palette.muted,palette.tile,palette.border},
             new float[]{0,.28f,.72f,1},Shader.TileMode.CLAMP);
         grip=new LinearGradient(0,-1,.38f,1,new int[]{palette.muted,palette.border,palette.tile},
@@ -110,7 +112,9 @@ final class Headstock extends ViewGroup {
         if(elapsed>=pluckDuration){pluckDuration=0;return 0;}
         postInvalidateOnAnimation();
         float remaining=1f-(float)elapsed/pluckDuration;
-        return (float)Math.sin(elapsed*2*Math.PI/137)*remaining*remaining*(paired?1.4f:2.3f)*density;
+        float thickness=(gauges[selected]-MIN_GAUGE)/(MAX_GAUGE-MIN_GAUGE);
+        float periodMs=THIN_PERIOD_MS+thickness*(THICK_PERIOD_MS-THIN_PERIOD_MS);
+        return (float)Math.sin(elapsed*2*Math.PI/periodMs)*remaining*remaining*(paired?1.4f:2.3f)*density;
     }
     @Override protected void onDetachedFromWindow(){
         pluckDuration=0;
