@@ -181,8 +181,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         icon(bar,settingsIcon,"Ajustes de apariencia",this::settings);
     }
 
-    private void references(){
-        boolean steel=design==DialDesign.STEEL;
+    private void references(boolean steel){
         String[] titles=steel?new String[]{"Retrato del grupo","Portada azul"}:new String[]{"Fotografía del grupo","Dragón y nubes"};
         int[] images=steel?new int[]{R.drawable.cyc_group,R.drawable.cyc_cover}:new int[]{R.drawable.ladth_group,R.drawable.ladth_sketch};
         dialog("Imágenes de referencia").setItems(titles,(d,i)->{
@@ -756,41 +755,104 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private void selectTarget(int index){guidedListening=false;target=index;save();render();if(referenceSound && target>0)playReference();}
     private void settings(){
-        String[] options={"Color de luz · "+light.label,"Intensidad · "+(deep?"Oscura":"Clara"),
-            "Tema · "+theme.label,"Fondo · "+(day?"Claro":"Oscuro")};
-        if(design==DialDesign.STEEL || design==DialDesign.INK){
-            options=java.util.Arrays.copyOf(options,5);
-            options[4]="Imágenes de referencia";
-        }
-        dialog("Apariencia").setItems(options,(d,i)->{
-            switch(i){
-                case 0: chooseLight();break;
-                case 1: choose("Intensidad de la luz",new String[]{"Clara","Oscura"},deep?1:0,n->deep=n==1);break;
-                case 2:
-                    Appearance.Theme[] themes=Appearance.Theme.values();String[] names=new String[themes.length];
-                    for(int n=0;n<names.length;n++)names[n]=themes[n].label;
-                    choose("Tema",names,theme.ordinal(),n->{theme=themes[n];syncLauncher();});break;
-                case 4: references();break;
-                case 3: choose("Fondo",new String[]{"Claro","Oscuro"},day?0:1,n->day=n==0);break;
-            }
-        }).show();
+        new AppearancePanel().show();
     }
-    private void chooseLight(){
-        LinearLayout list=column(); list.setBackgroundColor(PANEL);pad(list,8,8);
-        ScrollView scroll=new ScrollView(this);scroll.addView(list);
-        AlertDialog picker=dialog("Color de luz").setView(scroll).setNegativeButton("Cerrar",null).create();
-        LinearLayout pair=null;
-        for(Appearance.Light option:Appearance.Light.values()){
-            if(option.ordinal()%2==0)pair=row(list);
-            Appearance sample=new Appearance(theme,option,day,deep);
-            TextView swatch=new TextView(this);swatch.setText((option==light?"✓  ":"")+option.label);
-            swatch.setSelected(option==light);swatch.setTextColor(sample.onFill);swatch.setGravity(Gravity.CENTER);
-            swatch.setBackground(background(sample.fill,12));swatch.setMinHeight(dp(48));
-            LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(0,-2,1);
-            size.setMargins(dp(3),dp(3),dp(3),dp(3));pair.addView(swatch,size);
-            swatch.setOnClickListener(v->{light=option;save();picker.dismiss();render();});
+    private final class AppearancePanel {
+        private Appearance.Theme chosenTheme=theme;
+        private Appearance.Light chosenLight=light;
+        private boolean lightMode=day,darkLight=deep,showColors;
+        private LinearLayout preview,controls;
+        private ScrollView list;
+        private final int sampleNote=target>0?profile().notes[target-1]:69;
+
+        void show(){
+            LinearLayout panel=column();
+            preview=column();
+            controls=column();pad(controls,12,8);
+            list=new ScrollView(MainActivity.this);
+            // Keep the dial visible while browsing swatches on a portrait phone.
+            if(getResources().getConfiguration().screenHeightDp>=540){
+                panel.addView(preview,-1,-2);panel.addView(list,-1,-2);list.addView(controls);
+            }else{
+                LinearLayout stack=column();stack.addView(preview);stack.addView(controls);
+                list.addView(stack);panel.addView(list,-1,-2);
+            }
+            refresh(false);
+            dialog("Apariencia").setView(panel).setNegativeButton("Cancelar",null)
+                .setPositiveButton("Aplicar",(d,i)->{
+                    theme=chosenTheme;light=chosenLight;day=lightMode;deep=darkLight;
+                    save();syncLauncher();render();
+                }).show();
         }
-        picker.show();
+
+        private void refresh(boolean keepScroll){
+            int scrollY=keepScroll?list.getScrollY():0;
+            preview.removeAllViews();controls.removeAllViews();
+            Appearance sample=new Appearance(chosenTheme,chosenLight,lightMode,darkLight);
+            DialDesign face=DialDesign.forTheme(chosenTheme);
+            preview.setBackgroundColor(sample.panel);
+            LinearLayout heading=row(preview);pad(heading,12,4);
+            ImageView emblem=new ImageView(MainActivity.this);emblem.setImageResource(chosenTheme.emblem);
+            if(chosenTheme!=Appearance.Theme.DALLAS)emblem.setColorFilter(sample.accent);
+            heading.addView(emblem,dp(22),dp(22));
+            TextView caption=label(heading,"Vista previa",14,sample.ink);pad(caption,8,0);
+            caption.setTypeface(face==null?Typeface.DEFAULT_BOLD:face.title);
+            FrameLayout dial=new FrameLayout(MainActivity.this);
+            int height=132+Math.round(45*Math.max(0,getResources().getConfiguration().fontScale-1));
+            preview.addView(dial,-1,dp(height));
+            Meter scale=new Meter(MainActivity.this,sample,tolerance,face);scale.setCents(0);
+            dial.addView(scale,-1,-1);
+            LinearLayout readout=column();readout.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+            dial.addView(readout,-1,-1);pad(readout,4,4);
+            TextView pitch=label(readout,noteName(sampleNote),38,sample.ink);
+            pitch.setIncludeFontPadding(false);pitch.setGravity(Gravity.CENTER);
+            pitch.setTypeface(face==null?Typeface.DEFAULT_BOLD:face.title);
+            TextView hz=label(readout,String.format(Locale.getDefault(),"%.2f Hz  ·  0 cents",
+                PitchTracker.frequency(sampleNote,reference)),14,sample.ink);hz.setGravity(Gravity.CENTER);
+            controls.setBackgroundColor(PANEL);
+            segment("Modo","Claro","Oscuro",lightMode,()->lightMode=true,()->lightMode=false);
+            segment("Intensidad de luz","Clara","Oscura",!darkLight,()->darkLight=false,()->darkLight=true);
+            space(controls,6);
+            LinearLayout tabs=row(controls);
+            choice(tabs,"Tema · "+chosenTheme.label,!showColors,()->{showColors=false;refresh(false);});
+            tabs.addView(new View(MainActivity.this),dp(4),1);
+            choice(tabs,"Luz · "+chosenLight.label,showColors,()->{showColors=true;refresh(false);});
+            int cols=getResources().getConfiguration().fontScale>1.3f?1:2;
+            int count=showColors?Appearance.Light.values().length:Appearance.Theme.values().length;
+            LinearLayout line=null;
+            for(int i=0;i<count;i++){
+                if(i%cols==0){space(controls,4);line=row(controls);}
+                else line.addView(new View(MainActivity.this),dp(4),1);
+                if(showColors){
+                    Appearance.Light option=Appearance.Light.values()[i];
+                    Appearance swatch=new Appearance(chosenTheme,option,lightMode,darkLight);
+                    Button button=choice(line,option.label,option==chosenLight,()->{chosenLight=option;refresh(true);});
+                    button.setBackground(background(swatch.fill,10));button.setTextColor(swatch.onFill);
+                }else{
+                    Appearance.Theme option=Appearance.Theme.values()[i];
+                    choice(line,option.label,option==chosenTheme,()->{chosenTheme=option;refresh(true);});
+                }
+                if(cols==2 && i==count-1 && count%2==1){line.addView(new View(MainActivity.this),dp(4),1);weight(line,new View(MainActivity.this));}
+            }
+            if(face==DialDesign.STEEL || face==DialDesign.INK){
+                space(controls,6);
+                button(controls,"Imágenes de referencia",palette.tile,INK).setOnClickListener(v->references(face==DialDesign.STEEL));
+            }
+            list.post(()->list.scrollTo(0,scrollY));
+        }
+        private void segment(String label,String left,String right,boolean first,Runnable pickLeft,Runnable pickRight){
+            LinearLayout line=row(controls);
+            TextView name=label(line,label,14,INK);stretch(name);bold(name);
+            choice(line,left,first,()->{pickLeft.run();refresh(true);});
+            line.addView(new View(MainActivity.this),dp(4),1);
+            choice(line,right,!first,()->{pickRight.run();refresh(true);});
+            space(controls,4);
+        }
+        private Button choice(LinearLayout row,String text,boolean active,Runnable action){
+            Button option=button(row,(active?"✓  ":"")+text,active?palette.fill:palette.tile,active?palette.onFill:INK);
+            stretch(option);pad(option,4,3);option.setSelected(active);option.setContentDescription(text);
+            option.setOnClickListener(v->action.run());return option;
+        }
     }
     private void favorites(){
         boolean has=prefs.contains("favFamily");

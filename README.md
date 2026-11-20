@@ -59,7 +59,7 @@ Los perfiles regionales incluyen las cuerdas compañeras del bajo sexto, el tolo
 
 ## Apariencia y controles
 
-En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, BLSC, CyC, LLADTH o Dallas, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Las muestras muestran el tono que aplicarás. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
+En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, BLSC, CyC, LLADTH o Dallas, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Elige **Tema** o **Luz** para abrir sus opciones. La vista previa muestra el medidor del tema y actualiza la nota de muestra con la referencia configurada. **Aplicar** guarda la combinación y **Cancelar** conserva el aspecto anterior. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
 
 Cada tema ilustrado tiene una escala propia de −50 a +50 cents. Las marcas y la aguja comparten la misma trayectoria. En pausa, el centro muestra el La de referencia o la nota objetivo elegida. Al detectar sonido muestra la nota medida, su frecuencia y la desviación.
 
