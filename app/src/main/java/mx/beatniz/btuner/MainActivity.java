@@ -60,7 +60,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private int dp(float value) { return Math.round(getResources().getDisplayMetrics().density * value); }
     private Catalog instrument() { return Catalog.ALL[family]; }
     private Catalog.Profile profile(){
-        return tuning<0?named.list(family).get(-tuning-1):instrument().profiles[tuning];
+        return profile(family,tuning);
+    }
+    private Catalog.Profile profile(int instrumentId,int tuningId){
+        return tuningId<0?named.list(instrumentId).get(-tuningId-1):Catalog.ALL[instrumentId].profiles[tuningId];
     }
     private int valid(int value,int size) { return value >= 0 && value < size ? value : 0; }
 
@@ -176,7 +179,12 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 favorite=R.drawable.cyc_favorite; toneIcon=R.drawable.cyc_tone; settingsIcon=R.drawable.cyc_controls; break;
             default: break;
         }
-        icon(bar,favorite,"Favorito",this::favorites);
+        ImageButton star=icon(bar,favorite,"Favorito",this::favorites);
+        if(prefs.getInt("favFamily",-1)==family && prefs.getInt("favVariant",0)==variant &&
+                prefs.getInt("favTuning",0)==tuning){
+            star.setSelected(true);star.setContentDescription("Favorito activo");
+            star.setBackground(background(palette.fill,24));star.setColorFilter(palette.onFill);
+        }
         icon(bar,toneIcon,"Tocar nota de referencia",this::playReference);
         icon(bar,settingsIcon,"Ajustes de apariencia",this::settings);
     }
@@ -437,7 +445,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void weight(LinearLayout r,View v){r.addView(v);stretch(v);}
     private void bold(TextView t){t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);}
     private LinearLayout card(LinearLayout parent){LinearLayout c=column();pad(c,12,9);c.setBackground(background(PANEL,15));parent.addView(c,-1,-2);return c;}
-    private void icon(LinearLayout row,int resource,String description,Runnable click){
+    private ImageButton icon(LinearLayout row,int resource,String description,Runnable click){
         ImageButton image=new ImageButton(this);
         image.setImageResource(resource);image.setColorFilter(accent);pad(image,12,12);
         if(design==null) image.setBackground(background(PANEL,24));
@@ -449,6 +457,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(48),dp(48));
         size.setMarginStart(dp(3));row.addView(image,size);
         image.setOnClickListener(v->click.run());
+        return image;
     }
     private int popupStyle(){
         return day?android.R.style.Theme_Material_Light_Dialog_Alert:android.R.style.Theme_Material_Dialog_Alert;
@@ -855,11 +864,56 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }
     }
     private void favorites(){
-        boolean has=prefs.contains("favFamily");
-        dialog("Perfil favorito").setItems(has?new String[]{"Usar favorito","Guardar perfil actual"}:new String[]{"Guardar perfil actual"},(d,i)->{
-            if(has && i==0){guidedListening=false;family=prefs.getInt("favFamily",0);variant=prefs.getInt("favVariant",0);tuning=prefs.getInt("favTuning",0);target=0;save();render();}
-            else {prefs.edit().putInt("favFamily",family).putInt("favVariant",variant).putInt("favTuning",tuning).apply();notice("Perfil guardado");}
-        }).show();
+        int savedFamily=prefs.getInt("favFamily",-1);
+        int savedVariant=prefs.getInt("favVariant",0),savedTuning=prefs.getInt("favTuning",0);
+        boolean has=savedFamily>=0 && savedFamily<Catalog.ALL.length &&
+            savedVariant>=0 && savedVariant<Catalog.ALL[savedFamily].variants.length &&
+            savedTuning>=-named.list(savedFamily).size() && savedTuning<Catalog.ALL[savedFamily].profiles.length;
+        boolean active=has && family==savedFamily && variant==savedVariant && tuning==savedTuning;
+        LinearLayout body=column();pad(body,14,10);
+        ScrollView scroll=new ScrollView(this);scroll.addView(body);
+        AlertDialog window=dialog("Perfil favorito").setView(scroll).setNegativeButton("Cerrar",null).create();
+        if(!has)label(body,"Guarda el perfil que estás usando para volver a él desde la estrella.",14,MUTED);
+        if(!has)space(body,8);
+        LinearLayout card=column();body.addView(card,-1,-2);pad(card,14,12);
+        card.setBackground(background(palette.tile,14));
+        String state=active?"✓  Favorito activo":has?"Favorito guardado":"Perfil en uso";
+        TextView status=label(card,state,14,accent);bold(status);
+        int displayFamily=has?savedFamily:family;
+        int displayVariant=has?savedVariant:variant;
+        int displayTuning=has?savedTuning:tuning;
+        Catalog instrument=Catalog.ALL[displayFamily];
+        Catalog.Profile entry=profile(displayFamily,displayTuning);
+        space(card,6);
+        TextView instrumentName=label(card,instrument.name,24,INK);
+        instrumentName.setTypeface(design==null?Typeface.DEFAULT_BOLD:design.title);
+        space(card,6);
+        label(card,"Variante",13,MUTED);bold(label(card,instrument.variants[displayVariant],16,INK));
+        space(card,6);
+        label(card,displayTuning<0?"Afinación propia":"Afinación",13,MUTED);
+        bold(label(card,entry.title(latinNotes),16,INK));
+        label(card,tuningNotes(entry),14,MUTED);
+        if(has && !active){
+            space(body,8);
+            button(body,"Activar favorito",palette.fill,palette.onFill).setOnClickListener(v->{
+                window.dismiss();guidedListening=false;editingProfile=false;
+                family=savedFamily;variant=savedVariant;tuning=savedTuning;target=0;save();render();
+            });
+            space(body,14);
+            bold(label(body,"Perfil en uso",14,INK));
+            label(body,instrument().name+" · "+instrument().variants[variant]+" · "+profile().title(latinNotes)
+                +(tuning<0?" · Propia":""),14,MUTED);
+        }
+        if(!active){
+            space(body,8);
+            Button saveFavorite=button(body,has?"Reemplazar con el perfil en uso":"Guardar como favorito",
+                has?palette.tile:palette.fill,has?INK:palette.onFill);
+            saveFavorite.setOnClickListener(v->{
+                prefs.edit().putInt("favFamily",family).putInt("favVariant",variant).putInt("favTuning",tuning).apply();
+                window.dismiss();render();notice("Favorito guardado");
+            });
+        }
+        window.show();
     }
     private void advanced(){
         LinearLayout c=card(page),heading=row(c);

@@ -74,4 +74,4 @@ Cada tema ilustrado tiene una escala propia de −50 a +50 cents. Las marcas y l
 
 Para ver las fotografías y dibujos de CyC o LLADTH, abre **Apariencia → Imágenes de referencia**.
 
-Toca una cuerda para fijarla o pulsa **Auto** para seguir el perfil. La estrella guarda un perfil favorito y el control de tono reproduce el objetivo. Los ajustes avanzados permiten cambiar la sensibilidad, el suavizado, la vibración y la reproducción de referencia al seleccionar una cuerda.
+Toca una cuerda para fijarla o pulsa **Auto** para seguir el perfil. La estrella muestra el instrumento, la variante y la afinación del favorito guardado. Pulsa **Activar favorito** para recuperarlo o **Reemplazar con el perfil en uso** para cambiarlo. La estrella se ilumina cuando el favorito está activo. El control de tono reproduce el objetivo. Los ajustes avanzados permiten cambiar la sensibilidad, el suavizado, la vibración y la reproducción de referencia al seleccionar una cuerda.
