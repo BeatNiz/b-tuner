@@ -64,7 +64,7 @@ final class Catalog {
             p("Sawmill · 5 cuerdas",67,50,55,60,62),
             p("Re abierto · 5 cuerdas",66,50,54,57,62)),
         new Catalog("Batería","Acústica/Electrónica",
-            p("Toms · referencia grave",43,48,53), p("Toms · referencia media",45,50,55)),
+            p("Set · referencia grave",43,48,53,55,36), p("Set · referencia media",45,50,55,57,38)),
         new Catalog("Mandolina","Acústica/Eléctrica",p("Estándar · órdenes al unísono",55,55,62,62,69,69,76,76),
             p("Sol abierto",55,55,62,62,67,67,71,71),
             p("GDGD · órdenes al unísono",55,55,62,62,67,67,74,74)),

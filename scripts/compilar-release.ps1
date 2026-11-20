@@ -1,5 +1,6 @@
 param(
-    [string]$SigningDirectory = (Join-Path $env:LOCALAPPDATA 'BeatNiz\B-Tuner\signing')
+    [string]$SigningDirectory = (Join-Path $env:LOCALAPPDATA 'BeatNiz\B-Tuner\signing'),
+    [ValidateSet('cyc','elcentauro','blsc','dallas','pinkfloyd')][string]$Edition
 )
 
 $ErrorActionPreference = 'Stop'
@@ -15,7 +16,9 @@ try {
         $env:BTUNER_STORE_PASSWORD = [Net.NetworkCredential]::new('', $secure).Password
     }
     if (-not $env:BTUNER_STORE_PASSWORD) { throw 'Falta la contraseña del almacén de firma.' }
-    & .\gradlew.bat :app:assembleRelease
+    $options = @(':app:assembleRelease')
+    if ($Edition) { $options += "-PbtunerEdition=$Edition" }
+    & .\gradlew.bat @options
     if ($LASTEXITCODE -ne 0) { throw 'Falló la compilación firmada.' }
 } finally {
     $env:BTUNER_KEYSTORE = $oldStore

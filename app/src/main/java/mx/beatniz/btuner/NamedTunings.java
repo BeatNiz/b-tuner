@@ -19,6 +19,11 @@ final class NamedTunings {
                     JSONArray row=records.getJSONArray(i);
                     int[] notes=new int[row.length()-1];
                     for(int j=0;j<notes.length;j++)notes[j]=row.getInt(j+1);
+                    if(Catalog.ALL[family].name.equals("Batería") && notes.length==3){
+                        int[] full=Catalog.ALL[family].profiles[0].notes.clone();
+                        System.arraycopy(notes,0,full,0,notes.length);
+                        notes=full;
+                    }
                     list.add(new Catalog.Profile(row.getString(0),true,notes));
                 }
             }catch(JSONException invalid){throw new IllegalStateException("Afinaciones ilegibles",invalid);}

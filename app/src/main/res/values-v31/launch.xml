@@ -1,6 +1,6 @@
 <resources>
     <style name="AppLaunch" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowSplashScreenBackground">#0B1511</item>
+        <item name="android:windowSplashScreenBackground">@color/initial_panel</item>
     </style>
     <style name="Launch_bosque" parent="AppLaunch">
         <item name="android:windowSplashScreenBackground">#0B1511</item>

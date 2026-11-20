@@ -1,0 +1,77 @@
+// Without -PbtunerEdition the normal B-Tuner build keeps its package, paths and catalog.
+def editions = [
+    cyc:        ['CyC', 'CENTAUROS_Y_CAUDILLOS', '#101820'],
+    elcentauro: ['El Centauro', 'EL_CENTAURO', '#120E10', 'CENTAUROS_Y_CAUDILLOS', 'LOCOMOTION_LADTH'],
+    blsc:       ['BLSC', 'EL_BOHEMIO', '#070E28'],
+    dallas:     ['Dallas', 'DALLAS', '#081626'],
+    pinkfloyd:  ['Pink Floyd', 'PINK_FLOYD', '#101018']
+]
+def key = providers.gradleProperty('btunerEdition').orNull
+if (key != null && !editions.containsKey(key)) throw new GradleException("Edición desconocida: ${key}")
+def edition = editions[key]
+def base = ['BOSQUE', 'GRAFITO', 'ASTRO_SKULL']
+def allowed = edition ? [edition[1]] + base + edition.drop(3) : []
+def initial = edition ? edition[1] : 'BOSQUE'
+def themePrefixes = [
+    EL_CENTAURO: ['centauro'], EL_BOHEMIO: ['bohemio', 'blsc'],
+    CENTAUROS_Y_CAUDILLOS: ['cyc'], LOCOMOTION_LADTH: ['ladth'],
+    DALLAS: ['dallas'], PINK_FLOYD: ['prism']
+]
+android.defaultConfig {
+    if (edition) applicationIdSuffix ".${key}"
+    resValue 'string', 'available_themes', edition ? allowed.join(',') : '*'
+    resValue 'color', 'initial_panel', edition ? edition[2] : '#0B1511'
+    manifestPlaceholders.appLabel = edition ? "B-Tuner · ${edition[0]}" : 'B-Tuner'
+    manifestPlaceholders.appIcon = "@mipmap/launcher_${initial.toLowerCase(Locale.ROOT)}"
+    (base + themePrefixes.keySet().toList()).each { theme ->
+        manifestPlaceholders["initial_${theme}"] = (theme == initial).toString()
+        manifestPlaceholders["public_${theme}"] = (!edition || allowed.contains(theme)).toString()
+    }
+}
+if (edition) {
+    layout.buildDirectory.set(file("build/ediciones/${key}"))
+    def excluded = themePrefixes.findAll { name, prefixes -> !allowed.contains(name) }
+    def patterns = excluded.collectMany { theme, prefixes ->
+        def id = theme.toLowerCase(Locale.ROOT)
+        ["brand_${id}", "brand_${id}_mono", "launcher_${id}", "icon_ground_${id}"] +
+            prefixes.collectMany { p -> ["${p}_*", "dial_${p}", "watermark_${p}"] }
+    }.unique()
+    android.sourceSets.main.res.setSrcDirs([])
+    androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+        def assets = tasks.register("prepare${variant.name.capitalize()}EditionArt", EditionResources) {
+            originals.set(layout.projectDirectory.dir('src/main/res'))
+            excludedNames.set(patterns)
+            output.set(layout.buildDirectory.dir("generated/editionArt/${variant.name}"))
+        }
+        variant.sources.res.addGeneratedSourceDirectory(assets, { it.output })
+    }
+}
+
+abstract class EditionResources extends DefaultTask {
+    @InputDirectory @PathSensitive(PathSensitivity.RELATIVE) abstract DirectoryProperty getOriginals()
+    @Input abstract ListProperty<String> getExcludedNames()
+    @OutputDirectory abstract DirectoryProperty getOutput()
+    @javax.inject.Inject abstract FileSystemOperations getFiles()
+
+    @TaskAction void prepare() {
+        def excluded = excludedNames.get().collect { it.replace('*', '.*') }
+        def aliases = new TreeMap<String,String>()
+        files.sync {
+            from originals
+            into output
+            eachFile { entry ->
+                String type = entry.relativePath.segments[0].split('-')[0]
+                String name = entry.name.replaceFirst(/\.[^.]+$/, '')
+                if (type in ['drawable', 'mipmap'] && excluded.any { name.matches(it) }) {
+                    entry.exclude()
+                    // Shared Java enum entries and splash styles still need resource IDs.
+                    // An inert alias satisfies the linker without shipping the excluded artwork.
+                    String fallback = type == 'mipmap' ? '@mipmap/launcher_bosque' : '@android:color/transparent'
+                    aliases["${type}/${name}"] = "    <item type=\"${type}\" name=\"${name}\">${fallback}</item>"
+                }
+            }
+        }
+        def table = output.file('values/edition_aliases.xml').get().asFile
+        table.setText("<resources>\n" + aliases.values().join('\n') + "\n</resources>\n", 'UTF-8')
+    }
+}

@@ -1,69 +1,69 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
-    <application android:label="B-Tuner" android:icon="@mipmap/launcher_bosque" android:theme="@style/AppLaunch" android:allowBackup="false">
-        <activity android:name=".MainActivity" android:exported="true" android:resizeableActivity="true"/>
-        <activity android:name=".LauncherActivity" android:exported="false"
-            android:taskAffinity="mx.beatniz.btuner.launcher" android:excludeFromRecents="true"
+    <application android:label="${appLabel}" android:icon="${appIcon}" android:theme="@style/AppLaunch" android:allowBackup="false">
+        <activity android:name="mx.beatniz.btuner.MainActivity" android:exported="true" android:resizeableActivity="true"/>
+        <activity android:name="mx.beatniz.btuner.LauncherActivity" android:exported="false"
+            android:taskAffinity="${applicationId}.launcher" android:excludeFromRecents="true"
             android:noHistory="true"/>
-        <activity-alias android:name=".Launcher_BOSQUE" android:targetActivity=".LauncherActivity"
-            android:enabled="true" android:exported="true" android:icon="@mipmap/launcher_bosque">
+        <activity-alias android:name="${applicationId}.Launcher_BOSQUE" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
+            android:enabled="${initial_BOSQUE}" android:exported="${public_BOSQUE}" android:icon="@mipmap/launcher_bosque">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:name=".Launcher_GRAFITO" android:targetActivity=".LauncherActivity"
-            android:enabled="false" android:exported="true" android:icon="@mipmap/launcher_grafito">
+        <activity-alias android:name="${applicationId}.Launcher_GRAFITO" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
+            android:enabled="${initial_GRAFITO}" android:exported="${public_GRAFITO}" android:icon="@mipmap/launcher_grafito">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:name=".Launcher_ASTRO_SKULL" android:targetActivity=".LauncherActivity"
-            android:enabled="false" android:exported="true" android:icon="@mipmap/launcher_astro_skull">
+        <activity-alias android:name="${applicationId}.Launcher_ASTRO_SKULL" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
+            android:enabled="${initial_ASTRO_SKULL}" android:exported="${public_ASTRO_SKULL}" android:icon="@mipmap/launcher_astro_skull">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:name=".Launcher_EL_CENTAURO" android:targetActivity=".LauncherActivity"
-            android:enabled="false" android:exported="true" android:icon="@mipmap/launcher_el_centauro">
+        <activity-alias android:name="${applicationId}.Launcher_EL_CENTAURO" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
+            android:enabled="${initial_EL_CENTAURO}" android:exported="${public_EL_CENTAURO}" android:icon="@mipmap/launcher_el_centauro">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:name=".Launcher_EL_BOHEMIO" android:targetActivity=".LauncherActivity"
-            android:enabled="false" android:exported="true" android:icon="@mipmap/launcher_el_bohemio">
+        <activity-alias android:name="${applicationId}.Launcher_EL_BOHEMIO" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
+            android:enabled="${initial_EL_BOHEMIO}" android:exported="${public_EL_BOHEMIO}" android:icon="@mipmap/launcher_el_bohemio">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:name=".Launcher_CENTAUROS_Y_CAUDILLOS" android:targetActivity=".LauncherActivity"
-            android:enabled="false" android:exported="true" android:icon="@mipmap/launcher_centauros_y_caudillos">
+        <activity-alias android:name="${applicationId}.Launcher_CENTAUROS_Y_CAUDILLOS" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
+            android:enabled="${initial_CENTAUROS_Y_CAUDILLOS}" android:exported="${public_CENTAUROS_Y_CAUDILLOS}" android:icon="@mipmap/launcher_centauros_y_caudillos">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:name=".Launcher_LOCOMOTION_LADTH" android:targetActivity=".LauncherActivity"
-            android:enabled="false" android:exported="true" android:icon="@mipmap/launcher_locomotion_ladth">
+        <activity-alias android:name="${applicationId}.Launcher_LOCOMOTION_LADTH" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
+            android:enabled="${initial_LOCOMOTION_LADTH}" android:exported="${public_LOCOMOTION_LADTH}" android:icon="@mipmap/launcher_locomotion_ladth">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:name=".Launcher_DALLAS" android:targetActivity=".LauncherActivity"
-            android:enabled="false" android:exported="true" android:icon="@mipmap/launcher_dallas">
+        <activity-alias android:name="${applicationId}.Launcher_DALLAS" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
+            android:enabled="${initial_DALLAS}" android:exported="${public_DALLAS}" android:icon="@mipmap/launcher_dallas">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
-        <activity-alias android:name=".Launcher_PINK_FLOYD" android:targetActivity=".LauncherActivity"
-            android:enabled="false" android:exported="true" android:icon="@mipmap/launcher_pink_floyd">
+        <activity-alias android:name="${applicationId}.Launcher_PINK_FLOYD" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
+            android:enabled="${initial_PINK_FLOYD}" android:exported="${public_PINK_FLOYD}" android:icon="@mipmap/launcher_pink_floyd">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

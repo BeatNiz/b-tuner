@@ -18,6 +18,12 @@ La compilación genera `app/build/outputs/apk/debug/app-debug.apk`. En macOS y L
 
 Para generar otra versión de publicación en el equipo de firma de Windows, ejecuta `.\scripts\compilar-release.ps1`. El resultado queda en `app/build/outputs/apk/release/app-release.apk`. El script lee el almacén PKCS12 y la contraseña protegida por Windows desde `%LOCALAPPDATA%\BeatNiz\B-Tuner\signing`. Para compilar en otro equipo, recupera la clave y su contraseña desde una copia segura y configura las variables `BTUNER_KEYSTORE` y `BTUNER_STORE_PASSWORD` antes de ejecutar `gradlew assembleRelease`. El alias de firma es `b-tuner`.
 
+### Ediciones firmadas por tema
+
+El parámetro `-Edition` de `scripts/compilar-release.ps1` admite `cyc`, `elcentauro`, `blsc`, `dallas` y `pinkfloyd`. Cada edición genera su APK en `app/build/ediciones/<edición>/outputs/apk/release/app-release.apk`, con identificador, icono inicial y preferencias independientes. Se pueden instalar las cinco en el mismo dispositivo.
+
+Todas incluyen Bosque, Grafito y Astro Skull. CyC, BLSC, Dallas y Pink Floyd añaden su propio tema y arrancan con él. El Centauro arranca con El Centauro e incluye también CyC y LLADTH.
+
 ## Afinar
 
 1. Pulsa **Cambiar** en la tarjeta superior, selecciona instrumento, variante y afinación y toca **Listo**. Las variantes que usan el mismo encordado comparten las notas de referencia.
