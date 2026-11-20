@@ -3,11 +3,18 @@ package mx.beatniz.btuner;
 /** Surface palettes and two tones per light. Stored enum names are stable preference keys. */
 final class Appearance {
     enum Theme {
-        BOSQUE("Bosque",0xff0b1511,0xff182a23,0xff22372e,0xff476352),
-        GRAFITO("Grafito",0xff101115,0xff191b21,0xff282b33,0xff575a62);
+        BOSQUE("Bosque",0xff0b1511,0xff182a23,0xff22372e,0xff476352,
+            0xffedf4ee,0xfffbfffb,0xffe1ece3,0xff8ca897),
+        GRAFITO("Grafito",0xff101115,0xff191b21,0xff282b33,0xff575a62,
+            0xfff0f1f5,0xfffdfdff,0xffe5e7ed,0xff999eaa),
+        ASTRO_SKULL("Astro Skull",0xff0c0a1a,0xff1b162e,0xff2c2441,0xff655778,
+            0xffece8f5,0xfffcf9ff,0xffe9e0f2,0xff9d89ae);
         final String label;
         final int background,panel,tile,border;
-        Theme(String label,int background,int panel,int tile,int border){
+        final int dayBackground,dayPanel,dayTile,dayBorder;
+        Theme(String label,int background,int panel,int tile,int border,
+              int dayBackground,int dayPanel,int dayTile,int dayBorder){
+            this.dayBackground=dayBackground;this.dayPanel=dayPanel;this.dayTile=dayTile;this.dayBorder=dayBorder;
             this.label=label;this.background=background;this.panel=panel;this.tile=tile;this.border=border;
         }
     }
@@ -29,13 +36,13 @@ final class Appearance {
     final boolean day;
     Appearance(Theme theme,Light light,boolean day,boolean deep){
         this.day=day;
-        boolean forest=theme==Theme.BOSQUE;
-        background=day?(forest?0xffedf4ee:0xfff0f1f5):theme.background;
-        panel=day?(forest?0xfffbfffb:0xfffdfdff):theme.panel;
-        tile=day?(forest?0xffe1ece3:0xffe5e7ed):theme.tile;
-        border=day?(forest?0xff8ca897:0xff999eaa):theme.border;
-        ink=day?0xff15231c:0xfff1f5f2;
-        muted=day?0xff44584c:0xffb6c5bc;
+        boolean astro=theme==Theme.ASTRO_SKULL;
+        background=day?theme.dayBackground:theme.background;
+        panel=day?theme.dayPanel:theme.panel;
+        tile=day?theme.dayTile:theme.tile;
+        border=day?theme.dayBorder:theme.border;
+        ink=astro?(day?0xff211830:0xfff7f0ff):(day?0xff15231c:0xfff1f5f2);
+        muted=astro?(day?0xff56475f:0xffc4b8d0):(day?0xff44584c:0xffb6c5bc);
         fill=deep?light.deep:light.bright;
         onFill=contrast(fill,0xff000000)>contrast(fill,0xffffffff)?0xff000000:0xffffffff;
         int tint=fill;
