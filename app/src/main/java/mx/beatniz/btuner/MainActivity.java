@@ -290,10 +290,18 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             face.setClipToOutline(true);
         }
         LinearLayout top=row(face);
+        top.setBaselineAligned(false);
         if(design!=null)pad(top,14,8);
-        status=label(top,"",12,accent); stretch(status);
-        if(design!=null){ stability=label(top,"",12,MUTED); pad(stability,8,0); }
-        level=label(top,"",12,accent);
+        status=meterLabel(top,12,accent,"●  ESCUCHANDO","Micrófono no disponible"); stretch(status);
+        int faceWidth=dp(paneWidthDp())-face.getPaddingLeft()-face.getPaddingRight();
+        int headerWidth=faceWidth-top.getPaddingLeft()-top.getPaddingRight();
+        boolean splitHeader=status.getPaint().measureText("●  ESCUCHANDOEntre dos cuerdas▁▂▃▄▅")+dp(24)>headerWidth;
+        LinearLayout stateRow=splitHeader?row(face):top;
+        stability=meterLabel(stateRow,12,MUTED,"Entre dos cuerdas");pad(stability,8,0);
+        stability.setSingleLine(true);
+        stability.setWidth((int)Math.ceil(stability.getPaint().measureText("Entre dos cuerdas"))+dp(16));
+        level=meterLabel(top,12,accent,"▁▂▃▄▅");
+        level.setWidth((int)Math.ceil(5*Math.max(level.getPaint().measureText("▅"),level.getPaint().measureText("·"))));
         float fontScale=getResources().getConfiguration().fontScale;
         FrameLayout dial=new FrameLayout(this);
         int dialHeight=Math.min(242,Math.max(168,Math.round(paneWidthDp()*.48f)));
@@ -307,7 +315,17 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         note.setTypeface(design==null?Typeface.DEFAULT_BOLD:design.title);
         note.setIncludeFontPadding(false);
         note.setGravity(Gravity.CENTER);
+        note.setSingleLine(true);
+        if(android.os.Build.VERSION.SDK_INT>=28)note.setFallbackLineSpacing(false);
+        // Choose the size once for this window and notation, including accidentals and octave.
+        float widestNote=0;
+        for(int midi=0;midi<128;midi++)widestNote=Math.max(widestNote,note.getPaint().measureText(noteName(midi)));
+        int available=faceWidth-values.getPaddingLeft()-values.getPaddingRight();
+        if(widestNote>available && available>0)
+            note.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,note.getTextSize()*available/widestNote);
+        note.setHeight(note.getLineHeight());
         LinearLayout metrics=row(values);
+        metrics.setBaselineAligned(false);
         metrics.setGravity(Gravity.CENTER);
         reading=label(metrics,"",16,INK);
         detail=label(metrics,"",16,MUTED);
@@ -315,10 +333,15 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             pad(metric,6,0);
             metric.setGravity(Gravity.CENTER);
             metric.setFontFeatureSettings("tnum");
+            metric.setSingleLine(true);
         }
-        if(design==null){stability=label(top,"",12,MUTED);pad(stability,6,0);}
-        guidance=label(face,"",15,accent); guidance.setGravity(Gravity.CENTER); pad(guidance,8,5);
-        objective=label(face,"",13,MUTED); objective.setGravity(Gravity.CENTER);
+        if(reading.getPaint().measureText("8888.88 Hz")+detail.getPaint().measureText("−8888.8 cents")+dp(24)>available)
+            metrics.setOrientation(LinearLayout.VERTICAL);
+        guidance=meterLabel(face,15,accent,"Toca la clavija de la cuerda que quieres afinar",
+            guidedListening?"Apaga la cuerda anterior y toca "+position(1)+" · Sol♯8":"");
+        guidance.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL); pad(guidance,8,5);
+        objective=meterLabel(face,13,MUTED,pair==null?"Objetivo  Sol♯8  ·  8888.88 Hz":"Orden 12 · 12 semitonos · Sol♯8 / Sol♯8");
+        objective.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL);
         if(design!=null)objective.setPadding(dp(8),0,dp(8),dp(9));
         space(meterPane,8);
         boolean inlineAudio=paneWidthDp()>=325
@@ -433,6 +456,28 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             appearancePanel.addDock(screen);
         }
         if(priorScroll>0)scroll.post(()->scroll.scrollTo(0,priorScroll));
+    }
+    // Measure wrapping at the actual width and font scale, independently of the incoming pitch.
+    private TextView meterLabel(LinearLayout parent,int sp,int color,String... samples){
+        TextView field=new TextView(this){
+            private int measuredWidth=-1,reservedHeight;
+            @Override protected void onMeasure(int widthSpec,int heightSpec){
+                int width=Math.max(1,MeasureSpec.getSize(widthSpec)-getPaddingLeft()-getPaddingRight());
+                if(width!=measuredWidth){
+                    measuredWidth=width;
+                    reservedHeight=0;
+                    for(String sample:samples){
+                        android.text.StaticLayout layout=android.text.StaticLayout.Builder.obtain(sample,0,sample.length(),
+                            getPaint(),width).setBreakStrategy(getBreakStrategy())
+                            .setHyphenationFrequency(getHyphenationFrequency()).build();
+                        reservedHeight=Math.max(reservedHeight,layout.getHeight());
+                    }
+                    reservedHeight+=getPaddingTop()+getPaddingBottom();
+                }
+                super.onMeasure(widthSpec,MeasureSpec.makeMeasureSpec(reservedHeight,MeasureSpec.EXACTLY));
+            }
+        };
+        field.setTextSize(sp);field.setTextColor(color);parent.addView(field);return field;
     }
     private void profileSelector(LinearLayout panel){
         LinearLayout bar=row(panel);
@@ -1605,11 +1650,11 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             detail.setText("Nota objetivo");
         }
         meter.setCents(Double.NaN);guidance.setTextColor(INK);
-        stability.setVisibility(View.GONE);
+        stability.setVisibility(View.INVISIBLE);
         stability.setText(listening?"Esperando señal":"Micrófono en pausa");
         guidance.setText(!listening?"Activa el micrófono para afinar":guidedListening?
             (waitForRelease?"Apaga la cuerda anterior y toca ":"Toca ")+position(target)+" · "+noteName(profile().notes[target-1]):"Toca una sola nota");
-        objective.setVisibility(View.GONE);
+        objective.setVisibility(View.INVISIBLE);
     }
     private void showPair(double liveHz,boolean stable){
         int[] notes=profile().notes;
@@ -1629,7 +1674,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         meter.setCents(cents);
         highlight(index,settled?(inTune?2:cents<0?1:3):0);
         stability.setText("Última lectura");
-        stability.setVisibility(liveHz<=0 && pair.lastSecondHz>0?View.VISIBLE:View.GONE);
+        stability.setVisibility(liveHz<=0 && pair.lastSecondHz>0?View.VISIBLE:View.INVISIBLE);
         guidance.setTextColor(settled?palette.signal(cents,tolerance):INK);
         if(!listening)guidance.setText("Activa el micrófono para medir el par");
         else if(pair.waitingForMute)guidance.setText("Primera cuerda medida · silénciala");
@@ -1749,7 +1794,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         super.onRequestPermissionsResult(code,permissions,results);
         if (code!=1) return;
         if (results.length>0 && results[0]==PackageManager.PERMISSION_GRANTED) startListening();
-        else status.setText("Permite el micrófono en los ajustes de la app");
+        else{
+            status.setText("Sin permiso");
+            guidance.setText("Permite el micrófono en los ajustes de la app");
+        }
     }
     @Override protected void onSaveInstanceState(Bundle state){
         if(pair!=null){
