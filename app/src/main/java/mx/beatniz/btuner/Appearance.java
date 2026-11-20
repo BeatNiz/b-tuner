@@ -81,6 +81,22 @@ final class Appearance {
         good=day?0xff14663e:0xff80edaa; warn=day?0xff845000:0xffffc878;
         bad=day?0xffa22b30:0xffff9691;
     }
+    int needleColor(double cents,int tolerance){
+        double distance=Math.abs(cents);
+        int near=mix(good,accent,.55);
+        if(distance<=tolerance)return mix(accent,near,distance/tolerance);
+        if(distance<25)return mix(near,warn,(distance-tolerance)/(25-tolerance));
+        return mix(warn,bad,Math.min(1,(distance-25)/25));
+    }
+    private static int mix(int from,int to,double amount){
+        double weight=amount*amount*(3-2*amount);
+        int result=0xff000000;
+        for(int shift=0;shift<=16;shift+=8){
+            int a=(from>>shift)&255,b=(to>>shift)&255;
+            result|=(int)Math.round(a+(b-a)*weight)<<shift;
+        }
+        return result;
+    }
     int signal(double cents,int tolerance){
         return Math.abs(cents)<=tolerance?good:Math.abs(cents)<=25?warn:bad;
     }

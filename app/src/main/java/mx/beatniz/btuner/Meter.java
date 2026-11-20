@@ -8,6 +8,8 @@ import android.view.View;
 
 final class Meter extends View {
     private static final int[] MARKS = {-50, -25, -10, 0, 10, 25, 50};
+    private static final String[] LABELS = {"-50","-25","-10","0","+10","+25","+50"};
+    private static final Typeface SCALE_FONT = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path rail = new Path();
     private final Path pointer = new Path();
@@ -18,12 +20,16 @@ final class Meter extends View {
     private final int tolerance;
     private final int fieldColor;
     private double cents = Double.NaN;
+    private double targetCents = Double.NaN;
+    private long lastFrame;
+    private final int[] scaleColors = new int[51];
 
     Meter(Context context, Appearance palette, int tolerance, DialDesign design) {
         super(context);
         this.palette = palette;
         this.tolerance = tolerance;
         this.design = design;
+        for(int i=0;i<scaleColors.length;i++)scaleColors[i]=palette.needleColor(i,tolerance);
         if (design != null) {
             Context themed = new ContextThemeWrapper(context, palette.day ? design.dayStyle : design.nightStyle);
             android.util.TypedValue field = new android.util.TypedValue();
@@ -46,13 +52,32 @@ final class Meter extends View {
     }
 
     void setCents(double value) {
-        cents = value;
-        invalidate();
+        targetCents = Math.max(-50, Math.min(50, value));
+        // Acquire a new signal at its actual position, and clear silence immediately.
+        if (Double.isNaN(cents) || Double.isNaN(value)) {
+            cents = targetCents;
+            lastFrame = android.os.SystemClock.uptimeMillis();
+        } else if (cents == targetCents) {
+            return;
+        } else if (lastFrame == 0) {
+            lastFrame = android.os.SystemClock.uptimeMillis();
+        }
+        postInvalidateOnAnimation();
     }
 
     private static float x(float u) { return 180 + 146 * u; }
 
     @Override protected void onDraw(Canvas canvas) {
+        if (!Double.isNaN(cents) && cents != targetCents) {
+            long now = android.os.SystemClock.uptimeMillis();
+            // Time-based easing follows a moving target without restarting an animator per sample.
+            double elapsed = Math.max(0, now - lastFrame);
+            cents = targetCents + (cents - targetCents) * Math.exp(-elapsed / 58.0);
+            lastFrame = now;
+            if (Math.abs(targetCents - cents) < .08) cents = targetCents;
+            else postInvalidateOnAnimation();
+        }
+        if (cents == targetCents) lastFrame = 0;
         if (design == null) {
             classic(canvas);
             return;
@@ -85,12 +110,13 @@ final class Meter extends View {
             else canvas.drawLine(0, 1, 0, depth, paint);
             canvas.restore();
         }
-        paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        paint.setTypeface(SCALE_FONT);
         paint.setTextSize(10);
         paint.setTextAlign(Paint.Align.CENTER);
-        for (int tick : MARKS) {
+        for (int i=0;i<MARKS.length;i++) {
+            int tick=MARKS[i];
             float u = tick / 50f;
-            String numeral = tick > 0 ? "+" + tick : Integer.toString(tick);
+            String numeral = LABELS[i];
             float y = design.heightAt(u) - 8;
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(2.5f);
@@ -103,7 +129,7 @@ final class Meter extends View {
         if (!Double.isNaN(cents)) {
             float u = (float) Math.max(-1, Math.min(1, cents / 50));
             orient(canvas, u);
-            paint.setColor(palette.signal(cents, tolerance));
+            needleLight(canvas, 7);
             pointer.rewind();
             pointer.moveTo(0, -4);
             switch(design){
@@ -137,6 +163,15 @@ final class Meter extends View {
         }
     }
 
+    private void needleLight(Canvas canvas,float y) {
+        int color = palette.needleColor(cents,tolerance);
+        float near = (float)Math.max(0,1-Math.abs(cents)/(tolerance+12.0));
+        paint.setColor(color);
+        paint.setAlpha((int)(42*near));
+        canvas.drawCircle(0,y,6+9*near,paint);
+        paint.setColor(color);
+    }
+
     private void orient(Canvas canvas, float u) {
         float low = Math.max(-1, u - .005f), high = Math.min(1, u + .005f);
         float dy = design.heightAt(high) - design.heightAt(low);
@@ -155,7 +190,7 @@ final class Meter extends View {
         for (int t = -50; t <= 50; t += 2) {
             c.save();
             c.rotate(t * 1.48f);
-            paint.setColor(palette.signal(t, tolerance));
+            paint.setColor(scaleColors[Math.abs(t)]);
             paint.setAlpha(100); paint.setStrokeWidth(6); c.drawLine(0, -158, 0, -148, paint);
             paint.setAlpha(255); paint.setStrokeWidth(1); c.drawLine(0, -158, 0, t % 10 == 0 ? -143 : -152, paint);
             c.restore();
@@ -167,7 +202,7 @@ final class Meter extends View {
         }
         if (!Double.isNaN(cents)) {
             c.rotate((float) Math.max(-50, Math.min(50, cents)) * 1.48f);
-            paint.setColor(palette.signal(cents, tolerance)); paint.setStrokeWidth(4); paint.setStrokeCap(Paint.Cap.ROUND);
+            needleLight(c, -148); paint.setStrokeWidth(4); paint.setStrokeCap(Paint.Cap.ROUND);
             c.drawLine(0, -164, 0, -132, paint);
         }
     }
