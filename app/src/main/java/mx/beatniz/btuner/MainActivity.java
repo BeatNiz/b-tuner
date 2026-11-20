@@ -153,7 +153,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         boolean steel=design==DialDesign.STEEL;
         String[] titles=steel?new String[]{"Retrato del grupo","Portada azul"}:new String[]{"Fotografía del grupo","Dragón y nubes"};
         int[] images=steel?new int[]{R.drawable.cyc_group,R.drawable.cyc_cover}:new int[]{R.drawable.ladth_group,R.drawable.ladth_sketch};
-        dialog().setTitle("Imágenes de referencia").setItems(titles,(d,i)->{
+        dialog("Imágenes de referencia").setItems(titles,(d,i)->{
             ImageView full=new ImageView(this);
             full.setImageResource(images[i]);
             full.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -161,7 +161,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             full.setBackgroundColor(PANEL);
             if(!steel && i==1)full.setColorFilter(INK);
             full.setContentDescription(titles[i]);
-            dialog().setTitle(titles[i]).setView(full).setNegativeButton("Cerrar",null).show();
+            dialog(titles[i]).setView(full).setNegativeButton("Cerrar",null).show();
         }).show();
     }
     private void render() {
@@ -305,31 +305,80 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         size.setMarginStart(dp(3));row.addView(image,size);
         image.setOnClickListener(v->click.run());
     }
-    private AlertDialog.Builder dialog(){
-        return new AlertDialog.Builder(this,day?android.R.style.Theme_Material_Light_Dialog_Alert:
-            android.R.style.Theme_Material_Dialog_Alert){
+    private int popupStyle(){
+        return day?android.R.style.Theme_Material_Light_Dialog_Alert:android.R.style.Theme_Material_Dialog_Alert;
+    }
+    private AlertDialog.Builder dialog(String title){
+        LinearLayout heading=column();
+        LinearLayout line=row(heading);pad(line,16,14);
+        ImageView emblem=new ImageView(this);
+        emblem.setImageResource(theme.emblem);emblem.setColorFilter(accent);
+        line.addView(emblem,dp(30),dp(30));
+        TextView text=label(line,title,21,INK);stretch(text);pad(text,10,0);
+        text.setTypeface(design==null?Typeface.DEFAULT_BOLD:design.title);
+        if(android.os.Build.VERSION.SDK_INT>=28)text.setAccessibilityHeading(true);
+        View rule=new View(this);rule.setBackgroundColor(palette.border);heading.addView(rule,-1,dp(1));
+        AlertDialog.Builder builder=new AlertDialog.Builder(this,popupStyle()){
             @Override public AlertDialog create(){
                 AlertDialog result=super.create();
                 result.setOnShowListener(ignored->{
+                    android.view.Window window=result.getWindow();
+                    window.setBackgroundDrawable(background(PANEL,18));
+                    window.getDecorView().setClipToOutline(true);
+                    int width=Math.min(dp(480),getResources().getDisplayMetrics().widthPixels-dp(32));
+                    window.setLayout(width,android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+                    if(android.os.Build.VERSION.SDK_INT>=28)window.getDecorView().setAccessibilityPaneTitle(title);
                     for(int role:new int[]{AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEUTRAL}){
                         Button button=result.getButton(role);
                         if(button!=null)button.setTextColor(accent);
                     }
                     ListView list=result.getListView();
-                    if(list!=null)list.getViewTreeObserver().addOnGlobalLayoutListener(()->{
-                        android.content.res.ColorStateList tint=android.content.res.ColorStateList.valueOf(accent);
-                        for(int i=0;i<list.getChildCount();i++){
-                            View item=list.getChildAt(i);
-                            if(item instanceof CheckedTextView){
-                                CheckedTextView choice=(CheckedTextView)item;
-                                if(!tint.equals(choice.getCheckMarkTintList()))choice.setCheckMarkTintList(tint);
-                            }
-                        }
-                    });
+                    if(list!=null){
+                        list.setBackgroundColor(PANEL);
+                        list.setDivider(new android.graphics.drawable.ColorDrawable(palette.border));
+                        list.setDividerHeight(1);
+                        list.setSelector(new android.graphics.drawable.RippleDrawable(
+                            android.content.res.ColorStateList.valueOf((accent & 0xffffff)|0x36000000),null,null));
+                    }
                 });
                 return result;
             }
+            @Override public AlertDialog.Builder setItems(CharSequence[] items,android.content.DialogInterface.OnClickListener click){
+                return setAdapter(popupRows(getContext(),items,-1),click);
+            }
+            @Override public AlertDialog.Builder setSingleChoiceItems(CharSequence[] items,int checked,android.content.DialogInterface.OnClickListener click){
+                return setSingleChoiceItems(popupRows(getContext(),items,checked),checked,click);
+            }
         };
+        builder.setTitle(title);
+        return builder.setCustomTitle(heading);
+    }
+    private ArrayAdapter<CharSequence> popupRows(android.content.Context ctx,CharSequence[] items,int checked){
+        int layout=checked<0?android.R.layout.simple_list_item_1:android.R.layout.simple_list_item_single_choice;
+        return new ArrayAdapter<CharSequence>(ctx,layout,items){
+            @Override public View getView(int index,View recycled,android.view.ViewGroup parent){
+                TextView item=(TextView)super.getView(index,recycled,parent);
+                item.setTextColor(index==checked?accent:INK);
+                item.setTypeface(index==checked?Typeface.DEFAULT_BOLD:Typeface.DEFAULT);
+                if(item instanceof CheckedTextView)((CheckedTextView)item).setCheckMarkTintList(
+                    android.content.res.ColorStateList.valueOf(accent));
+                return item;
+            }
+        };
+    }
+    private NumberPicker numberPicker(){
+        NumberPicker wheel=new NumberPicker(new android.view.ContextThemeWrapper(this,popupStyle()));
+        if(android.os.Build.VERSION.SDK_INT>=29)wheel.setTextColor(INK);
+        return wheel;
+    }
+    @SuppressWarnings("deprecation")
+    private void notice(String message){
+        LinearLayout body=column();body.setBackground(background(PANEL,16));
+        LinearLayout content=row(body);pad(content,14,10);
+        ImageView mark=new ImageView(this);mark.setImageResource(theme.emblem);mark.setColorFilter(accent);
+        content.addView(mark,dp(22),dp(22));
+        TextView caption=label(content,message,15,INK);pad(caption,8,0);
+        Toast toast=new Toast(this);toast.setView(body);toast.setDuration(Toast.LENGTH_SHORT);toast.show();
     }
     private void quick(LinearLayout r,String glyph,String desc,Runnable click){
         TextView t=label(r,glyph, glyph.length()>2?13:21,INK);pad(t,7,4);
@@ -369,14 +418,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             for(int col=0;col<3;col++){
                 int i=rowIndex*3+col; LinearLayout field=column(); weight(group,field);
                 label(field,"Cuerda "+(6-i),13,MUTED).setGravity(Gravity.CENTER);
-                NumberPicker picker=new NumberPicker(dialog().getContext()); pickers[i]=picker;
+                NumberPicker picker=numberPicker(); pickers[i]=picker;
                 picker.setMinValue(0);picker.setMaxValue(87);picker.setDisplayedValues(labels);
                 picker.setValue(custom.notes[i]-21);picker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
                 field.addView(picker,-1,-2);
             }
         }
         ScrollView scroll=new ScrollView(this);scroll.addView(notes);
-        dialog().setTitle("Afinación personalizada").setView(scroll)
+        dialog("Afinación personalizada").setView(scroll)
             .setPositiveButton("Guardar",(d,which)->{
                 SharedPreferences.Editor edit=prefs.edit();
                 for(int i=0;i<6;i++){custom.notes[i]=pickers[i].getValue()+21;edit.putInt("customNote"+i,custom.notes[i]);}
@@ -389,7 +438,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         choose("Afinación",names,tuning,i->{tuning=i;target=0;});
     }
     private void choose(String title,String[] options,int current,Selection change){
-        dialog().setTitle(title).setSingleChoiceItems(options,current,(dialog,i)->{
+        dialog(title).setSingleChoiceItems(options,current,(dialog,i)->{
             dialog.dismiss();change.select(i);save();render();
         }).setNegativeButton("Cerrar",null).show();
     }
@@ -407,7 +456,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             options=java.util.Arrays.copyOf(options,5);
             options[4]="Imágenes de referencia";
         }
-        dialog().setTitle("Apariencia").setItems(options,(d,i)->{
+        dialog("Apariencia").setItems(options,(d,i)->{
             switch(i){
                 case 0: chooseLight();break;
                 case 1: choose("Intensidad de la luz",new String[]{"Clara","Oscura"},deep?1:0,n->deep=n==1);break;
@@ -423,7 +472,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void chooseLight(){
         LinearLayout list=column(); list.setBackgroundColor(PANEL);pad(list,8,8);
         ScrollView scroll=new ScrollView(this);scroll.addView(list);
-        AlertDialog picker=dialog().setTitle("Color de luz").setView(scroll).setNegativeButton("Cerrar",null).create();
+        AlertDialog picker=dialog("Color de luz").setView(scroll).setNegativeButton("Cerrar",null).create();
         LinearLayout pair=null;
         for(Appearance.Light option:Appearance.Light.values()){
             if(option.ordinal()%2==0)pair=row(list);
@@ -439,9 +488,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private void favorites(){
         boolean has=prefs.contains("favFamily");
-        dialog().setTitle("Perfil favorito").setItems(has?new String[]{"Usar favorito","Guardar perfil actual"}:new String[]{"Guardar perfil actual"},(d,i)->{
+        dialog("Perfil favorito").setItems(has?new String[]{"Usar favorito","Guardar perfil actual"}:new String[]{"Guardar perfil actual"},(d,i)->{
             if(has && i==0){family=prefs.getInt("favFamily",0);variant=prefs.getInt("favVariant",0);tuning=prefs.getInt("favTuning",0);target=0;save();render();}
-            else {prefs.edit().putInt("favFamily",family).putInt("favVariant",variant).putInt("favTuning",tuning).apply();Toast.makeText(this,"Perfil guardado",Toast.LENGTH_SHORT).show();}
+            else {prefs.edit().putInt("favFamily",family).putInt("favVariant",variant).putInt("favTuning",tuning).apply();notice("Perfil guardado");}
         }).show();
     }
     private void advanced(){
@@ -449,8 +498,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         bold(title);title.setMinHeight(dp(48));title.setGravity(Gravity.CENTER_VERTICAL);pad(title,2,6);title.setOnClickListener(v->{expanded=!expanded;save();render();});
         if(!expanded)return;
         LinearLayout r=row(c);tile(r,"Referencia (A4)",reference+" Hz",()->{
-            NumberPicker p=new NumberPicker(dialog().getContext());p.setMinValue(415);p.setMaxValue(466);p.setValue(reference);
-            dialog().setTitle("Referencia (Hz)").setView(p).setPositiveButton("Aplicar",(d,i)->{p.clearFocus();reference=p.getValue();save();render();}).setNegativeButton("Cancelar",null).show();
+            NumberPicker p=numberPicker();p.setMinValue(415);p.setMaxValue(466);p.setValue(reference);
+            dialog("Referencia (Hz)").setView(p).setPositiveButton("Aplicar",(d,i)->{p.clearFocus();reference=p.getValue();save();render();}).setNegativeButton("Cancelar",null).show();
         });
         tile(r,"Tolerancia","±"+tolerance+" cents",()->{
             int[] choices={1,2,3,5,10};choose("Tolerancia",new String[]{"±1 cent","±2 cents","±3 cents","±5 cents","±10 cents"},java.util.Arrays.binarySearch(choices,tolerance),i->tolerance=choices[i]);
@@ -503,7 +552,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             }
         }catch(IllegalArgumentException | IllegalStateException ignored){}
         stopTone();
-        Toast.makeText(this,"No se pudo reproducir el tono",Toast.LENGTH_SHORT).show();
+        notice("No se pudo reproducir el tono");
         return false;
     }
 
@@ -559,7 +608,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 if(playing){stop();return;}
                 if(audio.requestAudioFocus(focus,android.media.AudioManager.STREAM_MUSIC,
                         android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)!=android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED){
-                    Toast.makeText(MainActivity.this,"Audio no disponible",Toast.LENGTH_SHORT).show();
+                    notice("Audio no disponible");
                     return;
                 }
                 playing=playTone(midi,true);
@@ -567,7 +616,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 refresh();
             });
             refresh();
-            window=dialog().setTitle("Afinar de oído").setView(scroll).setNegativeButton("Cerrar",null).create();
+            window=dialog("Afinar de oído").setView(scroll).setNegativeButton("Cerrar",null).create();
             window.setOnDismissListener(d->{stop();earPanel=null;});
             window.show();
         }
