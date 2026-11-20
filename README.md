@@ -43,4 +43,4 @@ Toca una cuerda para fijarla o pulsa **Auto** para seguir el perfil. La estrella
 
 **Centauros y Caudillos** usa una ilustración original de un centauro guitarrista, un sello de doble C y ondas inspiradas en un riff. El diseño combina tinta petróleo, cobre y marfil con la luz elegida. La estética de cartel de concierto toma como referencia el sonido de garage y stoner rock descrito por la agrupación en [su entrevista con El Popular](https://elpopular.mx/secciones/hello/2019/06/09/centauros-y-caudillos-la-banda-apuesta-por-temas-inclusivos).
 
-**Locomotion - LADTH** combina grafito, violeta y lima con una ilustración original de un disco en movimiento y una firma inclinada LADTH. En **Apariencia → Color de luz** puedes seleccionar Lima con cualquiera de los fondos.
+**Locomotion - LADTH** usa el logotipo «Los Amantes De Tu Hermana», la fotografía del grupo y el dibujo original del dragón entre nubes. Toca la foto o el dibujo para ampliarlos. Los trazos se adaptan a los fondos tinta y papel.

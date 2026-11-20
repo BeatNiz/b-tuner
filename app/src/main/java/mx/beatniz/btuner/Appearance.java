@@ -15,8 +15,8 @@ final class Appearance {
             0xffedf3ff,0xffffffff,0xffe4edff,0xff92afe6),
         CENTAUROS_Y_CAUDILLOS("Centauros y Caudillos",0xff0b1717,0xff152a2a,0xff203b39,0xff688884,
             0xfff1e7d4,0xfffff8e9,0xffe9dfca,0xffa49177),
-        LOCOMOTION_LADTH("Locomotion - LADTH",0xff101116,0xff1d1e27,0xff2c2c3a,0xff696783,
-            0xffefedf5,0xfffdfbff,0xffe6e4ee,0xff9692aa);
+        LOCOMOTION_LADTH("Locomotion - LADTH",0xff161615,0xff232321,0xff30302e,0xff66645d,
+            0xfff3f1e9,0xfffffef9,0xffe8e6dd,0xff9d9a8d);
         final String label;
         final int background,panel,tile,border;
         final int dayBackground,dayPanel,dayTile,dayBorder;
@@ -51,8 +51,8 @@ final class Appearance {
         tile=day?theme.dayTile:theme.tile;
         border=day?theme.dayBorder:theme.border;
         if(theme==Theme.LOCOMOTION_LADTH){
-            ink=day?0xff211f30:0xfffaf8ff;
-            muted=day?0xff514f64:0xffc9c5d8;
+            ink=day?0xff242320:0xfff8f6ee;
+            muted=day?0xff55534b:0xffc9c7bd;
         }else if(theme==Theme.CENTAUROS_Y_CAUDILLOS){
             ink=day?0xff192d2b:0xfffff1d1;
             muted=day?0xff4a5954:0xffc4cec0;
