@@ -35,6 +35,8 @@ En **Ajustes avanzados → Notación de notas** puedes elegir C–D–E o Do–R
 
 En **Clavijero**, toca una clavija para fijar su cuerda o pulsa **Auto** para seguir tocando. **Orientación → Zurda** refleja las posiciones y mantiene legibles las notas. Puedes volver a **Fila de notas** en cualquier momento.
 
+La pala muestra veta de nogal, cejuela ranurada y herrajes propios de cada instrumento. En los clavijeros abiertos se ven los rodillos; en el violín, las clavijas de ébano; y en el bajo, las paletas de trébol. En el arpa, las cuerdas de Do y Fa llevan marcas de color y la cuerda seleccionada toma el color de luz del tema.
+
 La distribución sigue el encordado. La mandolina muestra cuatro pares, el bajo quinto cinco y el bajo sexto seis. En el banjo de cinco cuerdas, la quinta clavija aparece en el lateral del mástil. El arpa tiene una consola desplazable con sus 26 cuerdas. Para guitarras de seis y siete cuerdas y bajos hay varias disposiciones que puedes elegir según tu instrumento.
 
 En modo manual y en el recorrido guiado, el detector usa la cuerda seleccionada para comprobar posibles errores de octava. Si predomina el segundo armónico, compara cómo se repite la señal a ambos períodos y conserva la desviación medida en cents.
