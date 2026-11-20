@@ -31,6 +31,10 @@ El piano cubre A0–C8 en temperamento igual. Los perfiles de batería proponen 
 
 Pulsa **Afinar de oído**, elige la nota y la octava (A0–C8) y toca **Reproducir tono**. El tono usa el La4 configurado y suena hasta pulsar **Detener tono**, cerrar el apartado o salir de la app. Puedes cambiar la nota mientras suena. La selección se recuerda al volver y funciona con el micrófono apagado.
 
+En **Afinar de oído → Recorrer afinación**, se reproduce la primera posición (o el objetivo manual actual). Usa **Anterior**, **Repetir tono** y **Siguiente** para escuchar cada posición del perfil en orden.
+
+Con el micrófono activo, una lectura estable dentro de la tolerancia durante 0.4 segundos deja una marca ✓. Una lectura estable fuera de tolerancia retira la marca de esa posición. En automático, ≈ identifica una altura compartida por varias cuerdas; selecciona cada cuerda en manual para verificarla por separado. **Reiniciar** borra la ronda actual.
+
 ## Catálogo
 
 Guitarra (6, 7 y 12 cuerdas), bajo (4, 5 y 6 cuerdas), banjo, batería, mandolina, ukelele, violín, violonchelo, piano, bajo sexto, tololoche, requinto romántico, viola, contrabajo, bajo quinto, guitalele, charango, cuatro venezolano y arpa diatónica (26 cuerdas en Do mayor, C3–G6). El catálogo editable se encuentra en [Catalog.java](app/src/main/java/mx/beatniz/btuner/Catalog.java).
