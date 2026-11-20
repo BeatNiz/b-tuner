@@ -69,5 +69,12 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
+        <activity-alias android:name="${applicationId}.Launcher_PUEBLA" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
+            android:enabled="${initial_PUEBLA}" android:exported="${public_PUEBLA}" android:icon="@mipmap/launcher_puebla">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

@@ -10,6 +10,7 @@ enum DialDesign {
     CARMINE("serif", Typeface.BOLD, 5),
     ORBIT("sans-serif-condensed", Typeface.BOLD, 8),
     GRIDIRON("sans-serif-condensed", Typeface.BOLD_ITALIC, 6),
+    FRANJA("sans-serif-condensed", Typeface.BOLD_ITALIC, 9),
     PRISM("serif", Typeface.NORMAL, 7);
 
     final int radius;
@@ -23,6 +24,7 @@ enum DialDesign {
     static DialDesign forTheme(Appearance.Theme theme) {
         switch (theme) {
             case PINK_FLOYD: return PRISM;
+            case PUEBLA: return FRANJA;
             case DALLAS: return GRIDIRON;
             case ASTRO_SKULL: return ORBIT;
             case EL_CENTAURO: return CARMINE;

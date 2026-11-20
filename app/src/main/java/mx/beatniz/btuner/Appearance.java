@@ -38,7 +38,11 @@ final class Appearance {
         PINK_FLOYD("Pink Floyd",R.drawable.brand_pink_floyd,DialArtwork.PRISM,0,R.mipmap.launcher_pink_floyd,R.style.Launch_pink_floyd,R.style.Launch_pink_floyd_day,
             R.drawable.prism_favorite,R.drawable.prism_reference,R.drawable.prism_controls,
             0xff0b1011,0xff151e20,0xff243034,0xff606d6c,
-            0xffeee9dc,0xfffbf7eb,0xffe8e4d7,0xff928b7b);
+            0xffeee9dc,0xfffbf7eb,0xffe8e4d7,0xff928b7b),
+        PUEBLA("Puebla FC",R.drawable.brand_puebla,DialArtwork.FRANJA,0,R.mipmap.launcher_puebla,R.style.Launch_puebla,R.style.Launch_puebla_day,
+            R.drawable.puebla_favorite,R.drawable.puebla_reference,R.drawable.puebla_controls,
+            0xff091d30,0xff102e48,0xff19435e,0xff5287a4,
+            0xffe7f0f6,0xfffafcfe,0xffdfedf5,0xff7396ab);
         final String label;
         final DialArtwork dial;
         final int pickArt, watermark, emblem, launchStyle, dayLaunchStyle;
@@ -85,7 +89,7 @@ final class Appearance {
         if(theme==Theme.PINK_FLOYD){
             ink=day?0xff252921:0xfff6f2de;
             muted=day?0xff51574f:0xffbdc8c1;
-        }else if(theme==Theme.DALLAS){
+        }else if(theme==Theme.DALLAS || theme==Theme.PUEBLA){
             ink=day?0xff09223a:0xfff4f7fa;
             muted=day?0xff3e5267:0xffc1cedb;
         }else if(theme==Theme.LOCOMOTION_LADTH){

@@ -6,13 +6,17 @@ import android.view.View;
 
 final class Meter extends View {
     private final AnalogDial face;
+    private final ConfirmationEffect confirmation;
     private double cents=Double.NaN,targetCents=Double.NaN;
     private long lastFrame;
     Meter(Context context,Appearance palette,int tolerance,DialDesign design){
         super(context);
+        confirmation=new ConfirmationEffect(context,palette,this::invalidate);
         face=new AnalogDial(context,palette,tolerance,design);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
+    void celebrate(){confirmation.start();}
+    @Override protected void onDetachedFromWindow(){confirmation.stop();super.onDetachedFromWindow();}
     void setCents(double value) {
         targetCents = Math.max(-50, Math.min(50, value));
         // Acquire a new signal at its actual position, and clear silence immediately.
@@ -39,5 +43,6 @@ final class Meter extends View {
         }
         if (cents == targetCents) lastFrame = 0;
         face.draw(canvas,getWidth(),getHeight(),cents,getWidth()<210*getResources().getDisplayMetrics().density);
+        confirmation.draw(canvas,getWidth(),getHeight(),getResources().getDisplayMetrics().density);
     }
 }

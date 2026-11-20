@@ -1,0 +1,5 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/icon_ground_puebla"/>
+    <foreground><inset android:inset="21%" android:drawable="@drawable/brand_puebla"/></foreground>
+    <monochrome><inset android:inset="21%" android:drawable="@drawable/brand_puebla_mono"/></monochrome>
+</adaptive-icon>

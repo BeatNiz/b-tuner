@@ -27,6 +27,7 @@ final class InstrumentHardware extends Drawable {
         PORCELAIN(0xffced9eb,.39f,.74f,Mount.INLAY),
         STEEL(0xffbc9b68,.26f,.85f,Mount.SLOT),
         BRONZE(0xffb59965,.22f,.50f,Mount.STUD),
+        ENAMEL(0xff9fc8dc,.44f,.64f,Mount.INLAY),
         NAVY(0xffb9c7d0,.35f,.20f,Mount.INLAY),
         SMOKE(0xffa8b5b1,.30f,.92f,Mount.INLAY);
 
@@ -45,6 +46,7 @@ final class InstrumentHardware extends Drawable {
                 case EL_BOHEMIO:return PORCELAIN;
                 case CENTAUROS_Y_CAUDILLOS:return STEEL;
                 case LOCOMOTION_LADTH:return BRONZE;
+                case PUEBLA:return ENAMEL;
                 case DALLAS:return NAVY;
                 case PINK_FLOYD:return SMOKE;
                 default:throw new AssertionError(theme);

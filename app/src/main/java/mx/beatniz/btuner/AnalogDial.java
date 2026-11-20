@@ -41,6 +41,7 @@ final class AnalogDial {
             case CENTAUROS_Y_CAUDILLOS: trim=0xffd5ad70;break;
             case LOCOMOTION_LADTH: trim=0xffb29860;break;
             case PINK_FLOYD: trim=0xffb6b8a8;break;
+            case PUEBLA: trim=0xff8ac9e5;break;
             case DALLAS: trim=0xffaebecb;break;
             default: trim=0xffbbaa83;
         }
@@ -111,6 +112,9 @@ final class AnalogDial {
                 collar.moveTo(0,-29);collar.lineTo(5,-17);collar.lineTo(-5,-17);collar.close();
                 incisions.moveTo(0,-26);incisions.lineTo(1,-20);incisions.lineTo(-3,-18);
                 incisions.moveTo(1,-20);incisions.lineTo(3,-18);break;
+            case PUEBLA:
+                collar.moveTo(-3,-27);collar.lineTo(3,-27);collar.lineTo(3,-20);collar.lineTo(0,-16);collar.lineTo(-3,-20);collar.close();
+                incisions.moveTo(-2.5f,-20);incisions.lineTo(2.5f,-25);break;
             case DALLAS: // A small five-point silver inlay.
                 for(int i=0;i<10;i++){
                     double angle=i*Math.PI/5;float radius=i%2==0?5.5f:2.5f;
@@ -151,6 +155,8 @@ final class AnalogDial {
                 case LOCOMOTION_LADTH:
                     mark.moveTo(14,43);mark.cubicTo(25,46,22,18,35,19);mark.cubicTo(48,16,46,32,37,31);
                     mark.cubicTo(30,30,34,23,38,25);mark.moveTo(20,46);mark.quadTo(30,47,38,37);break;
+                case PUEBLA:
+                    for(int i=0;i<3;i++){mark.moveTo(18+i*5,44);mark.lineTo(37+i*5,23);}break;
                 case DALLAS:
                     for(int i=0;i<10;i++){double a=i*Math.PI/5;float r=i%2==0?12:5.3f;
                         float x=32+(float)Math.sin(a)*r,y=30-(float)Math.cos(a)*r;

@@ -13,6 +13,7 @@ enum DialArtwork {
     DESERT(R.drawable.dial_cyc, 126, 94, 102, 54, 162, 176),
     DRAGON(R.drawable.dial_ladth, 156, 92, 159, 58, 165, 181),
     STAR(R.drawable.dial_dallas, 134, 87, 72, 67, 153, 175),
+    FRANJA(R.drawable.dial_puebla, 153, 92, 152, 61, 140, 155),
     PRISM(R.drawable.dial_prism, 160, 86, 234, 76, 163, 145);
 
     private final int resource, centerX, centerY, width, height, dayAlpha, nightAlpha;

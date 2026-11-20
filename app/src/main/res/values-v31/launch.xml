@@ -65,4 +65,11 @@
     <style name="Launch_pink_floyd_day" parent="Launch_pink_floyd">
         <item name="android:windowSplashScreenBackground">#EEE9DC</item>
     </style>
+    <style name="Launch_puebla" parent="AppLaunch">
+        <item name="android:windowSplashScreenBackground">#091D30</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_puebla</item>
+    </style>
+    <style name="Launch_puebla_day" parent="Launch_puebla">
+        <item name="android:windowSplashScreenBackground">#E7F0F6</item>
+    </style>
 </resources>

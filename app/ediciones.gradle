@@ -15,7 +15,7 @@ def initial = edition ? edition[1] : 'BOSQUE'
 def themePrefixes = [
     EL_CENTAURO: ['centauro'], EL_BOHEMIO: ['bohemio', 'blsc'],
     CENTAUROS_Y_CAUDILLOS: ['cyc'], LOCOMOTION_LADTH: ['ladth'],
-    DALLAS: ['dallas'], PINK_FLOYD: ['prism']
+    DALLAS: ['dallas'], PINK_FLOYD: ['prism'], PUEBLA: ['puebla']
 ]
 android.defaultConfig {
     if (edition) applicationIdSuffix ".${key}"
