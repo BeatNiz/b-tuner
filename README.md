@@ -29,7 +29,9 @@ El piano cubre A0–C8 en temperamento igual. Los perfiles de batería proponen 
 
 En **Ajustes avanzados → Notación de notas** puedes elegir C–D–E o Do–Re–Mi. **Aviso al verificar una cuerda** reproduce un sonido corto al aparecer una nueva marca ✓. Ambas preferencias se guardan.
 
-En guitarra de seis cuerdas, **Clavijero** permite alternar entre **3+3**, **6 en línea** y **Fila de notas**. **Orientación → Zurda** refleja la geometría. Toca una clavija para fijar su cuerda en modo manual, o vuelve a **Auto**. Se utilizan las notas de la afinación actual y se conserva el progreso de la ronda al cambiar la vista.
+En **Clavijero**, toca una clavija para fijar su cuerda o pulsa **Auto** para seguir tocando. **Orientación → Zurda** refleja las posiciones y mantiene legibles las notas. Puedes volver a **Fila de notas** en cualquier momento.
+
+La distribución sigue el encordado. La mandolina muestra cuatro pares, el bajo quinto cinco y el bajo sexto seis. En el banjo de cinco cuerdas, la quinta clavija aparece en el lateral del mástil. El arpa tiene una consola desplazable con sus 26 cuerdas. Para guitarras de seis y siete cuerdas y bajos hay varias disposiciones que puedes elegir según tu instrumento.
 
 ## Afinar de oído
 

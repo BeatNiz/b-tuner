@@ -33,7 +33,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private Headstock headstock;
     private int headLayout;
     private boolean leftHanded;
-    private static final String[] HEAD_LAYOUTS={"Fila de notas","3+3","6 en línea"};
+
     private TextView level, detail;
     private android.media.AudioTrack tone;
     private long toneEnds;
@@ -70,13 +70,17 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         for(int i=0;i<6;i++) strings[i]=prefs.getInt("customNote"+i,Catalog.ALL[0].profiles[0].notes[i]);
         custom=Catalog.p("Personalizada",strings);
         target = valid(prefs.getInt("target",0),profile().notes.length+1);
+        if(!prefs.getBoolean("mandolinPairs",false)){
+            if(instrument().name.equals("Mandolina") && target>0)target=2*target-1;
+            prefs.edit().putInt("target",target).putBoolean("mandolinPairs",true).apply();
+        }
         day=prefs.getBoolean("day",false);deep=prefs.getBoolean("deep",false);
         theme=Appearance.Theme.valueOf(prefs.getString("theme","BOSQUE"));
         light=Appearance.Light.valueOf(prefs.getString("light","MENTA"));
         reference=prefs.getInt("reference",440); tolerance=prefs.getInt("tolerance",3);
         sensitivity=prefs.getInt("sensitivity",75); smoothing=prefs.getInt("smoothing",40);
         expanded=prefs.getBoolean("expanded",false); vibrate=prefs.getBoolean("vibrate",false);
-        headLayout=valid(prefs.getInt("headLayout",1),HEAD_LAYOUTS.length);
+
         leftHanded=prefs.getBoolean("leftHanded",false);
         latinNotes=prefs.getBoolean("latinNotes",false);
         confirmationSound=prefs.getBoolean("confirmationSound",true);
@@ -253,21 +257,27 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         TextView activeMode=(TextView)modes.getChildAt(target==0?1:2);
         activeMode.setSelected(true); activeMode.setTextColor(palette.onFill); activeMode.setBackground(background(palette.fill,20));
         space(bank,6);
-        boolean six=instrument().name.equals("Guitarra") && profile().notes.length==6;
+        int count=profile().notes.length;
+        PegLayout pegs=PegLayout.forInstrument(instrument().name,count,instrument().variants[variant].equals("Eléctrico"));
         headstock=null;
-        if(six){
+        if(pegs!=null){
+            String[] layouts=pegs.choices();
+            String key=instrument().name.equals("Guitarra") && count==6?"headLayout":"pegLayout/"+family+"/"+variant+"/"+count;
+            headLayout=valid(prefs.getInt(key,1),layouts.length);
             LinearLayout layout=row(bank);
-            tile(layout,"Clavijero",HEAD_LAYOUTS[headLayout],()->choose("Clavijero",HEAD_LAYOUTS,headLayout,i->{
-                headLayout=i;prefs.edit().putInt("headLayout",i).apply();
-            }));
+            tile(layout,"Clavijero",layouts[headLayout],()->choose("Clavijero",layouts,headLayout,i->prefs.edit().putInt(key,i).apply()));
             if(headLayout!=0)tile(layout,"Orientación",leftHanded?"Zurda":"Diestra",()->choose("Orientación",
                 new String[]{"Diestra","Zurda"},leftHanded?1:0,i->{
-                    leftHanded=i==1;prefs.edit().putBoolean("leftHanded",leftHanded).apply();
+                    leftHanded=i==1;prefs.edit().putBoolean("leftHanded",i==1).apply();
                 }));
         }
-        if(six && headLayout!=0){
-            headstock=new Headstock(this,palette,headLayout==2,leftHanded);
-            bank.addView(headstock,-1,-2);stringRow=headstock;
+        if(pegs!=null && headLayout!=0){
+            headstock=new Headstock(this,palette,pegs,pegs.leftCounts[headLayout-1],leftHanded);
+            if(headstock.harp()){
+                HorizontalScrollView rail=new HorizontalScrollView(this);bank.addView(rail,-1,-2);rail.addView(headstock);
+                if(leftHanded && target==0)rail.post(()->rail.fullScroll(View.FOCUS_RIGHT));
+            }else bank.addView(headstock,-1,-2);
+            stringRow=headstock;
         }else{
             HorizontalScrollView strip=new HorizontalScrollView(this);strip.setHorizontalScrollBarEnabled(false);
             strip.setFillViewport(true);bank.addView(strip,-1,-2);
@@ -276,7 +286,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         for(int i=0;i<profile().notes.length;i++){
             final int index=i+1; TextView chip=new TextView(this); chip.setGravity(Gravity.CENTER);
             String pos=position(index);
-            chip.setText(noteName(profile().notes[i])+"\n"+pos.replace("Cuerda ","").replace("Tecla ",""));
+            chip.setText(noteName(profile().notes[i])+"\n"+chipPosition(index));
             chip.setTextSize(14); chip.setMinWidth(dp(48)); pad(chip,4,4);
             chip.setContentDescription(pos+" · "+noteName(profile().notes[i]));
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(48),1); lp.setMargins(dp(1),0,dp(1),0);
@@ -322,6 +332,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if(profile()==custom) button(page,"Editar las seis cuerdas",PANEL,INK).setOnClickListener(v->editCustom());
     }
 
+    private String chipPosition(int i){
+        return position(i).replace("Cuerda ","").replace("Tecla ","").replace("Orden ","").replace("Par ","").replace(" · cuerda ","·");
+    }
     private String position(int i) {
         String name=instrument().name;
         if (name.equals("Batería")) return new String[]{"Tom de piso","Tom medio","Tom agudo"}[i-1];
@@ -331,7 +344,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             return "Par "+((i+1)/2)+" · cuerda "+((i-1)%2+1);
         if (name.equals("Charango") || (name.equals("Guitarra") && profile().notes.length==12))
             return "Orden "+((profile().notes.length-i)/2+1)+" · cuerda "+((i-1)%2+1);
-        if (name.equals("Mandolina")) return "Orden "+i;
+        if (name.equals("Mandolina")) return "Orden "+((profile().notes.length-i)/2+1)+" · cuerda "+((i-1)%2+1);
         return "Cuerda "+(profile().notes.length-i+1);
     }
     interface Selection { void select(int index); }
@@ -774,14 +787,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             boolean shared=round.shared.get(profile().notes[i]);
             String marker=checked?" ✓":shared?" ≈":"";
             if(i==index && (state==1 || state==3))marker=state==1?" ↓":" ↑";
-            chip.setText(noteName(profile().notes[i])+marker+"\n"+position(i+1).replace("Cuerda ","").replace("Tecla ",""));
+            chip.setText(noteName(profile().notes[i])+marker+"\n"+chipPosition(i+1));
             chip.setSelected(i==index);
             chip.setContentDescription(position(i+1)+" · "+noteName(profile().notes[i])+
                 (checked?" · Verificada":shared?" · Unísono detectado":"")+(i==index?new String[]{""," · Grave"," · Afinado"," · Agudo"}[state]:""));
             chip.setTextColor(i==index?palette.onFill:INK);chip.setBackground(background(i==index?palette.fill:palette.tile,9));
         }
         if(headstock!=null)headstock.select(index);
-        else if(index>=0 && old!=index){
+        if(stringRow.getParent() instanceof HorizontalScrollView && index>=0 && old!=index){
             View chip=stringRow.getChildAt(index);
             HorizontalScrollView strip=(HorizontalScrollView)stringRow.getParent();
             chip.post(()->strip.smoothScrollTo(chip.getLeft()-(strip.getWidth()-chip.getWidth())/2,0));
