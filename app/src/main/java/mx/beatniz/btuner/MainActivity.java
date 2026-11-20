@@ -38,6 +38,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private int family, variant, tuning, target;
     private boolean listening;
     private LinearLayout page;
+    private boolean editingProfile;
     private TextView note, reading, status, guidance;
     private Button action;
     private Meter meter;
@@ -159,9 +160,11 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(day && android.os.Build.VERSION.SDK_INT<26?0xff111111:BG);
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true);
+        int priorScroll=page!=null && page.getParent() instanceof ScrollView?((ScrollView)page.getParent()).getScrollY():0;
         scroll.setBackgroundColor(BG); scroll.setFitsSystemWindows(true);
         page=column(); pad(page,12,8); scroll.addView(page); setContentView(scroll);
         header(row(page));
+        space(page,6); profileSelector();
         space(page,10);
         LinearLayout face=card(page);
         if(design!=null){
@@ -186,12 +189,32 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         objective=label(face,"",13,MUTED); objective.setGravity(Gravity.CENTER);
         if(design!=null)objective.setPadding(dp(8),0,dp(8),dp(9));
         space(page,8);
+        boolean inlineAudio=getResources().getConfiguration().screenWidthDp>=350
+            && getResources().getConfiguration().fontScale<=1.1f;
+        LinearLayout controls=inlineAudio?row(page):page;
+        action=button(controls,"",palette.fill,palette.onFill);
+        if(inlineAudio)stretch(action);
+        action.setOnClickListener(v -> {
+            if(listening) stopListening();
+            else if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) startListening();
+            else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},1);
+        });
+        if(inlineAudio)controls.addView(new View(this),dp(6),1);else space(page,6);
+        Button ear=button(controls,"",PANEL,INK);
+        if(inlineAudio)stretch(ear);
+        buttonIcon(ear,"Afinar de oído",R.drawable.ic_ear,accent);
+        ear.setOnClickListener(v -> {
+            earPanel=new EarPanel();
+            earPanel.show();
+        });
+        space(page,8);
+        space(page,8);
         LinearLayout bank=card(page); LinearLayout modes=row(bank);
-        stretch(label(modes,"Modo de afinación",14,INK));
+        stretch(label(modes,"Selección de nota",14,INK));
         quick(modes,"Auto","Modo automático",()->selectTarget(0));
         quick(modes,"Manual","Modo manual",()->selectTarget(target>0?target:1));
         TextView activeMode=(TextView)modes.getChildAt(target==0?1:2);
-        activeMode.setTextColor(palette.onFill); activeMode.setBackground(background(palette.fill,20));
+        activeMode.setSelected(true); activeMode.setTextColor(palette.onFill); activeMode.setBackground(background(palette.fill,20));
         space(bank,6);
         HorizontalScrollView strip=new HorizontalScrollView(this); strip.setHorizontalScrollBarEnabled(false);
         strip.setFillViewport(true); bank.addView(strip,-1,-2); stringRow=new LinearLayout(this); strip.addView(stringRow);
@@ -199,26 +222,31 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             final int index=i+1; TextView chip=new TextView(this); chip.setGravity(Gravity.CENTER);
             String pos=position(index);
             chip.setText(Catalog.note(profile().notes[i])+"\n"+pos.replace("Cuerda ","").replace("Tecla ",""));
-            chip.setTextSize(14); chip.setMinWidth(dp(41)); pad(chip,4,4);
+            chip.setTextSize(14); chip.setMinWidth(dp(48)); pad(chip,4,4);
             chip.setContentDescription(pos+" · "+Catalog.note(profile().notes[i]));
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(48),1); lp.setMargins(dp(1),0,dp(1),0);
             stringRow.addView(chip,lp); chip.setOnClickListener(v->selectTarget(index));
         }
         highlighted=-2; chipState=-1;
-        space(page,8); action=button(page,"",palette.fill,palette.onFill);
-        action.setOnClickListener(v -> {
-            if(listening) stopListening();
-            else if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) startListening();
-            else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},1);
-        });
-        space(page,8);
-        Button ear=button(page,"",PANEL,INK);
-        buttonIcon(ear,"Afinar de oído",R.drawable.ic_ear,accent);
-        ear.setOnClickListener(v -> {
-            earPanel=new EarPanel();
-            earPanel.show();
-        });
-        space(page,8);
+        space(page,6); advanced();
+        if (instrument().name.equals("Batería"))
+            label(page,"Toca un tom a la vez. Las notas son referencias ajustables por elección de perfil. En batería electrónica, usa el altavoz del módulo.",14,MUTED);
+        resetFace();
+        if(priorScroll>0)scroll.post(()->scroll.scrollTo(0,priorScroll));
+    }
+    private void profileSelector(){
+        LinearLayout bar=row(page);
+        bar.setBackground(background(PANEL,12));
+        pad(bar,12,6);
+        bar.setMinimumHeight(dp(52));
+        LinearLayout summary=column();weight(bar,summary);
+        TextView name=label(summary,editingProfile?"Configurar instrumento":instrument().name,17,INK);
+        bold(name);
+        label(summary,editingProfile?"Instrumento, variante y afinación":instrument().variants[variant]+" · "+profile().name,13,MUTED);
+        TextView edit=label(bar,editingProfile?"Listo":"Cambiar",14,accent);bold(edit);
+        bar.setContentDescription(editingProfile?"Listo, cerrar configuración":"Cambiar instrumento y afinación: "+instrument().name+", "+profile().name);
+        bar.setOnClickListener(v->{editingProfile=!editingProfile;render();});
+        if(!editingProfile)return;
         String[] families=new String[Catalog.ALL.length];
         for(int i=0;i<families.length;i++) families[i]=Catalog.ALL[i].name;
         LinearLayout first=row(page);
@@ -228,11 +256,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         LinearLayout second=row(page);
         tile(second,"Afinación",profile().name,instrument().profiles.length==1 ? null : this::chooseTuning);
         if(profile()==custom) button(page,"Editar las seis cuerdas",PANEL,INK).setOnClickListener(v->editCustom());
-        space(page,6); advanced();
-        if (instrument().name.equals("Batería"))
-            label(page,"Toca un tom a la vez. Las notas son referencias ajustables por elección de perfil. En batería electrónica, usa el altavoz del módulo.",14,MUTED);
-        resetFace();
     }
+
     private String position(int i) {
         String name=instrument().name;
         if (name.equals("Batería")) return new String[]{"Tom de piso","Tom medio","Tom agudo"}[i-1];
@@ -407,7 +432,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private void advanced(){
         LinearLayout c=card(page);TextView title=label(c,"Ajustes avanzados     "+(expanded?"⌃":"⌄"),16,INK);
-        bold(title);pad(title,2,6);title.setOnClickListener(v->{expanded=!expanded;save();render();});
+        bold(title);title.setMinHeight(dp(48));title.setGravity(Gravity.CENTER_VERTICAL);pad(title,2,6);title.setOnClickListener(v->{expanded=!expanded;save();render();});
         if(!expanded)return;
         LinearLayout r=row(c);tile(r,"Referencia (A4)",reference+" Hz",()->{
             NumberPicker p=new NumberPicker(dialog().getContext());p.setMinValue(415);p.setMaxValue(466);p.setValue(reference);

@@ -16,7 +16,7 @@ La compilación genera `app/build/outputs/apk/debug/app-debug.apk`. En macOS y L
 
 ## Afinar
 
-1. Selecciona instrumento, variante y afinación. Las variantes que usan el mismo encordado comparten las notas de referencia.
+1. Pulsa **Cambiar** en la tarjeta superior, selecciona instrumento, variante y afinación y toca **Listo**. Las variantes que usan el mismo encordado comparten las notas de referencia.
 2. Selecciona **Automático** para seguir la nota más cercana del perfil, o fija un objetivo para trabajar una cuerda, tecla o tom.
 3. Pulsa **Activar micrófono**, concede el permiso y toca una nota a la vez. Con instrumentos eléctricos o digitales, usa un sonido limpio y coloca el teléfono cerca del altavoz.
 4. Sigue la indicación para subir o bajar el tono. El indicador marca **Afinado** dentro de la tolerancia elegida (±3 cents en instalaciones nuevas). Para un instrumento muy desafinado, fija primero el objetivo.
