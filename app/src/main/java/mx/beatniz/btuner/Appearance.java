@@ -1,19 +1,70 @@
 package mx.beatniz.btuner;
 
+/** Surface palettes and two tones per light. Stored enum names are stable preference keys. */
 final class Appearance {
     enum Theme {
-        BOSQUE("Bosque",0xff0b1511,0xff182a23,0xff22372e,0xff305344),
-        GRAFITO("Grafito",0xff101115,0xff191b21,0xff282b33,0xff444954);
+        BOSQUE("Bosque",0xff0b1511,0xff182a23,0xff22372e,0xff476352),
+        GRAFITO("Grafito",0xff101115,0xff191b21,0xff282b33,0xff575a62);
         final String label;
-        final int background, panel, tile, border;
-        Theme(String label,int background,int panel,int tile,int border) {
-            this.label=label; this.background=background; this.panel=panel; this.tile=tile; this.border=border;
+        final int background,panel,tile,border;
+        Theme(String label,int background,int panel,int tile,int border){
+            this.label=label;this.background=background;this.panel=panel;this.tile=tile;this.border=border;
         }
     }
     enum Light {
-        MENTA("Menta",0xff80edaa), CIELO("Cielo",0xff85dbff), LILA("Lila",0xffceafff),
-        AMBAR("Ámbar",0xffffd080), ROSA("Rosa",0xffffa9c9);
-        final String label; final int color;
-        Light(String label,int color) { this.label=label; this.color=color; }
+        MENTA("Menta",0xff80edaa,0xff147247), CIELO("Cielo",0xff85dbff,0xff17668e),
+        LILA("Lila",0xffceafff,0xff7045a0), AMBAR("Ámbar",0xffffd080,0xff955900),
+        ROSA("Rosa",0xffffa9c9,0xffa03669), ROJO("Rojo",0xffff9c99,0xffac3137),
+        NARANJA("Naranja",0xffffaf79,0xffa04812), AMARILLO("Amarillo",0xffffe775,0xff826600),
+        VERDE("Verde",0xffa2ed78,0xff467421), CIAN("Cian",0xff71ece8,0xff007570),
+        AZUL("Azul",0xff9bbdff,0xff325eaf), VIOLETA("Violeta",0xffc1a1ff,0xff6635a2),
+        MAGENTA("Magenta",0xffff9be3,0xff9b277e), MARRON("Marrón",0xffd7b399,0xff674632),
+        BLANCO("Blanco",0xffffffff,0xffc9cacc), GRIS("Gris",0xffb4bac2,0xff535b65),
+        NEGRO("Negro",0xff53565c,0xff17191d);
+        final String label;final int bright,deep;
+        Light(String label,int bright,int deep){this.label=label;this.bright=bright;this.deep=deep;}
+    }
+
+    final int background,panel,tile,border,ink,muted,fill,onFill,accent,good,warn,bad;
+    final boolean day;
+    Appearance(Theme theme,Light light,boolean day,boolean deep){
+        this.day=day;
+        boolean forest=theme==Theme.BOSQUE;
+        background=day?(forest?0xffedf4ee:0xfff0f1f5):theme.background;
+        panel=day?(forest?0xfffbfffb:0xfffdfdff):theme.panel;
+        tile=day?(forest?0xffe1ece3:0xffe5e7ed):theme.tile;
+        border=day?(forest?0xff8ca897:0xff999eaa):theme.border;
+        ink=day?0xff15231c:0xfff1f5f2;
+        muted=day?0xff44584c:0xffb6c5bc;
+        fill=deep?light.deep:light.bright;
+        onFill=contrast(fill,0xff000000)>contrast(fill,0xffffffff)?0xff000000:0xffffffff;
+        int tint=fill;
+        while(contrast(tint,tile)<4.6 || contrast(tint,panel)<4.6)
+            tint=blend(tint,day?0xff000000:0xffffffff);
+        accent=tint;
+        good=day?0xff14663e:0xff80edaa; warn=day?0xff845000:0xffffc878;
+        bad=day?0xffa22b30:0xffff9691;
+    }
+    int signal(double cents,int tolerance){
+        return Math.abs(cents)<=tolerance?good:Math.abs(cents)<=25?warn:bad;
+    }
+    static double contrast(int a,int b){
+        double x=luma(a),y=luma(b);
+        return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
+    }
+    private static double luma(int color){
+        return .2126*linear(color>>16)+.7152*linear(color>>8)+.0722*linear(color);
+    }
+    private static double linear(int component){
+        double v=(component&255)/255.0;
+        return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);
+    }
+    private static int blend(int color,int endpoint){
+        int out=0xff000000;
+        for(int shift=0;shift<=16;shift+=8){
+            int a=(color>>shift)&255,b=(endpoint>>shift)&255;
+            out|=Math.round(.85f*a+.15f*b)<<shift;
+        }
+        return out;
     }
 }

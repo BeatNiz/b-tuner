@@ -35,6 +35,6 @@ Los perfiles regionales incluyen las cuerdas compañeras del bajo sexto, el tolo
 
 ## Apariencia y controles
 
-El engrane abre **Apariencia**. Elige el tema Bosque o Grafito y, por separado, la luz Menta, Cielo, Lila, Ámbar o Rosa. Ambas preferencias se conservan al cerrar la app. Para agregar paletas y luces, amplía los enumerados de `Appearance.java`.
+En **Apariencia** puedes combinar el tema Bosque o Grafito, fondo claro u oscuro y 17 colores de luz. Cada luz tiene tonos claro y oscuro. Las muestras muestran el tono que aplicarás. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
 
 Toca una cuerda para fijarla o pulsa **Auto** para seguir el perfil. La estrella guarda un perfil favorito y la nota musical reproduce el objetivo. Los ajustes avanzados permiten cambiar la sensibilidad, el suavizado, la vibración y la reproducción de referencia al seleccionar una cuerda.

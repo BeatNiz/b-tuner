@@ -14,10 +14,12 @@ import android.widget.*;
 import java.util.Locale;
 
 public final class MainActivity extends Activity implements MicInput.Listener {
-    private static final int INK=0xfff1f5f2, MUTED=0xffa8b9b0;
+    private int INK,MUTED;
+    private boolean day,deep;
+    private Appearance palette;
     private Appearance.Theme theme;
     private Appearance.Light light;
-    private int BG,PANEL,GREEN, reference,tolerance,sensitivity,smoothing;
+    private int BG,PANEL,accent, reference,tolerance,sensitivity,smoothing;
     private boolean expanded,vibrate,referenceSound,locked;
     private final PitchTracker tracker=new PitchTracker();
     private TextView objective, stability;
@@ -54,6 +56,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         for(int i=0;i<6;i++) strings[i]=prefs.getInt("customNote"+i,Catalog.ALL[0].profiles[0].notes[i]);
         custom=Catalog.p("Personalizada",strings);
         target = valid(prefs.getInt("target",0),profile().notes.length+1);
+        day=prefs.getBoolean("day",false);deep=prefs.getBoolean("deep",false);
         theme=Appearance.Theme.valueOf(prefs.getString("theme","BOSQUE"));
         light=Appearance.Light.valueOf(prefs.getString("light","MENTA"));
         reference=prefs.getInt("reference",440); tolerance=prefs.getInt("tolerance",3);
@@ -65,7 +68,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private GradientDrawable background(int color, int radius) {
         GradientDrawable shape = new GradientDrawable();
-        shape.setColor(color); if(color!=GREEN) shape.setStroke(dp(1),theme.border); shape.setCornerRadius(dp(radius)); return shape;
+        shape.setColor(color); shape.setStroke(dp(1),color==palette.fill?accent:palette.border); shape.setCornerRadius(dp(radius)); return shape;
     }
     private TextView label(LinearLayout parent,String value,int sp,int color) {
         TextView text = new TextView(this);
@@ -82,29 +85,35 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         parent.addView(button,-1,-2); return button;
     }
     private void render() {
-        BG=theme.background; PANEL=theme.panel; GREEN=light.color;
+        palette=new Appearance(theme,light,day,deep);
+        BG=palette.background; PANEL=palette.panel; INK=palette.ink; MUTED=palette.muted; accent=palette.accent;
+        int systemUi=day?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR:0;
+        if(day && android.os.Build.VERSION.SDK_INT>=26)systemUi|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        getWindow().getDecorView().setSystemUiVisibility(systemUi);
+        getWindow().setStatusBarColor(BG);
+        getWindow().setNavigationBarColor(day && android.os.Build.VERSION.SDK_INT<26?0xff111111:BG);
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true);
         scroll.setBackgroundColor(BG); scroll.setFitsSystemWindows(true);
         page=column(); pad(page,12,8); scroll.addView(page); setContentView(scroll);
         LinearLayout header=row(page);
         ImageView logo=new ImageView(this);
-        logo.setImageResource(R.drawable.ic_tuner); header.addView(logo,dp(40),dp(40));
+        logo.setImageResource(R.drawable.ic_pick);logo.setColorFilter(accent); header.addView(logo,dp(40),dp(40));
         LinearLayout branding=column(); weight(header,branding); pad(branding,8,0);
         bold(label(branding,"B-Tuner",23,INK)); label(branding,"Afinador de instrumentos",12,MUTED);
-        quick(header,"☆","Favorito",this::favorites);
-        quick(header,"♩","Tocar nota de referencia",this::playReference);
-        quick(header,"⚙","Ajustes de apariencia",this::settings);
+        icon(header,R.drawable.ic_favorite,"Favorito",this::favorites);
+        icon(header,R.drawable.ic_fork,"Tocar nota de referencia",this::playReference);
+        icon(header,R.drawable.ic_settings,"Ajustes de apariencia",this::settings);
         space(page,10);
         LinearLayout face=card(page); LinearLayout top=row(face);
-        status=label(top,"",12,GREEN); stretch(status); level=label(top,"",12,GREEN);
+        status=label(top,"",12,accent); stretch(status); level=label(top,"",12,accent);
         FrameLayout dial=new FrameLayout(this); face.addView(dial,-1,dp(185));
-        meter=new Meter(this,GREEN,tolerance); dial.addView(meter,-1,-1);
+        meter=new Meter(this,palette,tolerance); dial.addView(meter,-1,-1);
         LinearLayout values=column(); values.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
         dial.addView(values,-1,-1); note=label(values,"—",48,INK); bold(note);
         reading=label(values,"",17,INK); detail=label(values,"",13,MUTED);
         for(TextView value:new TextView[]{note,reading,detail}) value.setGravity(Gravity.CENTER);
         stability=label(face,"",13,MUTED); stability.setGravity(Gravity.CENTER);
-        guidance=label(face,"",15,GREEN); guidance.setGravity(Gravity.CENTER); pad(guidance,8,5);
+        guidance=label(face,"",15,accent); guidance.setGravity(Gravity.CENTER); pad(guidance,8,5);
         objective=label(face,"",13,MUTED); objective.setGravity(Gravity.CENTER);
         space(page,8);
         LinearLayout bank=card(page); LinearLayout modes=row(bank);
@@ -112,7 +121,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         quick(modes,"Auto","Modo automático",()->selectTarget(0));
         quick(modes,"Manual","Modo manual",()->selectTarget(target>0?target:1));
         TextView activeMode=(TextView)modes.getChildAt(target==0?1:2);
-        activeMode.setTextColor(BG); activeMode.setBackground(background(GREEN,20));
+        activeMode.setTextColor(palette.onFill); activeMode.setBackground(background(palette.fill,20));
         space(bank,6);
         HorizontalScrollView strip=new HorizontalScrollView(this); strip.setHorizontalScrollBarEnabled(false);
         strip.setFillViewport(true); bank.addView(strip,-1,-2); stringRow=new LinearLayout(this); strip.addView(stringRow);
@@ -126,7 +135,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             stringRow.addView(chip,lp); chip.setOnClickListener(v->selectTarget(index));
         }
         highlighted=-2; chipState=-1;
-        space(page,8); action=button(page,"",GREEN,BG);
+        space(page,8); action=button(page,"",palette.fill,palette.onFill);
         action.setOnClickListener(v -> {
             if(listening) stopListening();
             else if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) startListening();
@@ -165,16 +174,65 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void weight(LinearLayout r,View v){r.addView(v);stretch(v);}
     private void bold(TextView t){t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);}
     private LinearLayout card(LinearLayout parent){LinearLayout c=column();pad(c,12,9);c.setBackground(background(PANEL,15));parent.addView(c,-1,-2);return c;}
+    private void icon(LinearLayout row,int resource,String description,Runnable click){
+        ImageButton image=new ImageButton(this);
+        image.setImageResource(resource);image.setColorFilter(accent);pad(image,12,12);
+        image.setBackground(background(PANEL,24));image.setContentDescription(description);
+        LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(48),dp(48));
+        size.setMarginStart(dp(3));row.addView(image,size);
+        image.setOnClickListener(v->click.run());
+    }
+    private AlertDialog.Builder dialog(){
+        return new AlertDialog.Builder(this,day?android.R.style.Theme_Material_Light_Dialog_Alert:
+            android.R.style.Theme_Material_Dialog_Alert){
+            @Override public AlertDialog create(){
+                AlertDialog result=super.create();
+                result.setOnShowListener(ignored->{
+                    for(int role:new int[]{AlertDialog.BUTTON_NEGATIVE,AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEUTRAL}){
+                        Button button=result.getButton(role);
+                        if(button!=null)button.setTextColor(accent);
+                    }
+                    ListView list=result.getListView();
+                    if(list!=null)list.getViewTreeObserver().addOnGlobalLayoutListener(()->{
+                        android.content.res.ColorStateList tint=android.content.res.ColorStateList.valueOf(accent);
+                        for(int i=0;i<list.getChildCount();i++){
+                            View item=list.getChildAt(i);
+                            if(item instanceof CheckedTextView){
+                                CheckedTextView choice=(CheckedTextView)item;
+                                if(!tint.equals(choice.getCheckMarkTintList()))choice.setCheckMarkTintList(tint);
+                            }
+                        }
+                    });
+                });
+                return result;
+            }
+        };
+    }
     private void quick(LinearLayout r,String glyph,String desc,Runnable click){
         TextView t=label(r,glyph, glyph.length()>2?13:21,INK);pad(t,7,4);
         t.setMinWidth(dp(48)); t.setMinHeight(dp(48));t.setGravity(Gravity.CENTER);t.setContentDescription(desc);
         t.setBackground(background(PANEL,20));t.setOnClickListener(v->click.run());
     }
     private void tile(LinearLayout r,String title,String value,Runnable click){
-        LinearLayout c=column();LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);
-        lp.setMargins(dp(2),dp(2),dp(2),dp(2));r.addView(c,lp);pad(c,12,6);
-        c.setBackground(background(theme.tile,11));label(c,title,11,MUTED);
-        label(c,click==null ? value : value+" ▾",15,INK);
+        LinearLayout c=new LinearLayout(this);c.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);
+        lp.setMargins(dp(2),dp(2),dp(2),dp(2));r.addView(c,lp);pad(c,10,6);
+        c.setBackground(background(palette.tile,11));
+        int icon=0;
+        if(title.equals("Instrumento"))icon=R.drawable.ic_instrument;
+        if(title.equals("Variante"))icon=R.drawable.ic_layers;
+        if(title.equals("Afinación"))icon=R.drawable.ic_fork;
+        if(icon!=0){
+            ImageView mark=new ImageView(this);mark.setImageResource(icon);mark.setColorFilter(accent);
+            c.addView(mark,dp(22),dp(22));
+        }
+        LinearLayout caption=column();weight(c,caption);pad(caption,icon==0?0:6,0);
+        label(caption,title,11,MUTED);label(caption,value,15,INK);
+        if(click!=null){
+            ImageView chevron=new ImageView(this);chevron.setImageResource(R.drawable.ic_down);
+            chevron.setColorFilter(MUTED);c.addView(chevron,dp(16),dp(16));
+            c.setContentDescription(title+" · "+value);
+        }
         c.setMinimumHeight(dp(48));
         if(click!=null)c.setOnClickListener(v->click.run());
     }
@@ -188,14 +246,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             for(int col=0;col<3;col++){
                 int i=rowIndex*3+col; LinearLayout field=column(); weight(group,field);
                 label(field,"Cuerda "+(6-i),13,MUTED).setGravity(Gravity.CENTER);
-                NumberPicker picker=new NumberPicker(this); pickers[i]=picker;
+                NumberPicker picker=new NumberPicker(dialog().getContext()); pickers[i]=picker;
                 picker.setMinValue(0);picker.setMaxValue(87);picker.setDisplayedValues(labels);
                 picker.setValue(custom.notes[i]-21);picker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
                 field.addView(picker,-1,-2);
             }
         }
         ScrollView scroll=new ScrollView(this);scroll.addView(notes);
-        new AlertDialog.Builder(this).setTitle("Afinación personalizada").setView(scroll)
+        dialog().setTitle("Afinación personalizada").setView(scroll)
             .setPositiveButton("Guardar",(d,which)->{
                 SharedPreferences.Editor edit=prefs.edit();
                 for(int i=0;i<6;i++){custom.notes[i]=pickers[i].getValue()+21;edit.putInt("customNote"+i,custom.notes[i]);}
@@ -208,33 +266,52 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         choose("Afinación",names,tuning,i->{tuning=i;target=0;});
     }
     private void choose(String title,String[] options,int current,Selection change){
-        new AlertDialog.Builder(this).setTitle(title).setSingleChoiceItems(options,current,(dialog,i)->{
+        dialog().setTitle(title).setSingleChoiceItems(options,current,(dialog,i)->{
             dialog.dismiss();change.select(i);save();render();
         }).setNegativeButton("Cerrar",null).show();
     }
     private void save(){
         prefs.edit().putInt("family",family).putInt("variant",variant).putInt("tuning",tuning).putInt("target",target)
-            .putString("theme",theme.name()).putString("light",light.name()).putInt("reference",reference)
+            .putBoolean("day",day).putBoolean("deep",deep).putString("theme",theme.name()).putString("light",light.name()).putInt("reference",reference)
             .putInt("tolerance",tolerance).putInt("sensitivity",sensitivity).putInt("smoothing",smoothing)
             .putBoolean("vibrate",vibrate).putBoolean("sound",referenceSound).putBoolean("expanded",expanded).apply();
     }
     private void selectTarget(int index){target=index;save();render();if(referenceSound && target>0)playReference();}
     private void settings(){
-        new AlertDialog.Builder(this).setTitle("Apariencia").setItems(new String[]{"Color de luz · "+light.label,"Tema · "+theme.label},(d,i)->{
-            if(i==0){
-                Appearance.Light[] lights=Appearance.Light.values();String[] names=new String[lights.length];
-                for(int n=0;n<names.length;n++)names[n]=lights[n].label;
-                choose("Color de luz",names,light.ordinal(),n->light=lights[n]);
-            }else{
-                Appearance.Theme[] themes=Appearance.Theme.values();String[] names=new String[themes.length];
-                for(int n=0;n<names.length;n++)names[n]=themes[n].label;
-                choose("Tema",names,theme.ordinal(),n->theme=themes[n]);
+        String[] options={"Color de luz · "+light.label,"Intensidad · "+(deep?"Oscura":"Clara"),
+            "Tema · "+theme.label,"Fondo · "+(day?"Claro":"Oscuro")};
+        dialog().setTitle("Apariencia").setItems(options,(d,i)->{
+            switch(i){
+                case 0: chooseLight();break;
+                case 1: choose("Intensidad de la luz",new String[]{"Clara","Oscura"},deep?1:0,n->deep=n==1);break;
+                case 2:
+                    Appearance.Theme[] themes=Appearance.Theme.values();String[] names=new String[themes.length];
+                    for(int n=0;n<names.length;n++)names[n]=themes[n].label;
+                    choose("Tema",names,theme.ordinal(),n->theme=themes[n]);break;
+                case 3: choose("Fondo",new String[]{"Claro","Oscuro"},day?0:1,n->day=n==0);break;
             }
         }).show();
     }
+    private void chooseLight(){
+        LinearLayout list=column(); list.setBackgroundColor(PANEL);pad(list,8,8);
+        ScrollView scroll=new ScrollView(this);scroll.addView(list);
+        AlertDialog picker=dialog().setTitle("Color de luz").setView(scroll).setNegativeButton("Cerrar",null).create();
+        LinearLayout pair=null;
+        for(Appearance.Light option:Appearance.Light.values()){
+            if(option.ordinal()%2==0)pair=row(list);
+            Appearance sample=new Appearance(theme,option,day,deep);
+            TextView swatch=new TextView(this);swatch.setText((option==light?"✓  ":"")+option.label);
+            swatch.setSelected(option==light);swatch.setTextColor(sample.onFill);swatch.setGravity(Gravity.CENTER);
+            swatch.setBackground(background(sample.fill,12));swatch.setMinHeight(dp(48));
+            LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(0,-2,1);
+            size.setMargins(dp(3),dp(3),dp(3),dp(3));pair.addView(swatch,size);
+            swatch.setOnClickListener(v->{light=option;save();picker.dismiss();render();});
+        }
+        picker.show();
+    }
     private void favorites(){
         boolean has=prefs.contains("favFamily");
-        new AlertDialog.Builder(this).setTitle("Perfil favorito").setItems(has?new String[]{"Usar favorito","Guardar perfil actual"}:new String[]{"Guardar perfil actual"},(d,i)->{
+        dialog().setTitle("Perfil favorito").setItems(has?new String[]{"Usar favorito","Guardar perfil actual"}:new String[]{"Guardar perfil actual"},(d,i)->{
             if(has && i==0){family=prefs.getInt("favFamily",0);variant=prefs.getInt("favVariant",0);tuning=prefs.getInt("favTuning",0);target=0;save();render();}
             else {prefs.edit().putInt("favFamily",family).putInt("favVariant",variant).putInt("favTuning",tuning).apply();Toast.makeText(this,"Perfil guardado",Toast.LENGTH_SHORT).show();}
         }).show();
@@ -244,8 +321,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         bold(title);pad(title,2,6);title.setOnClickListener(v->{expanded=!expanded;save();render();});
         if(!expanded)return;
         LinearLayout r=row(c);tile(r,"Referencia (A4)",reference+" Hz",()->{
-            NumberPicker p=new NumberPicker(this);p.setMinValue(415);p.setMaxValue(466);p.setValue(reference);
-            new AlertDialog.Builder(this).setTitle("Referencia (Hz)").setView(p).setPositiveButton("Aplicar",(d,i)->{p.clearFocus();reference=p.getValue();save();render();}).setNegativeButton("Cancelar",null).show();
+            NumberPicker p=new NumberPicker(dialog().getContext());p.setMinValue(415);p.setMaxValue(466);p.setValue(reference);
+            dialog().setTitle("Referencia (Hz)").setView(p).setPositiveButton("Aplicar",(d,i)->{p.clearFocus();reference=p.getValue();save();render();}).setNegativeButton("Cancelar",null).show();
         });
         tile(r,"Tolerancia","±"+tolerance+" cents",()->{
             int[] choices={1,2,3,5,10};choose("Tolerancia",new String[]{"±1 cent","±2 cents","±3 cents","±5 cents","±10 cents"},java.util.Arrays.binarySearch(choices,tolerance),i->tolerance=choices[i]);
@@ -255,15 +332,16 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private void slider(LinearLayout r,String name,int value,boolean gain){
         LinearLayout c=column();weight(r,c);label(c,name,12,MUTED);
-        SeekBar s=new SeekBar(this);s.setContentDescription(name);s.setProgress(value);s.setProgressTintList(android.content.res.ColorStateList.valueOf(GREEN));s.setThumbTintList(android.content.res.ColorStateList.valueOf(GREEN));c.addView(s,-1,dp(36));
+        SeekBar s=new SeekBar(this);s.setContentDescription(name);s.setProgress(value);s.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(palette.border));s.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));s.setThumbTintList(android.content.res.ColorStateList.valueOf(accent));c.addView(s,-1,dp(36));
         s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onProgressChanged(SeekBar bar,int val,boolean user){if(gain){sensitivity=val;mic.setSensitivity(val);}else smoothing=val;}
             public void onStartTrackingTouch(SeekBar bar){} public void onStopTrackingTouch(SeekBar bar){save();}
         });
     }
     private void toggle(LinearLayout r,String name,boolean val,boolean vibration){
-        Switch s=new Switch(this);weight(r,s);s.setText(name);s.setTextSize(12);s.setChecked(val);
-        s.setThumbTintList(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_checked},{}},new int[]{GREEN,MUTED}));
+        Switch s=new Switch(this);weight(r,s);s.setText(name);s.setTextColor(INK);s.setTextSize(12);s.setChecked(val);
+        s.setTrackTintList(android.content.res.ColorStateList.valueOf(palette.border));
+        s.setThumbTintList(new android.content.res.ColorStateList(new int[][]{{android.R.attr.state_checked},{}},new int[]{accent,MUTED}));
         s.setOnCheckedChangeListener((b,on)->{if(vibration)vibrate=on;else referenceSound=on;save();});
     }
     private void playReference(){
@@ -292,7 +370,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             chip.setSelected(i==index);
             chip.setContentDescription(position(i+1)+" · "+Catalog.note(profile().notes[i])+
                 (i==index?new String[]{""," · Grave"," · Afinado"," · Agudo"}[state]:""));
-            chip.setTextColor(i==index?BG:INK);chip.setBackground(background(i==index?GREEN:theme.tile,9));
+            chip.setTextColor(i==index?palette.onFill:INK);chip.setBackground(background(i==index?palette.fill:palette.tile,9));
         }
         if(index>=0 && old!=index){
             View chip=stringRow.getChildAt(index);
@@ -303,6 +381,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void resetFace() {
         tracker.reset(); clearReading();
         level.setText("▁▂▃▄▅");level.setAlpha(0.35f);
+        android.graphics.drawable.Drawable symbol=getDrawable(listening?R.drawable.ic_pause:R.drawable.ic_mic).mutate();
+        symbol.setTint(palette.onFill);symbol.setBounds(0,0,dp(22),dp(22));
+        action.setCompoundDrawablesRelative(symbol,null,null,null);pad(action,14,6);
         action.setText(listening ? "Pausar micrófono" : "Activar micrófono");
         status.setText(listening ? "●  ESCUCHANDO" : "○  EN PAUSA");
     }
@@ -345,7 +426,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         reading.setText(String.format(Locale.getDefault(),"%.2f Hz",measured));
         detail.setText(String.format(Locale.getDefault(),"%+.1f cents",cents));
         stability.setText(tracker.state());
-        guidance.setTextColor(stable?Meter.colorFor(cents,tolerance):MUTED);
+        guidance.setTextColor(stable?palette.signal(cents,tolerance):MUTED);
         boolean strings=!instrument().name.equals("Piano") && !instrument().name.equals("Cromático") && !instrument().name.equals("Batería");
         guidance.setText(!stable?"Escuchando la nota…":inTune?"✓  AFINADO":cents<0?
             (strings?"↓  GRAVE · Aumenta la tensión":"↓  GRAVE · Sube el tono"):
