@@ -2,12 +2,28 @@ package mx.beatniz.btuner;
 
 final class Catalog {
     static final String[] NAMES = {"C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"};
-    static String note(int midi) { return NAMES[midi % 12] + (midi / 12 - 1); }
+    static final String[] SOLFEGE={"Do","Do♯","Re","Re♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"};
+    static String note(int midi){return note(midi,false);}
+    static String note(int midi,boolean latin){return (latin?SOLFEGE:NAMES)[midi%12]+(midi/12-1);}
 
     static final class Profile {
         final String name;
         final int[] notes;
-        Profile(String name, int... notes) { this.name = name; this.notes = notes; }
+        final String letters,solfege;
+        Profile(String name,int... notes){
+            this.name=name;this.notes=notes;
+            letters=displayName(name,false);
+            solfege=displayName(name,true);
+        }
+        private static String displayName(String text,boolean latin){
+            // Only translate whole note tokens, including those followed by octave numbers.
+            for(int i=0;i<12;i++){
+                String source=(latin?NAMES:SOLFEGE)[i],dest=(latin?SOLFEGE:NAMES)[i];
+                text=text.replaceAll("(?<![\\p{L}♯])"+source+"(?![\\p{L}♯])",dest);
+            }
+            return latin?text.replace("DADGAD","Re–La–Re–Sol–La–Re"):text;
+        }
+        String title(boolean latin){return latin?solfege:letters;}
     }
     final String name;
     final String[] variants;

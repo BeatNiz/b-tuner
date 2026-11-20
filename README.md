@@ -27,6 +27,8 @@ En guitarra, **Afinación → Personalizada → Editar las seis cuerdas** permit
 
 El piano cubre A0–C8 en temperamento igual. Los perfiles de batería proponen alturas para tres toms. El timbre, la resonancia y el micrófono del teléfono influyen en la lectura, especialmente en percusión y registros extremos.
 
+En **Ajustes avanzados → Notación de notas** puedes elegir C–D–E o Do–Re–Mi. **Aviso al verificar una cuerda** reproduce un sonido corto al aparecer una nueva marca ✓. Ambas preferencias se guardan.
+
 ## Afinar de oído
 
 Pulsa **Afinar de oído**, elige la nota y la octava (A0–C8) y toca **Reproducir tono**. El tono usa el La4 configurado y suena hasta pulsar **Detener tono**, cerrar el apartado o salir de la app. Puedes cambiar la nota mientras suena. La selección se recuerda al volver y funciona con el micrófono apagado.
