@@ -10,7 +10,9 @@ final class Appearance {
         ASTRO_SKULL("Astro Skull",0xff0c0a1a,0xff1b162e,0xff2c2441,0xff655778,
             0xffece8f5,0xfffcf9ff,0xffe9e0f2,0xff9d89ae),
         EL_CENTAURO("El Centauro",0xff120e10,0xff24191d,0xff37272b,0xff795b56,
-            0xfff2e9df,0xfffffaf4,0xffeee1d6,0xffab8e7f);
+            0xfff2e9df,0xfffffaf4,0xffeee1d6,0xffab8e7f),
+        EL_BOHEMIO("El Bohemio",0xff070e28,0xff101e48,0xff172e62,0xff4269c6,
+            0xffedf3ff,0xffffffff,0xffe4edff,0xff92afe6);
         final String label;
         final int background,panel,tile,border;
         final int dayBackground,dayPanel,dayTile,dayBorder;
@@ -29,7 +31,7 @@ final class Appearance {
         AZUL("Azul",0xff9bbdff,0xff325eaf), VIOLETA("Violeta",0xffc1a1ff,0xff6635a2),
         MAGENTA("Magenta",0xffff9be3,0xff9b277e), MARRON("Marrón",0xffd7b399,0xff674632),
         BLANCO("Blanco",0xffffffff,0xffc9cacc), GRIS("Gris",0xffb4bac2,0xff535b65),
-        NEGRO("Negro",0xff53565c,0xff17191d);
+        NEGRO("Negro",0xff53565c,0xff17191d), AZUL_ELECTRICO("Azul eléctrico",0xff2455ff,0xff123bc2);
         final String label;final int bright,deep;
         Light(String label,int bright,int deep){this.label=label;this.bright=bright;this.deep=deep;}
     }
@@ -43,7 +45,10 @@ final class Appearance {
         panel=day?theme.dayPanel:theme.panel;
         tile=day?theme.dayTile:theme.tile;
         border=day?theme.dayBorder:theme.border;
-        if(theme==Theme.EL_CENTAURO){
+        if(theme==Theme.EL_BOHEMIO){
+            ink=day?0xff0c2053:0xffffffff;
+            muted=day?0xff415375:0xffc3d4fa;
+        }else if(theme==Theme.EL_CENTAURO){
             ink=day?0xff2b171a:0xfffff3e4;
             muted=day?0xff654b49:0xffd5bdb1;
         }else{

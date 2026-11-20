@@ -14,18 +14,29 @@ final class Meter extends View {
     Meter(Context context,Appearance palette,int tolerance,Appearance.Theme theme) {
         super(context); this.palette=palette; this.tolerance=tolerance;
         boolean astro=theme==Appearance.Theme.ASTRO_SKULL;
-        boolean centauro=theme==Appearance.Theme.EL_CENTAURO;
-        if(astro || centauro){
-            chart=context.getDrawable(astro?R.drawable.astro_chart:R.drawable.centauro_engraving).mutate();
-            badge=context.getDrawable(astro?R.drawable.astro_skull:R.drawable.centauro_mask);
-        }else{
-            chart=null;badge=null;
+        boolean bohemio=theme==Appearance.Theme.EL_BOHEMIO;
+        switch(theme){
+            case EL_BOHEMIO:
+                chart=context.getDrawable(R.drawable.bohemio_marquee).mutate();
+                badge=context.getDrawable(R.drawable.bohemio_portrait);
+                break;
+            case EL_CENTAURO:
+                chart=context.getDrawable(R.drawable.centauro_engraving).mutate();
+                badge=context.getDrawable(R.drawable.centauro_mask);
+                break;
+            case ASTRO_SKULL:
+                chart=context.getDrawable(R.drawable.astro_chart).mutate();
+                badge=context.getDrawable(R.drawable.astro_skull);
+                break;
+            default:
+                chart=null;badge=null;
         }
         orbit=astro?context.getDrawable(R.drawable.astro_orbit).mutate():null;
         if(chart!=null){
             chart.setTint(palette.accent); chart.setAlpha(palette.day?112:140);
             chart.setBounds(-175,-209,175,-76);
-            badge.setBounds(-116,-94,-51,-29);
+            if(bohemio)badge.setBounds(-122,-100,-48,-26);
+            else badge.setBounds(-116,-94,-51,-29);
         }
         if(orbit!=null){
             orbit.setBounds(badge.getBounds()); orbit.setTint(palette.accent);
