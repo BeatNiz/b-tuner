@@ -13,8 +13,8 @@ final class Appearance {
             0xfff2e9df,0xfffffaf4,0xffeee1d6,0xffab8e7f),
         EL_BOHEMIO("El Bohemio",0xff070e28,0xff101e48,0xff172e62,0xff4269c6,
             0xffedf3ff,0xffffffff,0xffe4edff,0xff92afe6),
-        CENTAUROS_Y_CAUDILLOS("Centauros y Caudillos",0xff0b1717,0xff152a2a,0xff203b39,0xff688884,
-            0xfff1e7d4,0xfffff8e9,0xffe9dfca,0xffa49177),
+        CENTAUROS_Y_CAUDILLOS("Centauros y Caudillos",0xff101820,0xff1b2938,0xff283a4e,0xff627589,
+            0xffedf1f4,0xfffafbfc,0xffe0e7ee,0xff899bad),
         LOCOMOTION_LADTH("Locomotion - LADTH",0xff161615,0xff232321,0xff30302e,0xff66645d,
             0xfff3f1e9,0xfffffef9,0xffe8e6dd,0xff9d9a8d);
         final String label;
@@ -54,8 +54,8 @@ final class Appearance {
             ink=day?0xff242320:0xfff8f6ee;
             muted=day?0xff55534b:0xffc9c7bd;
         }else if(theme==Theme.CENTAUROS_Y_CAUDILLOS){
-            ink=day?0xff192d2b:0xfffff1d1;
-            muted=day?0xff4a5954:0xffc4cec0;
+            ink=day?0xff17232e:0xfff6f7f8;
+            muted=day?0xff45576b:0xffc5d0de;
         }else if(theme==Theme.EL_BOHEMIO){
             ink=day?0xff0c2053:0xffffffff;
             muted=day?0xff415375:0xffc3d4fa;

@@ -41,6 +41,6 @@ Toca una cuerda para fijarla o pulsa **Auto** para seguir el perfil. La estrella
 
 **El Bohemio** combina blanco y azul eléctrico con la máscara del corazón, la levita de escenario y un micrófono de época. La firma «Corazón» proviene del cartel de referencia. Puedes elegir **Azul eléctrico** en Color de luz y alternar entre los dos fondos.
 
-**Centauros y Caudillos** usa una ilustración original de un centauro guitarrista, un sello de doble C y ondas inspiradas en un riff. El diseño combina tinta petróleo, cobre y marfil con la luz elegida. La estética de cartel de concierto toma como referencia el sonido de garage y stoner rock descrito por la agrupación en [su entrevista con El Popular](https://elpopular.mx/secciones/hello/2019/06/09/centauros-y-caudillos-la-banda-apuesta-por-temas-inclusivos).
+**Centauros y Caudillos** combina el emblema geométrico, el retrato en blanco y negro y la portada azul con siluetas. Puedes ampliar ambas fotografías desde la cabecera. La paleta toma el azul acero y el carbón de las referencias.
 
 **Locomotion - LADTH** usa el logotipo «Los Amantes De Tu Hermana», la fotografía del grupo y el dibujo original del dragón entre nubes. Toca la foto o el dibujo para ampliarlos. Los trazos se adaptan a los fondos tinta y papel.

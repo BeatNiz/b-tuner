@@ -89,7 +89,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         ASTRO(R.drawable.ic_pick,R.drawable.astro_star,R.drawable.astro_reference,R.drawable.astro_settings),
         CENTAURO(R.drawable.centauro_wordmark,R.drawable.centauro_star,R.drawable.centauro_reference,R.drawable.centauro_settings),
         BOHEMIO(R.drawable.bohemio_cover,R.drawable.bohemio_heart,R.drawable.bohemio_reference,R.drawable.bohemio_settings),
-        CAUDILLOS(R.drawable.cyc_stamp,R.drawable.cyc_favorite,R.drawable.cyc_tone,R.drawable.cyc_controls),
+        CAUDILLOS(R.drawable.cyc_emblem,R.drawable.cyc_favorite,R.drawable.cyc_tone,R.drawable.cyc_controls),
         LADTH(R.drawable.ladth_signature,R.drawable.ic_favorite,R.drawable.ic_fork,R.drawable.ic_settings);
 
         final int logo,favorite,reference,settings;
@@ -133,7 +133,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         actions.setGravity(Gravity.CENTER);
         return actions;
     }
-    private void locomoArtwork(LinearLayout strip,int resource,String title,float proportion,boolean ink){
+    private void artworkThumbnail(LinearLayout strip,int resource,String title,float proportion,boolean ink){
         ImageView thumbnail=new ImageView(this);
         thumbnail.setImageResource(resource);
         thumbnail.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -142,6 +142,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         thumbnail.setContentDescription("Ampliar "+title);
         int width=getResources().getConfiguration().screenWidthDp;
         int height=Math.min(112,Math.max(76,(width-24)*3/10));
+        if(theme==Appearance.Theme.CENTAUROS_Y_CAUDILLOS)height=Math.min(160,(width-24)*2/5);
         strip.addView(thumbnail,new LinearLayout.LayoutParams(0,dp(height),proportion));
         thumbnail.setOnClickListener(v->{
             ImageView full=new ImageView(this);
@@ -170,6 +171,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         boolean bohemio=theme==Appearance.Theme.EL_BOHEMIO;
         HeaderArt art=headerArt();
         boolean ladth=art==HeaderArt.LADTH;
+        boolean caudillos=art==HeaderArt.CAUDILLOS;
         boolean themedHeader=art!=HeaderArt.STANDARD;
         LinearLayout actions=header;
         if(bohemio){
@@ -185,21 +187,28 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }else{
             ImageView logo=new ImageView(this);
             logo.setImageResource(art.logo);
-            if(centauro || art==HeaderArt.ASTRO || art==HeaderArt.STANDARD)logo.setColorFilter(centauro?INK:accent);
-            header.addView(logo,dp(centauro?56:40),dp(centauro?56:40));
+            if(centauro || caudillos)logo.setColorFilter(INK);
+            else if(art==HeaderArt.ASTRO || art==HeaderArt.STANDARD)logo.setColorFilter(accent);
+            int logoSize=dp(centauro || caudillos?56:40);
+            header.addView(logo,logoSize,logoSize);
             LinearLayout branding=column(); weight(header,branding); pad(branding,8,0);
             bold(label(branding,"B-Tuner",23,INK)); label(branding,themedHeader?theme.label:"Afinador de instrumentos",12,themedHeader?accent:MUTED);
         }
         icon(actions,art.favorite,"Favorito",this::favorites);
         icon(actions,art.reference,"Tocar nota de referencia",this::playReference);
         icon(actions,art.settings,"Ajustes de apariencia",this::settings);
-        if(ladth){
+        if(ladth || caudillos){
             space(page,5);
             LinearLayout strip=row(page);
             strip.setBackground(background(PANEL,12));
             strip.setClipToOutline(true);
-            locomoArtwork(strip,R.drawable.ladth_group,"Fotografía del grupo",4,false);
-            locomoArtwork(strip,R.drawable.ladth_sketch,"Dragón y nubes",6,true);
+            if(caudillos){
+                artworkThumbnail(strip,R.drawable.cyc_group,"Centauros y Caudillos en blanco y negro",3,false);
+                artworkThumbnail(strip,R.drawable.cyc_cover,"Portada azul con siluetas",2,false);
+            }else{
+                artworkThumbnail(strip,R.drawable.ladth_group,"Fotografía del grupo",4,false);
+                artworkThumbnail(strip,R.drawable.ladth_sketch,"Dragón y nubes",6,true);
+            }
         }
         space(page,10);
         LinearLayout face=card(page); LinearLayout top=row(face);
