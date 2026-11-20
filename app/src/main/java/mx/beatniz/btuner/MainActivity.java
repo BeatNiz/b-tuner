@@ -108,8 +108,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         objective=label(face,"",13,MUTED); objective.setGravity(Gravity.CENTER);
         space(page,8);
         LinearLayout bank=card(page); LinearLayout modes=row(bank);
-        TextView summary=label(modes,instrument().name+" · "+profile().name+" ▾",14,INK);
-        stretch(summary); summary.setOnClickListener(v->chooseTuning());
+        stretch(label(modes,"Modo de afinación",14,INK));
         quick(modes,"Auto","Modo automático",()->selectTarget(0));
         quick(modes,"Manual","Modo manual",()->selectTarget(target>0?target:1));
         TextView activeMode=(TextView)modes.getChildAt(target==0?1:2);
@@ -138,14 +137,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         for(int i=0;i<families.length;i++) families[i]=Catalog.ALL[i].name;
         LinearLayout first=row(page);
         tile(first,"Instrumento",instrument().name,()->choose("Instrumento",families,family,i->{family=i;variant=tuning=target=0;}));
-        tile(first,"Variante",instrument().variants[variant],()->choose("Variante",instrument().variants,variant,i->variant=i));
+        tile(first,"Variante",instrument().variants[variant],instrument().variants.length==1 ? null :
+            ()->choose("Variante",instrument().variants,variant,i->variant=i));
         LinearLayout second=row(page);
-        tile(second,"Afinación",profile().name,this::chooseTuning);
-        tile(second,"Objetivo",target==0?"Automático":position(target),()->{
-            String[] targets=new String[profile().notes.length+1]; targets[0]="Automático";
-            for(int i=1;i<targets.length;i++) targets[i]=position(i)+" · "+Catalog.note(profile().notes[i-1]);
-            choose("Objetivo",targets,target,i->target=i);
-        });
+        tile(second,"Afinación",profile().name,instrument().profiles.length==1 ? null : this::chooseTuning);
         if(profile()==custom) button(page,"Editar las seis cuerdas",PANEL,INK).setOnClickListener(v->editCustom());
         space(page,6); advanced();
         if (instrument().name.equals("Batería"))
@@ -178,8 +173,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void tile(LinearLayout r,String title,String value,Runnable click){
         LinearLayout c=column();LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);
         lp.setMargins(dp(2),dp(2),dp(2),dp(2));r.addView(c,lp);pad(c,12,6);
-        c.setBackground(background(theme.tile,11));label(c,title,11,MUTED);label(c,value+" ▾",15,INK);
-        c.setMinimumHeight(dp(48));c.setOnClickListener(v->click.run());
+        c.setBackground(background(theme.tile,11));label(c,title,11,MUTED);
+        label(c,click==null ? value : value+" ▾",15,INK);
+        c.setMinimumHeight(dp(48));
+        if(click!=null)c.setOnClickListener(v->click.run());
     }
     private void editCustom(){
         LinearLayout notes=column();
