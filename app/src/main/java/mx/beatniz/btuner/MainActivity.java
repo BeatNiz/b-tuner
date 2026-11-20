@@ -18,6 +18,37 @@ import android.widget.*;
 import java.util.Locale;
 
 public final class MainActivity extends Activity implements MicInput.Listener {
+    private android.app.Presentation upper;
+    private android.hardware.display.DisplayManager displays;
+    private final android.hardware.display.DisplayManager.DisplayListener displayListener=
+        new android.hardware.display.DisplayManager.DisplayListener(){
+            public void onDisplayAdded(int id){syncUpper();}
+            public void onDisplayRemoved(int id){syncUpper();}
+            public void onDisplayChanged(int id){syncUpper();}
+        };
+    private void syncUpper(){
+        if(!visible || displays==null)return;
+        android.view.Display next=null;
+        for(android.view.Display d:displays.getDisplays(android.hardware.display.DisplayManager.DISPLAY_CATEGORY_PRESENTATION)){
+            if(d.getDisplayId()!=getWindowManager().getDefaultDisplay().getDisplayId()){next=d;break;}
+        }
+        if(upper!=null && next!=null && upper.getDisplay().getDisplayId()==next.getDisplayId() && upper.isShowing())return;
+        if(upper==null && next==null)return;
+        closeUpper();
+        if(next!=null){
+            android.app.Presentation window=new android.app.Presentation(this,next);
+            window.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
+                android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            window.setOnDismissListener(d->{if(upper==window){upper=null;if(visible)render();}});
+            try{window.show();upper=window;}
+            catch(android.view.WindowManager.InvalidDisplayException vanished){upper=null;}
+        }
+        render();
+    }
+    private void closeUpper(){
+        android.app.Presentation previous=upper;upper=null;
+        if(previous!=null)previous.dismiss();
+    }
     private int INK,MUTED;
     private boolean day,deep;
     private Appearance palette;
@@ -311,7 +342,12 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         header(row(page));
         space(page,6);
         LinearLayout instrumentPane=page,meterPane=page;
-        if(twoPanes()){
+        if(upper!=null){
+            LinearLayout glass=column();
+            glass.setBackground(hardware(InstrumentHardware.Surface.CASE,BG,0));
+            glass.setGravity(Gravity.CENTER_VERTICAL);pad(glass,12,8);
+            upper.setContentView(glass);meterPane=glass;
+        }else if(twoPanes()){
             LinearLayout panes=row(page);panes.setGravity(Gravity.TOP);
             meterPane=column();weight(panes,meterPane);
             panes.addView(new View(this),dp(12),1);
@@ -333,9 +369,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         level.setWidth((int)Math.ceil(5*Math.max(level.getPaint().measureText("▅"),level.getPaint().measureText("·"))));
         float fontScale=getResources().getConfiguration().fontScale;
         FrameLayout dial=new FrameLayout(this);
-        boolean besideDial=compactPortrait() && fontScale<=1.2f;
+        boolean besideDial=upper==null && compactPortrait() && fontScale<=1.2f;
         LinearLayout display=besideDial?row(face):face;
-        if(besideDial)display.addView(dial,new LinearLayout.LayoutParams(0,dp(82),1.55f));
+        if(upper!=null){
+            android.util.DisplayMetrics metrics=upper.getContext().getResources().getDisplayMetrics();
+            int size=Math.min(metrics.widthPixels*9/20,Math.round(metrics.heightPixels*.54f));
+            face.addView(dial,-1,size);
+        }
+        else if(besideDial)display.addView(dial,new LinearLayout.LayoutParams(0,dp(82),1.55f));
         else face.addView(dial,-1,dp(Math.min(shortWindow()?110:160,Math.round((paneWidthDp()-24)*.45f))));
         meter=new Meter(this,palette,tolerance,design);dial.addView(meter,-1,-1);
         LinearLayout values=column();
@@ -396,9 +437,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         guidance.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL); pad(guidance,8,5);
         objective=meterLabel(face,13,MUTED,pair==null?"Objetivo  Sol♯8  ·  8888.88 Hz":"Orden 12 · 12 semitonos · Sol♯8 / Sol♯8");
         objective.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL);
-        space(meterPane,8);
+        LinearLayout controlPane=upper==null?meterPane:page;
+        space(controlPane,upper==null?8:2);
         boolean inlineAudio=paneWidthDp()>=Math.max(255,175*fontScale);
-        LinearLayout controls=inlineAudio?row(meterPane):meterPane;
+        LinearLayout controls=inlineAudio?row(controlPane):controlPane;
         action=button(controls,"",palette.fill,palette.onFill);
         if(inlineAudio)stretch(action);
         action.setOnClickListener(v -> {
@@ -406,7 +448,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             else if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) startListening();
             else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},1);
         });
-        if(inlineAudio)controls.addView(new View(this),dp(6),1);else space(meterPane,6);
+        if(inlineAudio)controls.addView(new View(this),dp(6),1);else space(controlPane,6);
         Button ear=button(controls,"",PANEL,INK);
         if(inlineAudio)stretch(ear);
         buttonIcon(ear,shortAudioLabels()?"De oído":"Afinar de oído",R.drawable.ic_ear,accent);
@@ -466,7 +508,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             });
         }
         if(pair!=null){
-            LinearLayout steps=row(face);
+            LinearLayout steps=row(upper==null?face:bank);
             Button repeat=button(steps,"Volver a medir",palette.tile,INK);stretch(repeat);
             repeat.setOnClickListener(v->startPair(pair.first));
             boolean last=pair.first+2>=count;
@@ -484,7 +526,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         restart.setOnClickListener(v->{round.reset();if(guidedListening){target=1;waitForRelease=false;save();render();return;}refreshRound();int current=highlighted;highlighted=-2;highlight(current,chipState);});
         refreshRound();
         highlighted=-2; chipState=-1;
-        space(meterPane,6); advanced(meterPane,pegs);
+        space(controlPane,6); advanced(controlPane,pegs);
         if (instrument().name.equals("Batería"))
             label(page,"Golpea un solo parche a la vez. Las notas del perfil sirven de referencia. En batería electrónica, usa el altavoz del módulo.",14,MUTED);
         resetFace();
@@ -1362,6 +1404,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         });
     }
     private boolean twoPanes(){
+        if(upper!=null)return false;
         android.content.res.Configuration config=getResources().getConfiguration();
         int minimum=config.screenWidthDp>config.screenHeightDp && shortWindow()?560:680;
         return config.screenWidthDp>=Math.max(minimum,(minimum-70)*config.fontScale);
@@ -1773,7 +1816,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             mode.setOnClickListener(v->{stop();stopTone();guided=!guided;if(guided)playStep();else refresh();});
             refresh();
             window=dialog("Afinar de oído").setView(panel).setNegativeButton("Cerrar",null).create();
-            window.setOnDismissListener(d->{stop();stopTone();earPanel=null;});
+            window.setOnDismissListener(d->{stop();stopTone();earPanel=null;if(upper!=null)resetFace();});
             window.show();
             updateScreenAwake();
         }
@@ -1868,6 +1911,13 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }
         private void showPhase(){
             boolean audible=guided?sounding:playing;
+            if(upper!=null){
+                int key=guided?profile().notes[step]:midi;
+                note.setText(noteName(key));reading.setText(String.format(Locale.getDefault(),"%.2f Hz",PitchTracker.frequency(key,reference)));
+                detail.setText("Referencia");status.setText(audible?"●  SONANDO":"○  DE OÍDO");
+                guidance.setVisibility(View.GONE);objective.setVisibility(View.GONE);stability.setVisibility(View.INVISIBLE);
+                meter.setCents(audible?0:Double.NaN);
+            }
             if(earKeys!=null){int pitch=guided?profile().notes[step]:midi;earKeys.mark(audible?pitch:-1,pitch);}
             play.setSelected(audible);
             phaseLabel.setText(audible?"●  Sonando":sequence!=EarSequence.OFF?"Pausa · toca y compara":"En espera");
@@ -2057,6 +2107,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void stopListening() { mic.stop(); listening=false; updateScreenAwake(); resetFace(); }
     @Override public void failed() { stopListening(); status.setText("Sin entrada"); showFeedback("Comprueba el micrófono y pulsa Activar"); }
     @Override public void pitch(double hz,double rms) {
+        if(upper!=null && earPanel!=null)return;
         if(android.os.SystemClock.elapsedRealtime()<toneEnds || ((guidedListening || pair!=null) && earPanel!=null))return;
         if(guidedListening && waitForRelease){
             silentFrames=hz<=0?silentFrames+1:0;
@@ -2188,9 +2239,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         state.putBoolean("listening",listening || resumeMic);super.onSaveInstanceState(state);
     }
     @Override protected void onStart(){
-        super.onStart();visible=true;updateScreenAwake();
+        super.onStart();visible=true;
+        if(getResources().getBoolean(R.bool.rgds_dual_screen)){
+            displays=(android.hardware.display.DisplayManager)getSystemService(DISPLAY_SERVICE);
+            displays.registerDisplayListener(displayListener,null);syncUpper();if(upper==null)render();
+        }
+        updateScreenAwake();
         if(resumeMic && checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)startListening();
     }
-    @Override protected void onStop() { visible=false;if(cymbalWindow!=null)cymbalWindow.dismiss();resumeMic=listening || resumeMic;if(earPanel!=null){earPanel.stop();earPanel.window.dismiss();}stopTone(); stopListening(); super.onStop(); }
+    @Override protected void onStop() { visible=false;if(displays!=null){displays.unregisterDisplayListener(displayListener);displays=null;closeUpper();}if(cymbalWindow!=null)cymbalWindow.dismiss();resumeMic=listening || resumeMic;if(earPanel!=null){earPanel.stop();earPanel.window.dismiss();}stopTone(); stopListening(); super.onStop(); }
     @Override protected void onDestroy() { mic.close(); super.onDestroy(); }
 }

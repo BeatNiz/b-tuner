@@ -11,7 +11,11 @@ public final class LauncherActivity extends Activity {
         Intent open=new Intent(this,MainActivity.class)
             .setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        startActivity(open);
+        if(getResources().getBoolean(R.bool.rgds_dual_screen) && android.os.Build.VERSION.SDK_INT>=26){
+            android.app.ActivityOptions options=android.app.ActivityOptions.makeBasic();
+            options.setLaunchDisplayId(android.view.Display.DEFAULT_DISPLAY);
+            startActivity(open,options.toBundle());
+        }else startActivity(open);
         finish();
     }
 }

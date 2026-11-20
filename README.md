@@ -20,9 +20,9 @@ Para generar otra versión de publicación en el equipo de firma de Windows, eje
 
 ### Ediciones firmadas por tema
 
-El parámetro `-Edition` de `scripts/compilar-release.ps1` admite `cyc`, `elcentauro`, `blsc`, `dallas` y `pinkfloyd`. Cada edición genera su APK en `app/build/ediciones/<edición>/outputs/apk/release/app-release.apk`, con identificador, icono inicial y preferencias independientes. Se pueden instalar las cinco en el mismo dispositivo.
+El parámetro `-Edition` de `scripts/compilar-release.ps1` admite `cyc`, `elcentauro`, `blsc`, `dallas`, `pinkfloyd` y `puebla`. Cada edición genera su APK en `app/build/ediciones/<edición>/outputs/apk/release/app-release.apk`, con identificador, icono inicial y preferencias independientes. Se pueden instalar las seis en el mismo dispositivo.
 
-Todas incluyen Bosque, Grafito y Astro Skull. CyC, BLSC, Dallas y Pink Floyd añaden su propio tema y arrancan con él. El Centauro arranca con El Centauro e incluye también CyC y LLADTH.
+Todas incluyen Bosque, Grafito y Astro Skull. CyC, BLSC, Dallas, Pink Floyd y Puebla FC añaden su propio tema y arrancan con él. El Centauro arranca con El Centauro e incluye también CyC y LLADTH.
 
 ## Afinar
 
