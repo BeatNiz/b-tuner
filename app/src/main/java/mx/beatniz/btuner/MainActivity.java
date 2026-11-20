@@ -397,7 +397,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
 
     private Headstock addHeadstock(LinearLayout bank,PegLayout pegs){
-        Headstock view=new Headstock(this,palette,pegs,pegs.leftCounts[Math.max(1,headLayout)-1],leftHanded);
+        Headstock view=new Headstock(this,palette,pegs,pegs.leftCounts[Math.max(1,headLayout)-1],leftHanded,
+            instrument().name,instrument().variants[variant],profile().notes);
         if(view.harp()){
             HorizontalScrollView rail=new HorizontalScrollView(this);bank.addView(rail,-1,-2);rail.addView(view);
             if(leftHanded && target==0)rail.post(()->rail.fullScroll(View.FOCUS_RIGHT));

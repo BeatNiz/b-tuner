@@ -20,13 +20,23 @@ final class Headstock extends ViewGroup {
     private final int pitch, inset;
     private final LinearGradient metal, grip;
     private final Path washer=new Path(),wing=new Path();
-    private final boolean friction;
+    private enum Shape { SOLID, SLOTTED, PADDLE, COMPACT, CROWN, LEAF, SCROLL }
+    private final Shape shape;
+    private final boolean friction, paired;
+    private final float[] gauges;
+    private final android.graphics.Matrix geometry=new android.graphics.Matrix();
+    private final Path body=new Path();
     private int selected=-1;
 
-    Headstock(Context context,Appearance palette,PegLayout layout,int left,boolean leftHanded){
+    Headstock(Context context,Appearance palette,PegLayout layout,int left,boolean leftHanded,String instrument,String variant,int[] notes){
         super(context);
         this.palette=palette;this.layout=layout;this.count=layout.strings;this.left=left;this.inline=left==count;this.leftHanded=leftHanded;
         friction=layout.form==PegLayout.Form.SCROLL;
+        shape=shapeFor(instrument,variant);
+        paired=instrument.equals("Bajo sexto") || instrument.equals("Bajo quinto") || instrument.equals("Charango") ||
+            instrument.equals("Mandolina") || (instrument.equals("Guitarra") && count==12);
+        gauges=new float[count];
+        for(int i=0;i<count;i++)gauges[i]=Math.max(.8f,Math.min(2.6f,1.45f*(float)Math.pow(2,(50-notes[i])/36.0)));
         metal=new LinearGradient(0,-1,0,1,new int[]{palette.border,palette.muted,palette.tile,palette.border},
             new float[]{0,.28f,.72f,1},Shader.TileMode.CLAMP);
         grip=new LinearGradient(0,-1,.38f,1,new int[]{palette.muted,palette.border,palette.tile},
@@ -48,6 +58,18 @@ final class Headstock extends ViewGroup {
         inset=Math.round(14*density);
         setWillNotDraw(false);
     }
+    private Shape shapeFor(String instrument,String variant){
+        if(friction)return Shape.SCROLL;
+        if(inline)return Shape.PADDLE;
+        switch(instrument){
+            case "Banjo":return Shape.CROWN;
+            case "Mandolina":case "Charango":return Shape.LEAF;
+            case "Ukelele (ukulele)":case "Cuatro venezolano":return Shape.COMPACT;
+            case "Guitarra":return count==6 && variant.equals("Acústica")?Shape.SLOTTED:Shape.SOLID;
+            case "Guitalele":case "Requinto":case "Bajo sexto":case "Bajo quinto":return Shape.SLOTTED;
+            default:return Shape.SOLID;
+        }
+    }
     void select(int index){selected=index;invalidate();}
     private boolean banjo(){return layout.form==PegLayout.Form.SHORT_FIFTH;}
     boolean harp(){return layout.form==PegLayout.Form.HARP;}
@@ -65,7 +87,8 @@ final class Headstock extends ViewGroup {
     private float postX(int i){
         if(banjo() && i==0)return getWidth()*.405f;
         if(inline)return getWidth()*(.42f+.16f*i/(count-1));
-        return getWidth()*(bassSide(i)?.37f:.63f);
+        float spread=friction?.068f:shape==Shape.COMPACT?.095f:.13f;
+        return getWidth()*(.5f+(bassSide(i)?-spread:spread));
     }
     @Override protected void onMeasure(int widthSpec,int heightSpec){
         int width=harp()?count*pitch:MeasureSpec.getSize(widthSpec);
@@ -129,58 +152,120 @@ final class Headstock extends ViewGroup {
         }
         c.restore();
     }
+    private void drawBody(Canvas c,float w,float h,float nutY,float d){
+        // Design coordinates use a 100-wide face with the nut at y=100.
+        body.rewind();body.moveTo(40,100);
+        body.quadTo(40,96,35,91);
+        switch(shape){
+            case PADDLE:
+                body.cubicTo(30,85,34,69,38,57);body.lineTo(51,13);
+                body.cubicTo(54,-2,72,-3,72,12);body.cubicTo(74,25,60,28,61,40);
+                body.cubicTo(61,62,69,80,60,94);break;
+            case SCROLL:
+                body.cubicTo(39,78,38,48,40,28);body.quadTo(37,17,44,12);
+                body.cubicTo(40,-3,60,-3,56,12);body.quadTo(63,17,60,28);
+                body.cubicTo(62,48,61,78,65,91);break;
+            case CROWN:
+                body.cubicTo(27,85,39,72,33,61);body.quadTo(27,53,33,43);
+                body.quadTo(40,32,32,19);body.lineTo(39,8);body.quadTo(44,14,50,1);
+                body.quadTo(56,14,61,8);body.lineTo(68,19);body.quadTo(60,32,67,43);
+                body.quadTo(73,53,67,61);body.cubicTo(61,72,73,85,65,91);break;
+            case LEAF:
+                body.cubicTo(29,71,29,35,37,17);body.quadTo(43,14,50,1);
+                body.quadTo(57,14,63,17);body.cubicTo(71,35,71,71,65,91);break;
+            case COMPACT:
+                body.cubicTo(36,75,34,42,36,15);body.quadTo(37,5,50,5);
+                body.quadTo(63,5,64,15);body.cubicTo(66,42,64,75,65,91);break;
+            case SLOTTED:
+                body.lineTo(30,15);body.quadTo(30,8,36,8);body.quadTo(40,10,43,5);
+                body.quadTo(50,-1,57,5);body.quadTo(60,10,64,8);body.quadTo(70,8,70,15);
+                body.lineTo(65,91);break;
+            default:
+                body.lineTo(30,12);body.lineTo(35,4);body.quadTo(50,13,65,4);
+                body.lineTo(70,12);body.lineTo(65,91);
+        }
+        body.quadTo(60,96,60,100);body.lineTo(60,h*100/nutY);
+        body.lineTo(40,h*100/nutY);body.close();
+        geometry.setScale(w/100,nutY/100);body.transform(geometry);
+        paint.setStyle(Paint.Style.FILL);paint.setColor(palette.tile);c.drawPath(body,paint);
+        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.4f*d);paint.setColor(palette.border);c.drawPath(body,paint);
+        paint.setStyle(Paint.Style.FILL);
+        if(shape==Shape.SLOTTED){
+            for(float x=.38f;x<.64f;x+=.24f){
+                paint.setColor(palette.border);c.drawRoundRect((x-.024f)*w,nutY*.16f,(x+.024f)*w,nutY*.86f,5*d,5*d,paint);
+                paint.setColor(palette.background);c.drawRoundRect((x-.019f)*w,nutY*.17f,(x+.019f)*w,nutY*.85f,4*d,4*d,paint);
+            }
+        }else if(friction){
+            paint.setColor(palette.background);
+            c.drawRoundRect(.455f*w,nutY*.26f,.545f*w,nutY*.83f,4*d,4*d,paint);
+            paint.setColor(palette.border);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.6f*d);
+            c.drawArc(.453f*w,nutY*.025f,.547f*w,nutY*.14f,-40,325,false,paint);
+            c.drawArc(.477f*w,nutY*.05f,.528f*w,nutY*.115f,140,250,false,paint);
+            paint.setStyle(Paint.Style.FILL);
+        }
+    }
+
+    private float harpPinY(int i){
+        return pitch*(1.25f+.32f*(float)Math.sin(Math.PI*i/(count-1)));
+    }
+
+    private float nutX(int i,float width){
+        float index=paired?i/2+(i%2-.5f)*.27f:i;
+        float fraction=paired?(index+.135f)/(count/2-1+.27f):index/(count-1);
+        return width*(.412f+.176f*fraction);
+    }
+    private void drawString(Canvas c,int i,float x,float y,float nut,float nutY,float h,float d){
+        float thickness=gauges[i]*d;
+        paint.setColor(i==selected?palette.accent:palette.muted);
+        paint.setStrokeWidth(thickness+(i==selected?.95f*d:0));
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStyle(Paint.Style.STROKE);
+        path.rewind();path.moveTo(nut,h);
+        path.lineTo(nut,banjo() && i==0?y:nutY);path.lineTo(x,y);c.drawPath(path,paint);
+        paint.setStyle(Paint.Style.FILL);
+        if(gauges[i]>1.5f && i!=selected){
+            paint.setStrokeWidth(.45f*d);paint.setColor(palette.border);
+            for(float at=nutY+2*d;at<h;at+=3.4f*d)
+                c.drawLine(nut-thickness*.36f,at+d*.5f,nut+thickness*.36f,at-d*.5f,paint);
+        }
+        paint.setStrokeCap(Paint.Cap.BUTT);
+    }
     @Override protected void onDraw(Canvas c){
         super.onDraw(c);
         float w=getWidth(),h=getHeight(),d=getResources().getDisplayMetrics().density;
         c.save();
         if(leftHanded){c.translate(w,0);c.scale(-1,1);}
         if(harp()){
+            float first=pitch*.5f,last=w-first,pillar=first-pitch*.3f;
+            float foot=h-inset,tip=foot-(count-1)*pitch*.027f;
+            // The curved neck carries the pins above the sloping soundboard.
+            path.rewind();path.moveTo(pillar,foot);path.lineTo(pillar,1.25f*pitch);path.lineTo(first,harpPinY(0));
+            for(int i=1;i<count;i++)path.lineTo(first+i*pitch,harpPinY(i));
+            paint.setColor(palette.border);paint.setStrokeJoin(Paint.Join.ROUND);
+            paint.setStrokeWidth(inset*.75f);paint.setStyle(Paint.Style.STROKE);c.drawPath(path,paint);
+            paint.setColor(palette.tile);paint.setStrokeWidth(inset*.5f);c.drawPath(path,paint);
+            paint.setStyle(Paint.Style.FILL);
+            path.rewind();path.moveTo(pillar,foot);path.lineTo(last,tip);
+            path.lineTo(last,tip+3*d);path.lineTo(pillar,foot+inset*.8f);path.close();
+            paint.setColor(palette.border);c.drawPath(path,paint);
             for(int i=0;i<count;i++){
-                float x=(i+.5f)*pitch;
-                float y=pitch*(1.25f+.32f*(float)Math.sin(Math.PI*i/(count-1)));
-                paint.setColor(palette.border);paint.setStrokeWidth(inset*.42f);
-                if(i<count-1)c.drawLine(x,y,x+pitch,pitch*(1.25f+.32f*(float)Math.sin(Math.PI*(i+1)/(count-1))),paint);
-                paint.setColor(i==selected?palette.accent:palette.muted);paint.setStrokeWidth(d*1.5f);
-                c.drawLine(x,pitch,x,h-inset-i*pitch*.027f,paint);
+                float x=first+i*pitch,y=harpPinY(i);
+                paint.setColor(i==selected?palette.accent:palette.muted);
+                paint.setStrokeWidth((gauges[i]+(i==selected?.95f:0))*d);
+                c.drawLine(x,y,x,foot-i*pitch*.027f,paint);
                 drawPost(c,x,y,(i==selected?6:5)*d,i==selected);
             }
-            paint.setColor(palette.border);paint.setStrokeWidth(inset*.42f);
-            c.drawLine(pitch*.5f,h-inset,w-pitch*.5f,h-inset-(count-1)*pitch*.027f,paint);
             c.restore();return;
         }
-        float nutY=h-inset-(banjo()?pitch:0);
-        float neckHeight=nutY+inset;
-        // Draw in right-handed coordinates; Android draws the accessible buttons separately.
-        path.reset();path.moveTo(.40f*w,h);path.lineTo(.40f*w,nutY);
-        path.cubicTo(.40f*w,neckHeight-2*inset,.30f*w,neckHeight-2*inset,.30f*w,neckHeight-3*inset);
-        if(inline){
-            path.lineTo(.52f*w,2*inset);path.cubicTo(.55f*w,-inset,.73f*w,0,.71f*w,2*inset);
-            path.lineTo(.63f*w,neckHeight-3*inset);
-        }else{
-            path.lineTo(.30f*w,inset);path.quadTo(.30f*w,0,.37f*w,inset*.4f);
-            path.quadTo(.50f*w,1.3f*inset,.63f*w,inset*.4f);path.quadTo(.70f*w,0,.70f*w,inset);
-            path.lineTo(.70f*w,neckHeight-3*inset);
-        }
-        path.quadTo(.60f*w,neckHeight-2*inset,.60f*w,nutY);path.lineTo(.60f*w,h);path.close();
-        paint.setStyle(Paint.Style.FILL);paint.setColor(palette.tile);c.drawPath(path,paint);
-        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.5f*d);paint.setColor(palette.border);c.drawPath(path,paint);
-        paint.setStyle(Paint.Style.FILL);
-        if(layout.form==PegLayout.Form.SCROLL){
-            paint.setColor(palette.border);c.drawOval(.435f*w,0,.565f*w,1.7f*inset,paint);
-            paint.setColor(palette.tile);c.drawCircle(.5f*w,.8f*inset,.33f*inset,paint);
-        }
-        for(int i=0;i<count;i++){
-            float x=postX(i), y=postY(i);
-            drawKey(c,i,x,y,d);
-            paint.setColor(i==selected?palette.accent:palette.muted);
-            float nut=(.42f+.16f*i/(count-1))*w;
-            paint.setStrokeWidth((i==selected?2.8f:1.65f-.75f*i/(count-1))*d);
-            float start=banjo() && i==0?y:nutY;
-            c.drawLine(nut,h,nut,start,paint);c.drawLine(nut,start,x,y,paint);
-            drawPost(c,x,y,(i==selected?7.4f:6.4f)*d,i==selected);
-        }
-        paint.setStrokeWidth(3*d);paint.setColor(palette.muted);
-        c.drawLine(.403f*w,nutY,.597f*w,nutY,paint);
+        float nutY=h-1.7f*inset-(banjo()?pitch:0);
+        drawBody(c,w,h,nutY,d);
+        paint.setColor(palette.border);
+        c.drawRoundRect(.40f*w,nutY-2*d,.60f*w,nutY+2*d,d,d,paint);
+        for(int i=0;i<count;i++)drawKey(c,i,postX(i),postY(i),d);
+        for(int i=0;i<count;i++)if(i!=selected)drawString(c,i,postX(i),postY(i),nutX(i,w),nutY,h,d);
+        if(selected>=0 && selected<count)
+            drawString(c,selected,postX(selected),postY(selected),nutX(selected,w),nutY,h,d);
+        for(int i=0;i<count;i++)drawPost(c,postX(i),postY(i),(i==selected?7.4f:6.4f)*d,i==selected);
         c.restore();
     }
 }
