@@ -16,6 +16,7 @@ final class AnalogDial {
     private static final float CX=160,CY=131,R=104,DEGREES_PER_CENT=1.39f;
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path needle=new Path(),glass=new Path();
+    private final Path collar=new Path(),incisions=new Path();
     private final Appearance colors;
     private final int tolerance,ink,brass;
     private final Shader enamel,metal,paper,glassLight,cap,lamp;
@@ -65,21 +66,45 @@ final class AnalogDial {
         p.setTypeface(colors.theme==Appearance.Theme.GRAFITO?Typeface.MONOSPACE:Typeface.create("sans-serif-condensed",Typeface.BOLD));p.setTextAlign(Paint.Align.CENTER);
     }
     private void buildNeedle(Appearance.Theme theme){
+        // The tip stays on the calibrated radius. Only the ferrule near the pivot changes.
         needle.moveTo(0,-113);
+        needle.lineTo(1,-98);needle.lineTo(2.2f,5);
+        needle.lineTo(-2.2f,5);needle.lineTo(-1,-98);needle.close();
         switch(theme){
-            case GRAFITO: case CENTAUROS_Y_CAUDILLOS:
-                needle.lineTo(2.4f,-105);needle.lineTo(1.5f,-64);needle.lineTo(3.2f,5);break;
-            case EL_CENTAURO:
-                needle.quadTo(1,-92,4,-83);needle.lineTo(2,-86);needle.lineTo(2.5f,6);break;
-            case EL_BOHEMIO: case LOCOMOTION_LADTH:
-                needle.cubicTo(4,-110,4,-99,1.5f,-84);needle.quadTo(.9f,-47,3,6);break;
-            case ASTRO_SKULL:
-                needle.lineTo(3.4f,-102);needle.lineTo(1,-102);needle.lineTo(2.4f,6);break;
-            case DALLAS:
-                needle.lineTo(3,-105);needle.lineTo(1.6f,-98);needle.lineTo(2.6f,6);break;
-            default: needle.lineTo(.85f,-113);needle.lineTo(2.1f,6);
+            case BOSQUE: // A small lanceolate leaf with a single vein.
+                collar.moveTo(0,-33);collar.quadTo(8,-21,0,-13);collar.quadTo(-8,-21,0,-33);collar.close();
+                incisions.moveTo(0,-16);incisions.lineTo(0,-27);incisions.moveTo(0,-21);incisions.lineTo(2,-24);break;
+            case GRAFITO: // Milled sleeve with two oblique tool cuts.
+                collar.moveTo(-2,-29);collar.lineTo(3,-29);collar.lineTo(3,-17);
+                collar.lineTo(1,-15);collar.lineTo(-3,-15);collar.lineTo(-3,-27);collar.close();
+                incisions.moveTo(-2,-23);incisions.lineTo(2,-26);incisions.moveTo(-2,-19);incisions.lineTo(2,-22);break;
+            case ASTRO_SKULL: // A visor latch with one recessed index mark.
+                collar.addRoundRect(-3.4f,-23,3.4f,-16,1,1,Path.Direction.CW);
+                incisions.moveTo(1,-21.5f);incisions.lineTo(1,-17.5f);break;
+            case EL_CENTAURO: // Two swept horns rising from the foot of the pointer.
+                collar.moveTo(-1,-14);collar.quadTo(-6,-19,-5,-29);collar.quadTo(-3,-23,0,-21);
+                collar.quadTo(3,-23,5,-29);collar.quadTo(6,-19,1,-14);collar.close();
+                incisions.moveTo(-2.5f,-21);incisions.quadTo(-1,-19,0,-18);incisions.lineTo(2.5f,-21);break;
+            case EL_BOHEMIO: // Pen nib recalling the hand-lettered signature.
+                collar.moveTo(0,-32);collar.lineTo(4,-22);collar.quadTo(3,-18,1.5f,-16);
+                collar.lineTo(-1.5f,-16);collar.quadTo(-3,-18,-4,-22);collar.close();
+                incisions.moveTo(0,-30);incisions.lineTo(0,-23);incisions.addCircle(0,-22,1,Path.Direction.CW);break;
+            case CENTAUROS_Y_CAUDILLOS: // Stepped chevrons from the CyC monogram.
+                collar.moveTo(0,-29);collar.lineTo(4,-25);collar.lineTo(4,-18);collar.lineTo(0,-15);
+                collar.lineTo(-4,-18);collar.lineTo(-4,-25);collar.close();
+                for(int y=-22;y<=-18;y+=4){incisions.moveTo(-3,y);incisions.lineTo(0,y-3);incisions.lineTo(3,y);}break;
+            case LOCOMOTION_LADTH: // A curled cloud stamped into the brass collar.
+                collar.moveTo(-1,-30);collar.cubicTo(7,-27,6,-21,2,-19);collar.quadTo(-2,-17,0,-14);
+                collar.cubicTo(-6,-16,-5,-22,-1,-24);collar.quadTo(3,-26,-1,-30);collar.close();
+                incisions.moveTo(-2,-18);incisions.quadTo(-3,-21,1,-23);incisions.quadTo(4,-25,2,-27);break;
+            case DALLAS: // A small five-point silver inlay.
+                for(int i=0;i<10;i++){
+                    double angle=i*Math.PI/5;float radius=i%2==0?5.5f:2.5f;
+                    float x=radius*(float)Math.sin(angle),y=-21-radius*(float)Math.cos(angle);
+                    if(i==0)collar.moveTo(x,y);else collar.lineTo(x,y);
+                }
+                collar.close();incisions.moveTo(0,-25);incisions.lineTo(0,-21);incisions.lineTo(3,-20);break;
         }
-        needle.lineTo(-2.1f,6);needle.lineTo(-.85f,-110);needle.close();
     }
     private void buildEngraving(Appearance.Theme theme){
         // Maker's engraving occupies the cheeks, outside the swept area of the pointer.
@@ -170,10 +195,14 @@ final class AnalogDial {
         float angle=Double.isNaN(cents)?-76:(float)cents*DEGREES_PER_CENT;
         int signal=Double.isNaN(cents)?brass:colors.needleColor(cents,tolerance);
         c.save();c.translate(CX+1.6f,CY+2);c.rotate(angle);
-        solid(0x560d130e);c.drawPath(needle,p);c.restore();
+        solid(0x560d130e);c.drawPath(needle,p);c.drawPath(collar,p);c.restore();
         c.save();c.translate(CX,CY);c.rotate(angle);
         solid(0xff19241c);p.setStrokeWidth(1.25f);p.setStyle(Paint.Style.FILL_AND_STROKE);c.drawPath(needle,p);
-        solid(signal);c.drawPath(needle,p);c.restore();
+        solid(signal);c.drawPath(needle,p);
+        solid(0xff252728);p.setStyle(Paint.Style.FILL_AND_STROKE);p.setStrokeWidth(1);c.drawPath(collar,p);
+        solid(brass);c.drawPath(collar,p);
+        solid(colors.day?0xaff5f0e6:0xc3262829);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1);c.drawPath(incisions,p);
+        c.restore();
         solid(0xff15221a);c.drawCircle(CX,CY,8.2f,p);
         material(cap);c.drawCircle(CX,CY-.5f,6.7f,p);
         solid(0xffd0c29b);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.65f);
