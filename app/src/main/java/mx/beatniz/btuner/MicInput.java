@@ -10,7 +10,7 @@ import java.util.concurrent.Executors;
 
 final class MicInput {
     interface Listener {
-        void pitch(double hz);
+        void pitch(double hz,double rms);
         void failed();
     }
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -47,7 +47,10 @@ final class MicInput {
                 }
                 if (generation != id) break;
                 double hz = detector.frequency(samples);
-                ui.post(() -> { if (generation == id) listener.pitch(hz); });
+                double energy=0;
+                for(short sample:samples) energy+=(double)sample*sample;
+                double rms=Math.sqrt(energy/samples.length);
+                ui.post(() -> { if (generation == id) listener.pitch(hz,rms); });
             }
         } catch (RuntimeException ex) {
             ui.post(() -> { if (generation == id) listener.failed(); });

@@ -1,6 +1,6 @@
 # B-Tuner
 
-Afinador Android en español para 15 instrumentos. Procesa el micrófono en el dispositivo. La referencia es La4 = 440 Hz.
+Afinador Android en español para 15 instrumentos. Procesa el micrófono en el dispositivo. La referencia inicial es La4 = 440 Hz y puede ajustarse entre 415 y 466 Hz.
 
 ## Instalar o compilar
 
@@ -19,7 +19,7 @@ La compilación genera `app/build/outputs/apk/debug/app-debug.apk`. En macOS y L
 1. Selecciona instrumento, variante y afinación. Las variantes que usan el mismo encordado comparten las notas de referencia.
 2. Selecciona **Automático** para seguir la nota más cercana del perfil, o fija un objetivo para trabajar una cuerda, tecla o tom.
 3. Pulsa **Activar micrófono**, concede el permiso y toca una nota a la vez. Con instrumentos eléctricos o digitales, usa un sonido limpio y coloca el teléfono cerca del altavoz.
-4. Sigue la indicación para subir o bajar el tono. El indicador marca **Afinado** dentro de ±5 cents. Para un instrumento muy desafinado, fija primero el objetivo.
+4. Sigue la indicación para subir o bajar el tono. El indicador marca **Afinado** dentro de la tolerancia elegida (±5 cents inicialmente). Para un instrumento muy desafinado, fija primero el objetivo.
 
 El piano cubre A0–C8 en temperamento igual. Los perfiles de batería proponen alturas para tres toms. El timbre, la resonancia y el micrófono del teléfono influyen en la lectura, especialmente en percusión y registros extremos.
 
@@ -28,3 +28,9 @@ El piano cubre A0–C8 en temperamento igual. Los perfiles de batería proponen 
 Guitarra, bajo, banjo, batería, mandolina, ukelele, violín, violonchelo, piano, bajo sexto, tololoche, requinto romántico, viola, contrabajo y bajo quinto. El catálogo editable se encuentra en [Catalog.java](app/src/main/java/mx/beatniz/btuner/Catalog.java).
 
 Los perfiles regionales incluyen las cuerdas compañeras del bajo sexto, el tololoche en La–Re–Sol–Do y el requinto romántico una cuarta por encima de la guitarra. [Encordado de bajo sexto](https://www.daddario.com/products/ej86-bajo-sexto-strings) · [Encordado de tololoche](https://thegcs.co/shop/tololoche) · [Referencia del requinto](https://escholarship.org/content/qt59b695pb/qt59b695pb_noSplash_cba486db7a0429a6e6d8f382e89bb200.pdf)
+
+## Apariencia y controles
+
+El engrane abre **Apariencia**. Elige el tema Bosque o Grafito y, por separado, la luz Menta, Cielo, Lila, Ámbar o Rosa. Ambas preferencias se conservan al cerrar la app. Para agregar paletas y luces, amplía los enumerados de `Appearance.java`.
+
+Toca una cuerda para fijarla o pulsa **Auto** para seguir el perfil. La estrella guarda un perfil favorito y la nota musical reproduce el objetivo. Los ajustes avanzados permiten cambiar la sensibilidad, el suavizado, la vibración y la reproducción de referencia al seleccionar una cuerda.
