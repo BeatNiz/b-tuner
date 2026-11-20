@@ -29,7 +29,11 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private int chipState=-1;
     private long lastVibration;
     private int lastGoal=-1, highlighted=-2;
-    private LinearLayout stringRow;
+    private android.view.ViewGroup stringRow;
+    private Headstock headstock;
+    private int headLayout;
+    private boolean leftHanded;
+    private static final String[] HEAD_LAYOUTS={"Fila de notas","3+3","6 en línea"};
     private TextView level, detail;
     private android.media.AudioTrack tone;
     private long toneEnds;
@@ -72,6 +76,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         reference=prefs.getInt("reference",440); tolerance=prefs.getInt("tolerance",3);
         sensitivity=prefs.getInt("sensitivity",75); smoothing=prefs.getInt("smoothing",40);
         expanded=prefs.getBoolean("expanded",false); vibrate=prefs.getBoolean("vibrate",false);
+        headLayout=valid(prefs.getInt("headLayout",1),HEAD_LAYOUTS.length);
+        leftHanded=prefs.getBoolean("leftHanded",false);
         latinNotes=prefs.getBoolean("latinNotes",false);
         confirmationSound=prefs.getBoolean("confirmationSound",true);
         referenceSound=prefs.getBoolean("sound",false);
@@ -247,8 +253,26 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         TextView activeMode=(TextView)modes.getChildAt(target==0?1:2);
         activeMode.setSelected(true); activeMode.setTextColor(palette.onFill); activeMode.setBackground(background(palette.fill,20));
         space(bank,6);
-        HorizontalScrollView strip=new HorizontalScrollView(this); strip.setHorizontalScrollBarEnabled(false);
-        strip.setFillViewport(true); bank.addView(strip,-1,-2); stringRow=new LinearLayout(this); strip.addView(stringRow);
+        boolean six=instrument().name.equals("Guitarra") && profile().notes.length==6;
+        headstock=null;
+        if(six){
+            LinearLayout layout=row(bank);
+            tile(layout,"Clavijero",HEAD_LAYOUTS[headLayout],()->choose("Clavijero",HEAD_LAYOUTS,headLayout,i->{
+                headLayout=i;prefs.edit().putInt("headLayout",i).apply();
+            }));
+            if(headLayout!=0)tile(layout,"Orientación",leftHanded?"Zurda":"Diestra",()->choose("Orientación",
+                new String[]{"Diestra","Zurda"},leftHanded?1:0,i->{
+                    leftHanded=i==1;prefs.edit().putBoolean("leftHanded",leftHanded).apply();
+                }));
+        }
+        if(six && headLayout!=0){
+            headstock=new Headstock(this,palette,headLayout==2,leftHanded);
+            bank.addView(headstock,-1,-2);stringRow=headstock;
+        }else{
+            HorizontalScrollView strip=new HorizontalScrollView(this);strip.setHorizontalScrollBarEnabled(false);
+            strip.setFillViewport(true);bank.addView(strip,-1,-2);
+            stringRow=new LinearLayout(this);strip.addView(stringRow);
+        }
         for(int i=0;i<profile().notes.length;i++){
             final int index=i+1; TextView chip=new TextView(this); chip.setGravity(Gravity.CENTER);
             String pos=position(index);
@@ -256,7 +280,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             chip.setTextSize(14); chip.setMinWidth(dp(48)); pad(chip,4,4);
             chip.setContentDescription(pos+" · "+noteName(profile().notes[i]));
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(48),1); lp.setMargins(dp(1),0,dp(1),0);
-            stringRow.addView(chip,lp); chip.setOnClickListener(v->selectTarget(index));
+            if(headstock==null)stringRow.addView(chip,lp);else headstock.addView(chip);
+            chip.setOnClickListener(v->selectTarget(index));
         }
         String key=family+"/"+variant+"/"+tuning+"/"+reference+"/"+tolerance+"/"+java.util.Arrays.toString(profile().notes);
         if(!key.equals(roundKey)){round.reset();roundKey=key;}
@@ -755,7 +780,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 (checked?" · Verificada":shared?" · Unísono detectado":"")+(i==index?new String[]{""," · Grave"," · Afinado"," · Agudo"}[state]:""));
             chip.setTextColor(i==index?palette.onFill:INK);chip.setBackground(background(i==index?palette.fill:palette.tile,9));
         }
-        if(index>=0 && old!=index){
+        if(headstock!=null)headstock.select(index);
+        else if(index>=0 && old!=index){
             View chip=stringRow.getChildAt(index);
             HorizontalScrollView strip=(HorizontalScrollView)stringRow.getParent();
             chip.post(()->strip.smoothScrollTo(chip.getLeft()-(strip.getWidth()-chip.getWidth())/2,0));

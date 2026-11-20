@@ -29,6 +29,8 @@ El piano cubre A0–C8 en temperamento igual. Los perfiles de batería proponen 
 
 En **Ajustes avanzados → Notación de notas** puedes elegir C–D–E o Do–Re–Mi. **Aviso al verificar una cuerda** reproduce un sonido corto al aparecer una nueva marca ✓. Ambas preferencias se guardan.
 
+En guitarra de seis cuerdas, **Clavijero** permite alternar entre **3+3**, **6 en línea** y **Fila de notas**. **Orientación → Zurda** refleja la geometría. Toca una clavija para fijar su cuerda en modo manual, o vuelve a **Auto**. Se utilizan las notas de la afinación actual y se conserva el progreso de la ronda al cambiar la vista.
+
 ## Afinar de oído
 
 Pulsa **Afinar de oído**, elige la nota y la octava (A0–C8) y toca **Reproducir tono**. El tono usa el La4 configurado y suena hasta pulsar **Detener tono**, cerrar el apartado o salir de la app. Puedes cambiar la nota mientras suena. La selección se recuerda al volver y funciona con el micrófono apagado.
