@@ -47,7 +47,7 @@ final class BosqueDial {
         solid(0xffa3a294);c.drawCircle(x,y,2.65f,p);
         solid(0xff474b40);p.setStrokeWidth(.95f);c.drawLine(x-1.55f,y+.9f,x+1.55f,y-.9f,p);
     }
-    void draw(Canvas c,int width,int height,double cents){
+    void draw(Canvas c,int width,int height,double cents,boolean small){
         int save=c.save();
         float scale=Math.min(width/320f,height/144f);
         c.translate((width-320*scale)/2,(height-144*scale)/2);c.scale(scale,scale);
@@ -73,12 +73,13 @@ final class BosqueDial {
             solid(ink);p.setStrokeWidth(t==0?2.3f:major?1.25f:.7f);
             c.drawLine(CX,CY-R,CX,CY-R+(t==0?15:major?9:4),p);c.restore();
         }
-        p.setTextSize(11);solid(ink);
+        p.setTextSize(small?16:11);solid(ink);
         for(int i=0;i<MARKS.length;i++){
+            if(small && Math.abs(MARKS[i])==10)continue;
             double angle=Math.toRadians(MARKS[i]*DEGREES_PER_CENT);
             c.drawText(LABELS[i],CX+(float)Math.sin(angle)*(R+13),CY-(float)Math.cos(angle)*(R+13)+3,p);
         }
-        p.setTextSize(9);c.drawText("CENTS",59,121,p);
+        p.setTextSize(small?13:9);c.drawText("CENTS",59,121,p);
         // The mechanical stop is outside the printed range during silence.
         float angle=Double.isNaN(cents)?-76:(float)cents*DEGREES_PER_CENT;
         int signal=Double.isNaN(cents)?brass:colors.needleColor(cents,tolerance);

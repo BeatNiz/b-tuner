@@ -86,8 +86,15 @@ final class Headstock extends ViewGroup {
             wing.quadTo(.22f,.48f,.23f,.94f);wing.lineTo(-.26f,.94f);wing.close();
         }
         float density=getResources().getDisplayMetrics().density;
-        pitch=Math.round(54*density*Math.max(1,getResources().getConfiguration().fontScale));
-        inset=Math.round(14*density);
+        android.content.res.Configuration window=getResources().getConfiguration();
+        boolean compact=window.screenHeightDp<650*Math.min(1.35f,window.fontScale);
+        if(compact){
+            Paint text=new Paint(Paint.ANTI_ALIAS_FLAG);
+            text.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,14,getResources().getDisplayMetrics()));
+            float line=text.descent()-text.ascent();
+            pitch=Math.max(Math.round(48*density),(int)Math.ceil(line*2.32f+4*density));
+        }else pitch=Math.round(54*density*Math.max(1,window.fontScale));
+        inset=Math.round((compact?9:14)*density);
         stringTaps=new GestureDetector(context,new GestureDetector.SimpleOnGestureListener(){
             private int pressed;
             @Override public boolean onDown(MotionEvent e){

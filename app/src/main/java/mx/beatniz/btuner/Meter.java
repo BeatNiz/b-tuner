@@ -82,7 +82,7 @@ final class Meter extends View {
         }
         if (cents == targetCents) lastFrame = 0;
         if(bosqueFace!=null){
-            bosqueFace.draw(canvas,getWidth(),getHeight(),cents);
+            bosqueFace.draw(canvas,getWidth(),getHeight(),cents,getWidth()<210*getResources().getDisplayMetrics().density);
             return;
         }
         if (design == null) {

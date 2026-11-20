@@ -41,7 +41,7 @@ En modo manual y en el recorrido guiado, el detector usa la cuerda seleccionada 
 
 En **Auto**, si la señal alterna entre dos cuerdas, se mantiene el objetivo y aparece **Entre dos cuerdas**. Toca la clavija (o la nota en la vista de fila) para fijar la cuerda en modo manual. También puedes seguir tocando una sola cuerda para que Auto retome la lectura.
 
-**Escuchar y avanzar** activa el micrófono y selecciona la primera cuerda pendiente. Verifica cada cuerda al mantenerse estable dentro de la tolerancia y pasa a la siguiente. Entre dos cuerdas al unísono, apaga la anterior antes de tocar la siguiente. Al completar la ronda, se pausa el micrófono.
+El modo **Recorrido** (**Escuchar y avanzar** en el selector compacto) activa el micrófono y selecciona la primera cuerda pendiente. Verifica cada cuerda al mantenerse estable dentro de la tolerancia y pasa a la siguiente. Entre dos cuerdas al unísono, apaga la anterior antes de tocar la siguiente. Al completar la ronda, se pausa el micrófono.
 
 ## Afinar de oído
 
