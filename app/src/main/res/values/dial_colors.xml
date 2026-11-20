@@ -1,0 +1,77 @@
+<resources>
+    <attr name="dialField" format="color"/>
+    <attr name="dialPlane" format="color"/>
+    <attr name="dialRelief" format="color"/>
+    <attr name="dialShadow" format="color"/>
+    <attr name="dialLine" format="color"/>
+    <style name="DialSteelDay">
+        <item name="dialField">#DAE6EF</item>
+        <item name="dialPlane">#C1D4E4</item>
+        <item name="dialRelief">#8DACCA</item>
+        <item name="dialShadow">#50718F</item>
+        <item name="dialLine">#325474</item>
+    </style>
+    <style name="DialSteelNight">
+        <item name="dialField">#233B53</item>
+        <item name="dialPlane">#304F6F</item>
+        <item name="dialRelief">#537799</item>
+        <item name="dialShadow">#182B3A</item>
+        <item name="dialLine">#B6CDE1</item>
+    </style>
+    <style name="DialInkDay">
+        <item name="dialField">#F3EFDF</item>
+        <item name="dialPlane">#E4DECB</item>
+        <item name="dialRelief">#C2BDA8</item>
+        <item name="dialShadow">#B4AD97</item>
+        <item name="dialLine">#584E36</item>
+    </style>
+    <style name="DialInkNight">
+        <item name="dialField">#272825</item>
+        <item name="dialPlane">#383A32</item>
+        <item name="dialRelief">#56584A</item>
+        <item name="dialShadow">#20211F</item>
+        <item name="dialLine">#CEBF94</item>
+    </style>
+    <style name="DialVelvetDay">
+        <item name="dialField">#E7EEFF</item>
+        <item name="dialPlane">#C7D6FF</item>
+        <item name="dialRelief">#739BFF</item>
+        <item name="dialShadow">#3F65B8</item>
+        <item name="dialLine">#264FAC</item>
+    </style>
+    <style name="DialVelvetNight">
+        <item name="dialField">#142651</item>
+        <item name="dialPlane">#193B91</item>
+        <item name="dialRelief">#2757CC</item>
+        <item name="dialShadow">#10224C</item>
+        <item name="dialLine">#AECFFF</item>
+    </style>
+    <style name="DialCarmineDay">
+        <item name="dialField">#F6E8DD</item>
+        <item name="dialPlane">#E9C7B9</item>
+        <item name="dialRelief">#C47970</item>
+        <item name="dialShadow">#9B4B49</item>
+        <item name="dialLine">#813F3D</item>
+    </style>
+    <style name="DialCarmineNight">
+        <item name="dialField">#2D191E</item>
+        <item name="dialPlane">#542328</item>
+        <item name="dialRelief">#8D3438</item>
+        <item name="dialShadow">#341A20</item>
+        <item name="dialLine">#E3AF91</item>
+    </style>
+    <style name="DialOrbitDay">
+        <item name="dialField">#E9E5F4</item>
+        <item name="dialPlane">#D9D2EA</item>
+        <item name="dialRelief">#B1A8CA</item>
+        <item name="dialShadow">#8D839F</item>
+        <item name="dialLine">#635387</item>
+    </style>
+    <style name="DialOrbitNight">
+        <item name="dialField">#211B36</item>
+        <item name="dialPlane">#302B4D</item>
+        <item name="dialRelief">#514968</item>
+        <item name="dialShadow">#26213F</item>
+        <item name="dialLine">#C4B8EE</item>
+    </style>
+</resources>

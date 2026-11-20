@@ -18,6 +18,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private boolean day,deep;
     private Appearance palette;
     private Appearance.Theme theme;
+    private DialDesign design;
     private Appearance.Light light;
     private int BG,PANEL,accent, reference,tolerance,sensitivity,smoothing;
     private boolean expanded,vibrate,referenceSound,locked;
@@ -68,7 +69,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private GradientDrawable background(int color, int radius) {
         GradientDrawable shape = new GradientDrawable();
-        shape.setColor(color); shape.setStroke(dp(1),color==palette.fill?accent:palette.border); shape.setCornerRadius(dp(radius)); return shape;
+        shape.setColor(color); shape.setStroke(dp(1),color==palette.fill?accent:palette.border); shape.setCornerRadius(dp(design==null ? radius : Math.min(radius,design.radius))); return shape;
     }
     private TextView label(LinearLayout parent,String value,int sp,int color) {
         TextView text = new TextView(this);
@@ -84,79 +85,64 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         button.setBackground(background(color,12)); button.setMinHeight(dp(48));
         parent.addView(button,-1,-2); return button;
     }
-    private enum HeaderArt {
-        STANDARD(R.drawable.ic_pick,R.drawable.ic_favorite,R.drawable.ic_fork,R.drawable.ic_settings),
-        ASTRO(R.drawable.ic_pick,R.drawable.astro_star,R.drawable.astro_reference,R.drawable.astro_settings),
-        CENTAURO(R.drawable.centauro_wordmark,R.drawable.centauro_star,R.drawable.centauro_reference,R.drawable.centauro_settings),
-        BOHEMIO(R.drawable.bohemio_cover,R.drawable.bohemio_heart,R.drawable.bohemio_reference,R.drawable.bohemio_settings),
-        CAUDILLOS(R.drawable.cyc_emblem,R.drawable.cyc_favorite,R.drawable.cyc_tone,R.drawable.cyc_controls),
-        LADTH(R.drawable.ladth_signature,R.drawable.ic_favorite,R.drawable.ic_fork,R.drawable.ic_settings);
-
-        final int logo,favorite,reference,settings;
-        HeaderArt(int logo,int favorite,int reference,int settings){
-            this.logo=logo;this.favorite=favorite;this.reference=reference;this.settings=settings;
+    private void header(LinearLayout bar) {
+        if(design==null){
+            ImageView pick=new ImageView(this);
+            pick.setImageResource(R.drawable.ic_pick);
+            pick.setColorFilter(accent);
+            bar.addView(pick,dp(40),dp(40));
         }
-    }
-    private HeaderArt headerArt(){
+        LinearLayout branding=column();
+        weight(bar,branding);
+        if(design==null){
+            pad(branding,8,0);
+            bold(label(branding,"B-Tuner",23,INK));
+            label(branding,"Afinador de instrumentos",12,MUTED);
+        }else{
+            TextView app=label(branding,"B-TUNER",11,accent);
+            app.setLetterSpacing(.18f);
+            bold(app);
+            String title=theme==Appearance.Theme.LOCOMOTION_LADTH?"Locomotion":theme.label;
+            TextView name=label(branding,title,theme==Appearance.Theme.CENTAUROS_Y_CAUDILLOS?24:28,INK);
+            name.setTypeface(design.title);
+            name.setIncludeFontPadding(false);
+            name.setPadding(0,dp(2),0,dp(3));
+        }
+        int favorite=R.drawable.ic_favorite, toneIcon=R.drawable.ic_fork, settingsIcon=R.drawable.ic_settings;
         switch(theme){
-            case LOCOMOTION_LADTH: return HeaderArt.LADTH;
-            case CENTAUROS_Y_CAUDILLOS: return HeaderArt.CAUDILLOS;
-            case EL_BOHEMIO: return HeaderArt.BOHEMIO;
-            case EL_CENTAURO: return HeaderArt.CENTAURO;
-            case ASTRO_SKULL: return HeaderArt.ASTRO;
-            default: return HeaderArt.STANDARD;
+            case ASTRO_SKULL:
+                favorite=R.drawable.astro_star; toneIcon=R.drawable.astro_reference; settingsIcon=R.drawable.astro_settings; break;
+            case EL_CENTAURO:
+                favorite=R.drawable.centauro_star; toneIcon=R.drawable.centauro_reference; settingsIcon=R.drawable.centauro_settings; break;
+            case EL_BOHEMIO:
+                favorite=R.drawable.bohemio_heart; toneIcon=R.drawable.bohemio_reference; settingsIcon=R.drawable.bohemio_settings; break;
+            case CENTAUROS_Y_CAUDILLOS:
+                favorite=R.drawable.cyc_favorite; toneIcon=R.drawable.cyc_tone; settingsIcon=R.drawable.cyc_controls; break;
+            default: break;
         }
+        icon(bar,favorite,"Favorito",this::favorites);
+        icon(bar,toneIcon,"Tocar nota de referencia",this::playReference);
+        icon(bar,settingsIcon,"Ajustes de apariencia",this::settings);
     }
-    private LinearLayout bohemioHeader(LinearLayout header,int cover){
-        header.setBackground(background(PANEL,16));
-        header.setClipToOutline(true);
-        int available=getResources().getConfiguration().screenWidthDp;
-        int coverSize=Math.min(122,Math.max(76,available/3-8));
-        ImageView portrait=new ImageView(this);
-        portrait.setImageResource(cover);
-        portrait.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        portrait.setContentDescription("El Bohemio con su máscara blanca y micrófono de época");
-        header.addView(portrait,dp(coverSize),dp(coverSize));
 
-        LinearLayout details=column();
-        weight(header,details);
-        pad(details,6,4);
-        TextView name=label(details,"B-Tuner  ·  El Bohemio",13,MUTED);
-        name.setGravity(Gravity.CENTER);
-        ImageView lettering=new ImageView(this);
-        lettering.setImageResource(R.drawable.bohemio_corazon);
-        lettering.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        lettering.setColorFilter(day?0xff1745da:INK);
-        lettering.setContentDescription("Corazón");
-        details.addView(lettering,-1,dp(42));
-        LinearLayout actions=row(details);
-        actions.setGravity(Gravity.CENTER);
-        return actions;
-    }
-    private void artworkThumbnail(LinearLayout strip,int resource,String title,float proportion,boolean ink){
-        ImageView thumbnail=new ImageView(this);
-        thumbnail.setImageResource(resource);
-        thumbnail.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        thumbnail.setBackgroundColor(ink?PANEL:BG);
-        if(ink)thumbnail.setColorFilter(INK);
-        thumbnail.setContentDescription("Ampliar "+title);
-        int width=getResources().getConfiguration().screenWidthDp;
-        int height=Math.min(112,Math.max(76,(width-24)*3/10));
-        if(theme==Appearance.Theme.CENTAUROS_Y_CAUDILLOS)height=Math.min(160,(width-24)*2/5);
-        strip.addView(thumbnail,new LinearLayout.LayoutParams(0,dp(height),proportion));
-        thumbnail.setOnClickListener(v->{
+    private void references(){
+        boolean steel=design==DialDesign.STEEL;
+        String[] titles=steel?new String[]{"Retrato del grupo","Portada azul"}:new String[]{"Fotografía del grupo","Dragón y nubes"};
+        int[] images=steel?new int[]{R.drawable.cyc_group,R.drawable.cyc_cover}:new int[]{R.drawable.ladth_group,R.drawable.ladth_sketch};
+        dialog().setTitle("Imágenes de referencia").setItems(titles,(d,i)->{
             ImageView full=new ImageView(this);
-            full.setImageResource(resource);
+            full.setImageResource(images[i]);
             full.setScaleType(ImageView.ScaleType.FIT_CENTER);
             full.setAdjustViewBounds(true);
             full.setBackgroundColor(PANEL);
-            full.setContentDescription(title);
-            if(ink)full.setColorFilter(INK);
-            dialog().setTitle(title).setView(full).setNegativeButton("Cerrar",null).show();
-        });
+            if(!steel && i==1)full.setColorFilter(INK);
+            full.setContentDescription(titles[i]);
+            dialog().setTitle(titles[i]).setView(full).setNegativeButton("Cerrar",null).show();
+        }).show();
     }
     private void render() {
         palette=new Appearance(theme,light,day,deep);
+        design=DialDesign.forTheme(theme);
         BG=palette.background; PANEL=palette.panel; INK=palette.ink; MUTED=palette.muted; accent=palette.accent;
         int systemUi=day?View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR:0;
         if(day && android.os.Build.VERSION.SDK_INT>=26)systemUi|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
@@ -166,63 +152,30 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true);
         scroll.setBackgroundColor(BG); scroll.setFitsSystemWindows(true);
         page=column(); pad(page,12,8); scroll.addView(page); setContentView(scroll);
-        LinearLayout header=row(page);
-        boolean centauro=theme==Appearance.Theme.EL_CENTAURO;
-        boolean bohemio=theme==Appearance.Theme.EL_BOHEMIO;
-        HeaderArt art=headerArt();
-        boolean ladth=art==HeaderArt.LADTH;
-        boolean caudillos=art==HeaderArt.CAUDILLOS;
-        boolean themedHeader=art!=HeaderArt.STANDARD;
-        LinearLayout actions=header;
-        if(bohemio){
-            actions=bohemioHeader(header,art.logo);
-        }else if(ladth){
-            ImageView wordmark=new ImageView(this);
-            wordmark.setImageResource(art.logo);
-            wordmark.setColorFilter(INK);
-            wordmark.setContentDescription("Locomotion · Los Amantes De Tu Hermana");
-            wordmark.setScaleType(ImageView.ScaleType.FIT_START);
-            pad(wordmark,3,2);
-            header.addView(wordmark,new LinearLayout.LayoutParams(0,dp(64),1));
-        }else{
-            ImageView logo=new ImageView(this);
-            logo.setImageResource(art.logo);
-            if(centauro || caudillos)logo.setColorFilter(INK);
-            else if(art==HeaderArt.ASTRO || art==HeaderArt.STANDARD)logo.setColorFilter(accent);
-            int logoSize=dp(centauro || caudillos?56:40);
-            header.addView(logo,logoSize,logoSize);
-            LinearLayout branding=column(); weight(header,branding); pad(branding,8,0);
-            bold(label(branding,"B-Tuner",23,INK)); label(branding,themedHeader?theme.label:"Afinador de instrumentos",12,themedHeader?accent:MUTED);
-        }
-        icon(actions,art.favorite,"Favorito",this::favorites);
-        icon(actions,art.reference,"Tocar nota de referencia",this::playReference);
-        icon(actions,art.settings,"Ajustes de apariencia",this::settings);
-        if(ladth || caudillos){
-            space(page,5);
-            LinearLayout strip=row(page);
-            strip.setBackground(background(PANEL,12));
-            strip.setClipToOutline(true);
-            if(caudillos){
-                artworkThumbnail(strip,R.drawable.cyc_group,"Centauros y Caudillos en blanco y negro",3,false);
-                artworkThumbnail(strip,R.drawable.cyc_cover,"Portada azul con siluetas",2,false);
-            }else{
-                artworkThumbnail(strip,R.drawable.ladth_group,"Fotografía del grupo",4,false);
-                artworkThumbnail(strip,R.drawable.ladth_sketch,"Dragón y nubes",6,true);
-            }
-        }
+        header(row(page));
         space(page,10);
-        LinearLayout face=card(page); LinearLayout top=row(face);
+        LinearLayout face=card(page);
+        if(design!=null){
+            pad(face,0,0);
+            face.setClipToOutline(true);
+        }
+        LinearLayout top=row(face);
+        if(design!=null)pad(top,14,8);
         status=label(top,"",12,accent); stretch(status);
+        if(design!=null){ stability=label(top,"",12,MUTED); pad(stability,8,0); }
         level=label(top,"",12,accent);
         FrameLayout dial=new FrameLayout(this); face.addView(dial,-1,dp(185));
-        meter=new Meter(this,palette,tolerance,theme); dial.addView(meter,-1,-1);
+        meter=new Meter(this,palette,tolerance,design); dial.addView(meter,-1,-1);
         LinearLayout values=column(); values.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+        if(design!=null)values.setPadding(0,0,0,dp(16));
         dial.addView(values,-1,-1); note=label(values,"—",48,INK); bold(note);
+        if(design!=null)note.setTypeface(design.title);
         reading=label(values,"",17,INK); detail=label(values,"",13,MUTED);
         for(TextView value:new TextView[]{note,reading,detail}) value.setGravity(Gravity.CENTER);
-        stability=label(face,"",13,MUTED); stability.setGravity(Gravity.CENTER);
+        if(design==null){stability=label(face,"",13,MUTED); stability.setGravity(Gravity.CENTER);}
         guidance=label(face,"",15,accent); guidance.setGravity(Gravity.CENTER); pad(guidance,8,5);
         objective=label(face,"",13,MUTED); objective.setGravity(Gravity.CENTER);
+        if(design!=null)objective.setPadding(dp(8),0,dp(8),dp(9));
         space(page,8);
         LinearLayout bank=card(page); LinearLayout modes=row(bank);
         stretch(label(modes,"Modo de afinación",14,INK));
@@ -285,7 +238,12 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void icon(LinearLayout row,int resource,String description,Runnable click){
         ImageButton image=new ImageButton(this);
         image.setImageResource(resource);image.setColorFilter(accent);pad(image,12,12);
-        image.setBackground(background(PANEL,24));image.setContentDescription(description);
+        if(design==null) image.setBackground(background(PANEL,24));
+        else {
+            android.util.TypedValue ripple=new android.util.TypedValue();
+            getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless,ripple,true);
+            image.setBackgroundResource(ripple.resourceId);
+        }image.setContentDescription(description);
         LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(48),dp(48));
         size.setMarginStart(dp(3));row.addView(image,size);
         image.setOnClickListener(v->click.run());
@@ -388,6 +346,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void settings(){
         String[] options={"Color de luz · "+light.label,"Intensidad · "+(deep?"Oscura":"Clara"),
             "Tema · "+theme.label,"Fondo · "+(day?"Claro":"Oscuro")};
+        if(design==DialDesign.STEEL || design==DialDesign.INK){
+            options=java.util.Arrays.copyOf(options,5);
+            options[4]="Imágenes de referencia";
+        }
         dialog().setTitle("Apariencia").setItems(options,(d,i)->{
             switch(i){
                 case 0: chooseLight();break;
@@ -396,6 +358,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                     Appearance.Theme[] themes=Appearance.Theme.values();String[] names=new String[themes.length];
                     for(int n=0;n<names.length;n++)names[n]=themes[n].label;
                     choose("Tema",names,theme.ordinal(),n->theme=themes[n]);break;
+                case 4: references();break;
                 case 3: choose("Fondo",new String[]{"Claro","Oscuro"},day?0:1,n->day=n==0);break;
             }
         }).show();
@@ -497,8 +460,16 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private void clearReading(){
         locked=false;lastGoal=-1;highlight(target-1,0);
-        note.setText("—");reading.setText("— Hz");detail.setText("— cents");
+        if(design==null){
+            note.setText("—");reading.setText("— Hz");detail.setText("— cents");
+        }else{
+            int goal=target==0?69:profile().notes[target-1];
+            note.setText(target==0?"La4":Catalog.note(goal));
+            reading.setText(String.format(Locale.getDefault(),"%.2f Hz",PitchTracker.frequency(goal,reference)));
+            detail.setText(target==0?"La de referencia":"Nota objetivo");
+        }
         meter.setCents(Double.NaN);guidance.setTextColor(INK);
+        stability.setVisibility(design==null?View.VISIBLE:View.GONE);
         stability.setText(listening?"Esperando señal":"Micrófono en pausa");
         guidance.setText(listening?"Toca una sola nota":"Activa el micrófono para afinar");
         objective.setText(target==0?"Objetivo automático":targetText(profile().notes[target-1]));
@@ -533,7 +504,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         note.setText(Catalog.note(detected));
         reading.setText(String.format(Locale.getDefault(),"%.2f Hz",measured));
         detail.setText(String.format(Locale.getDefault(),"%+.1f cents",cents));
-        stability.setText(tracker.state());
+        stability.setVisibility(View.VISIBLE); stability.setText(tracker.state());
         guidance.setTextColor(stable?palette.signal(cents,tolerance):MUTED);
         boolean strings=!instrument().name.equals("Piano") && !instrument().name.equals("Cromático") && !instrument().name.equals("Batería");
         guidance.setText(!stable?"Escuchando la nota…":inTune?"✓  AFINADO":cents<0?

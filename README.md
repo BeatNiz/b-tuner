@@ -35,12 +35,18 @@ Los perfiles regionales incluyen las cuerdas compañeras del bajo sexto, el tolo
 
 ## Apariencia y controles
 
-En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, El Bohemio, Centauros y Caudillos o Locomotion - LADTH, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Las muestras muestran el tono que aplicarás. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones. Astro Skull añade una insignia de calavera con casco, una carta celeste y controles orbitales. El anillo del casco adopta el color de luz activo. El Centauro combina el logotipo de la referencia con una máscara escarlata de dos cuernos y ornamentos de cartel grabado. El medidor conserva los colores funcionales en ambos fondos.
+En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, El Bohemio, Centauros y Caudillos o Locomotion - LADTH, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Las muestras muestran el tono que aplicarás. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
 
-Toca una cuerda para fijarla o pulsa **Auto** para seguir el perfil. La estrella guarda un perfil favorito y la nota musical reproduce el objetivo. Los ajustes avanzados permiten cambiar la sensibilidad, el suavizado, la vibración y la reproducción de referencia al seleccionar una cuerda.
+Cada tema ilustrado tiene una escala propia de −50 a +50 cents. Las marcas y la aguja comparten la misma trayectoria. En pausa, el centro muestra el La de referencia o la nota objetivo elegida. Al detectar sonido muestra la nota medida, su frecuencia y la desviación.
 
-**El Bohemio** combina blanco y azul eléctrico con la máscara del corazón, la levita de escenario y un micrófono de época. La firma «Corazón» proviene del cartel de referencia. Puedes elegir **Azul eléctrico** en Color de luz y alternar entre los dos fondos.
+| Tema | Diseño del medidor |
+| --- | --- |
+| Centauros y Caudillos | Escala angular sobre una sierra de planos azul acero. Los filetes escalonados recogen la geometría del emblema. |
+| Locomotion - LADTH | El lomo de un dragón de tinta forma la escala ondulante. Las marcas oblicuas recorren el cuerpo entre nubes trazadas a pluma. |
+| El Bohemio | Solapas azul eléctrico enmarcan el arco y un corazón señala el centro. La nota en cursiva retoma la rotulación del cartel. |
+| El Centauro | Dos cuernos escarlata en relieve enmarcan la escala facetada, con una estrella en el centro. |
+| Astro Skull | Una órbita graduada con puntos rodea la lectura. Un casco con calavera emerge del borde lunar. |
 
-**Centauros y Caudillos** combina el emblema geométrico, el retrato en blanco y negro y la portada azul con siluetas. Puedes ampliar ambas fotografías desde la cabecera. La paleta toma el azul acero y el carbón de las referencias.
+Para ver las fotografías y dibujos de Centauros y Caudillos o Locomotion, abre **Apariencia → Imágenes de referencia**.
 
-**Locomotion - LADTH** usa el logotipo «Los Amantes De Tu Hermana», la fotografía del grupo y el dibujo original del dragón entre nubes. Toca la foto o el dibujo para ampliarlos. Los trazos se adaptan a los fondos tinta y papel.
+Toca una cuerda para fijarla o pulsa **Auto** para seguir el perfil. La estrella guarda un perfil favorito y el control de tono reproduce el objetivo. Los ajustes avanzados permiten cambiar la sensibilidad, el suavizado, la vibración y la reproducción de referencia al seleccionar una cuerda.
