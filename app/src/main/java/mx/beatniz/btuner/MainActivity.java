@@ -216,29 +216,15 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             title.setShadowLayer(dp(1),0,dp(1),day?0x66ffffff:0xa6000000);
         }
         if(design==null)label(branding,"Afinador de instrumentos",12,MUTED);
-        int favorite=R.drawable.ic_favorite, toneIcon=R.drawable.ic_fork, settingsIcon=R.drawable.ic_settings;
-        switch(theme){
-            case DALLAS:
-                toneIcon=R.drawable.dallas_reference; break;
-            case ASTRO_SKULL:
-                favorite=R.drawable.astro_star; toneIcon=R.drawable.astro_reference; settingsIcon=R.drawable.astro_settings; break;
-            case EL_CENTAURO:
-                favorite=R.drawable.centauro_star; toneIcon=R.drawable.centauro_reference; settingsIcon=R.drawable.centauro_settings; break;
-            case EL_BOHEMIO:
-                favorite=R.drawable.bohemio_heart; toneIcon=R.drawable.bohemio_reference; settingsIcon=R.drawable.bohemio_settings; break;
-            case CENTAUROS_Y_CAUDILLOS:
-                favorite=R.drawable.cyc_favorite; toneIcon=R.drawable.cyc_tone; settingsIcon=R.drawable.cyc_controls; break;
-            default: break;
-        }
         if(wrap){bar=row(bar);bar.setGravity(Gravity.END);}
-        ImageButton star=icon(bar,favorite,"Favorito",this::favorites);
+        ImageButton star=icon(bar,theme.favoriteIcon,"Favorito",this::favorites);
         int activeFavorite=favorites.active(family,variant,tuning);
         if(activeFavorite>=0){
             star.setSelected(true);star.setContentDescription("Favorito activo · "+favorites.entries.get(activeFavorite).name);
             star.setBackground(background(palette.fill,24));star.setColorFilter(palette.onFill);
         }
-        icon(bar,toneIcon,"Tocar nota de referencia",this::playReference);
-        icon(bar,settingsIcon,"Ajustes de apariencia",this::settings);
+        icon(bar,theme.toneIcon,"Tocar nota de referencia",this::playReference);
+        icon(bar,theme.settingsIcon,"Ajustes de apariencia",this::settings);
     }
 
     private void references(boolean steel){
@@ -721,7 +707,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         int icon=0;
         if(title.equals("Instrumento"))icon=R.drawable.ic_instrument;
         if(title.equals("Variante"))icon=R.drawable.ic_layers;
-        if(title.equals("Afinación") || title.equals("Afinación propia"))icon=R.drawable.ic_fork;
+        if(title.equals("Afinación") || title.equals("Afinación propia"))icon=theme.toneIcon;
         if(icon!=0){
             ImageView mark=new ImageView(this);mark.setImageResource(icon);mark.setColorFilter(accent);
             c.addView(mark,dp(22),dp(22));
@@ -1162,7 +1148,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private void advanced(LinearLayout parent,PegLayout pegs){
         LinearLayout c=card(parent),heading=row(c);
-        ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.ic_settings);
+        ImageView icon=new ImageView(this);icon.setImageResource(theme.settingsIcon);
         icon.setColorFilter(accent);heading.addView(icon,dp(22),dp(22));
         TextView title=label(heading,"Ajustes avanzados",18,INK);stretch(title);pad(title,8,0);
         title.setTypeface(design==null?Typeface.DEFAULT_BOLD:design.title);
