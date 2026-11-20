@@ -3,53 +3,54 @@ package mx.beatniz.btuner;
 /** Surface palettes and two tones per light. Stored enum names are stable preference keys. */
 final class Appearance {
     enum Theme {
-        BOSQUE("Bosque",R.drawable.brand_bosque,R.drawable.watermark_bosque,R.mipmap.launcher_bosque,R.style.Launch_bosque,R.style.Launch_bosque_day,
+        BOSQUE("Bosque",R.drawable.brand_bosque,DialArtwork.PINES,0,R.mipmap.launcher_bosque,R.style.Launch_bosque,R.style.Launch_bosque_day,
             R.drawable.bosque_favorite,R.drawable.bosque_tone,R.drawable.bosque_controls,
             0xff0b1511,0xff182a23,0xff22372e,0xff476352,
             0xffedf4ee,0xfffbfffb,0xffe1ece3,0xff8ca897),
-        GRAFITO("Grafito",R.drawable.brand_grafito,R.drawable.watermark_grafito,R.mipmap.launcher_grafito,R.style.Launch_grafito,R.style.Launch_grafito_day,
+        GRAFITO("Grafito",R.drawable.brand_grafito,DialArtwork.FORK,0,R.mipmap.launcher_grafito,R.style.Launch_grafito,R.style.Launch_grafito_day,
             R.drawable.grafito_favorite,R.drawable.grafito_tone,R.drawable.grafito_controls,
             0xff101115,0xff191b21,0xff282b33,0xff575a62,
             0xfff0f1f5,0xfffdfdff,0xffe5e7ed,0xff999eaa),
-        ASTRO_SKULL("Astro Skull",R.drawable.brand_astro_skull,0,R.mipmap.launcher_astro_skull,R.style.Launch_astro_skull,R.style.Launch_astro_skull_day,
+        ASTRO_SKULL("Astro Skull",R.drawable.brand_astro_skull,DialArtwork.HELMET,0,R.mipmap.launcher_astro_skull,R.style.Launch_astro_skull,R.style.Launch_astro_skull_day,
             R.drawable.astro_star,R.drawable.astro_reference,R.drawable.astro_settings,
             0xff090a0b,0xff151719,0xff212427,0xff555a5e,
             0xffe1e2df,0xfff2f2ee,0xffe0e2df,0xff858b8b),
-        EL_CENTAURO("El Centauro",R.drawable.brand_el_centauro,R.drawable.watermark_centauro,R.mipmap.launcher_el_centauro,R.style.Launch_el_centauro,R.style.Launch_el_centauro_day,
+        EL_CENTAURO("El Centauro",R.drawable.brand_el_centauro,DialArtwork.HORNS,R.drawable.watermark_centauro,R.mipmap.launcher_el_centauro,R.style.Launch_el_centauro,R.style.Launch_el_centauro_day,
             R.drawable.centauro_star,R.drawable.centauro_reference,R.drawable.centauro_settings,
             0xff120e10,0xff24191d,0xff37272b,0xff795b56,
             0xfff2e9df,0xfffffaf4,0xffeee1d6,0xffab8e7f),
-        EL_BOHEMIO("BLSC",R.drawable.brand_el_bohemio,R.drawable.watermark_blsc,R.mipmap.launcher_el_bohemio,R.style.Launch_el_bohemio,R.style.Launch_el_bohemio_day,
+        EL_BOHEMIO("BLSC",R.drawable.brand_el_bohemio,DialArtwork.PORCELAIN,R.drawable.watermark_blsc,R.mipmap.launcher_el_bohemio,R.style.Launch_el_bohemio,R.style.Launch_el_bohemio_day,
             R.drawable.bohemio_heart,R.drawable.bohemio_reference,R.drawable.bohemio_settings,
             0xff070e28,0xff101e48,0xff172e62,0xff4269c6,
             0xffedf3ff,0xffffffff,0xffe4edff,0xff92afe6),
-        CENTAUROS_Y_CAUDILLOS("CyC",R.drawable.brand_centauros_y_caudillos,R.drawable.watermark_cyc,R.mipmap.launcher_centauros_y_caudillos,R.style.Launch_centauros_y_caudillos,R.style.Launch_centauros_y_caudillos_day,
+        CENTAUROS_Y_CAUDILLOS("CyC",R.drawable.brand_centauros_y_caudillos,DialArtwork.DESERT,R.drawable.watermark_cyc,R.mipmap.launcher_centauros_y_caudillos,R.style.Launch_centauros_y_caudillos,R.style.Launch_centauros_y_caudillos_day,
             R.drawable.cyc_favorite,R.drawable.cyc_tone,R.drawable.cyc_controls,
             0xff101820,0xff1b2938,0xff283a4e,0xff627589,
             0xffedf1f4,0xfffafbfc,0xffe0e7ee,0xff899bad),
-        LOCOMOTION_LADTH("LLADTH",R.drawable.brand_locomotion_ladth,R.drawable.watermark_ladth,R.mipmap.launcher_locomotion_ladth,R.style.Launch_locomotion_ladth,R.style.Launch_locomotion_ladth_day,
+        LOCOMOTION_LADTH("LLADTH",R.drawable.brand_locomotion_ladth,DialArtwork.DRAGON,0,R.mipmap.launcher_locomotion_ladth,R.style.Launch_locomotion_ladth,R.style.Launch_locomotion_ladth_day,
             R.drawable.ladth_favorite,R.drawable.ladth_tone,R.drawable.ladth_controls,
             0xff161615,0xff232321,0xff30302e,0xff66645d,
             0xfff3f1e9,0xfffffef9,0xffe8e6dd,0xff9d9a8d),
-        DALLAS("Dallas",R.drawable.brand_dallas,R.drawable.watermark_dallas,R.mipmap.launcher_dallas,R.style.Launch_dallas,R.style.Launch_dallas_day,
+        DALLAS("Dallas",R.drawable.brand_dallas,DialArtwork.STAR,0,R.mipmap.launcher_dallas,R.style.Launch_dallas,R.style.Launch_dallas_day,
             R.drawable.dallas_favorite,R.drawable.dallas_reference,R.drawable.dallas_controls,
             0xff081626,0xff10253c,0xff19344e,0xff5e7892,
             0xffe7ecf1,0xfffcfdff,0xffdce5ed,0xff869cb0),
-        PINK_FLOYD("Pink Floyd",R.drawable.brand_pink_floyd,0,R.mipmap.launcher_pink_floyd,R.style.Launch_pink_floyd,R.style.Launch_pink_floyd_day,
+        PINK_FLOYD("Pink Floyd",R.drawable.brand_pink_floyd,DialArtwork.PRISM,0,R.mipmap.launcher_pink_floyd,R.style.Launch_pink_floyd,R.style.Launch_pink_floyd_day,
             R.drawable.prism_favorite,R.drawable.prism_reference,R.drawable.prism_controls,
             0xff0b1011,0xff151e20,0xff243034,0xff606d6c,
             0xffeee9dc,0xfffbf7eb,0xffe8e4d7,0xff928b7b);
         final String label;
+        final DialArtwork dial;
         final int pickArt, watermark, emblem, launchStyle, dayLaunchStyle;
         final int favoriteIcon, toneIcon, settingsIcon;
         final int background,panel,tile,border;
         final int dayBackground,dayPanel,dayTile,dayBorder;
-        Theme(String label,int pickArt,int watermark,int emblem,int launchStyle,int dayLaunchStyle,
+        Theme(String label,int pickArt,DialArtwork dial,int watermark,int emblem,int launchStyle,int dayLaunchStyle,
               int favoriteIcon,int toneIcon,int settingsIcon,int background,int panel,int tile,int border,
               int dayBackground,int dayPanel,int dayTile,int dayBorder){
             this.favoriteIcon=favoriteIcon;this.toneIcon=toneIcon;this.settingsIcon=settingsIcon;
             this.launchStyle=launchStyle;this.dayLaunchStyle=dayLaunchStyle;
-            this.watermark=watermark;this.pickArt=pickArt;this.emblem=emblem;this.dayBackground=dayBackground;this.dayPanel=dayPanel;this.dayTile=dayTile;this.dayBorder=dayBorder;
+            this.dial=dial;this.watermark=watermark;this.pickArt=pickArt;this.emblem=emblem;this.dayBackground=dayBackground;this.dayPanel=dayPanel;this.dayTile=dayTile;this.dayBorder=dayBorder;
             this.label=label;this.background=background;this.panel=panel;this.tile=tile;this.border=border;
         }
     }

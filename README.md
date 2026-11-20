@@ -71,14 +71,14 @@ Los temas utilizan una aguja con pivote y una escala de −50 a +50 cents. Un ar
 
 | Tema | Acabado del afinador |
 | --- | --- |
-| Bosque | Esmalte verde, escala de instrumento de campo y pivote de latón. |
-| Grafito | Acero cepillado, ranuras mecanizadas y cifras monoespaciadas. |
+| Bosque | Pinos sobre musgo, ramillas grabadas y tornillos de latón en una caja de esmalte verde. |
+| Grafito | Diapasón de acero sobre un bloque de grafito, ranuras mecanizadas y cifras monoespaciadas. |
 | Astro Skull | Casco de grafito con calavera tras el visor y una luna en segundo plano. Carátula de carbón o gris cerámico, metal cepillado, ranuras biseladas y controles de navegación espacial. |
-| El Centauro | Cobre, esmalte carmín y cuernos grabados en las esquinas. |
-| BLSC | Laca azul, filetes escalonados y lectura en cursiva. |
-| CyC | Metal estriado, remates dorados y chevrones que retoman el monograma. |
-| LLADTH | Bronce, volutas de nube y marcas oblicuas sobre la escala. |
-| Dallas | Azul marino y plata, con estrellas de cinco puntas grabadas a ambos lados. |
+| El Centauro | Máscara de cuernos en rojo lacado, firma del grupo y grabados sobre cobre. |
+| BLSC | Máscara de porcelana con corazón sobre satén azul eléctrico, firma y filetes escalonados. |
+| CyC | Nopal y roca al anochecer, monograma y chevrones sobre metal estriado. |
+| LLADTH | Dragón de latón con escamas en relieve, volutas de nube y acabado martillado. |
+| Dallas | Estrella de cinco puntas en esmalte azul marino con canto plateado, sobre un panel acanalado. |
 | Pink Floyd | Un haz blanco atraviesa un prisma de vidrio pulido y se abre en un espectro bajo la aguja facetada, sobre carbón o marfil. |
 
 Para ver las fotografías y dibujos de CyC o LLADTH, abre **Apariencia → Tema → Imágenes de referencia**.

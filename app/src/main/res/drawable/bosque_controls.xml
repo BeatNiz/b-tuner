@@ -4,4 +4,6 @@
         android:pathData="M3,5.5h8 M16,5.5h5 M3,12h3 M11,12h10 M3,18.5h10 M18,18.5h3"/>
     <path android:strokeColor="#FFFFFF" android:strokeWidth="1.9"
         android:pathData="M11,5.5a2.5,2.5 0,1 0,5 0a2.5,2.5 0,1 0,-5 0 M6,12a2.5,2.5 0,1 0,5 0a2.5,2.5 0,1 0,-5 0 M13,18.5a2.5,2.5 0,1 0,5 0a2.5,2.5 0,1 0,-5 0"/>
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.48"
+        android:pathData="M11.7,5.8 Q12.8,3.7 15.3,4.9 Q14.1,6.7 11.7,5.8 Z M6.7,12.3 Q7.8,10.2 10.3,11.4 Q9.1,13.2 6.7,12.3 Z M13.7,18.8 Q14.8,16.7 17.3,17.4 Q16.1,19.7 13.7,18.8 Z"/>
 </vector>

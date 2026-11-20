@@ -4,4 +4,6 @@
         android:pathData="M9.50,2.45 L10.47,4.67 L12.88,4.90 L11.07,6.51 L11.59,8.87 L9.50,7.65 L7.41,8.87 L7.93,6.51 L6.12,4.90 L8.53,4.67 Z M15.50,8.45 L16.47,10.67 L18.88,10.90 L17.07,12.51 L17.59,14.87 L15.50,13.65 L13.41,14.87 L13.93,12.51 L12.12,10.90 L14.53,10.67 Z M9.50,14.45 L10.47,16.67 L12.88,16.90 L11.07,18.51 L11.59,20.87 L9.50,19.65 L7.41,20.87 L7.93,18.51 L6.12,16.90 L8.53,16.67 Z"/>
     <path android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round"
         android:pathData="M3,6 H7 M12,6 H21 M3,12 H13 M18,12 H21 M3,18 H7 M12,18 H21"/>
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.48"
+        android:pathData="M9.5,3.2 L9.5,6.3 8.7,5.1 Z M15.5,9.2 L15.5,12.3 14.7,11.1 Z M9.5,15.2 L9.5,18.3 8.7,17.1 Z"/>
 </vector>

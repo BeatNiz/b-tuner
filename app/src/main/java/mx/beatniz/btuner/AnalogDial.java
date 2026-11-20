@@ -18,10 +18,10 @@ final class AnalogDial {
     private final Path needle=new Path(),glass=new Path();
     private final Path collar=new Path(),incisions=new Path();
     private final Appearance colors;
-    private final int tolerance,ink,brass;
+    private final int tolerance,ink,brass,hardwareEdge,hardwareShadow;
     private final Shader enamel,metal,paper,glassLight,cap,lamp;
 
-    private final android.graphics.drawable.Drawable etching;
+    private final android.graphics.drawable.Drawable illustration;
     private final android.graphics.drawable.Drawable moon;
     private final DialWatermark watermark;
     private final DialLight lightGuide;
@@ -47,6 +47,8 @@ final class AnalogDial {
         watermark=colors.theme.watermark==0?null:new DialWatermark(context,colors,trim);
         lightGuide=new DialLight(colors,SCALE_RADIUS-18,50*DEGREES_PER_CENT);
         brass=colors.bosque?(day?0xff80602e:0xffc8ad75):Appearance.mix(trim,ink,.38);
+        hardwareEdge=Appearance.mix(trim,Color.WHITE,.42);
+        hardwareShadow=Appearance.mix(trim,Color.BLACK,.66);
         metal=colors.bosque?wash(0,144,0xffa5a698,0xff555c54,0xff303c34,0xff878c7c):
             wash(0,144,Appearance.mix(trim,Color.WHITE,.45),trim,Appearance.mix(trim,Color.BLACK,.73),trim);
         enamel=colors.bosque?wash(0,144,0xff39463d,0xff23322a,0xff152019):
@@ -59,26 +61,7 @@ final class AnalogDial {
             moon.setBounds(195,69,223,97);
             moon.setAlpha(day?85:104);
         }else moon=null;
-        if(design!=null){
-            android.content.Context themed=new android.view.ContextThemeWrapper(context,day?design.dayStyle:design.nightStyle);
-            etching=themed.getDrawable(design.artwork).mutate();
-            if(design==DialDesign.ORBIT){
-                // Keep the visor to the left of the zero-cent mark.
-                int height=74;
-                int width=Math.round(height*(float)etching.getIntrinsicWidth()/etching.getIntrinsicHeight());
-                etching.setBounds(126-width/2,52,126-width/2+width,52+height);
-                etching.setAlpha(day?150:170);
-            }else if(design==DialDesign.PRISM){
-                int width=etching.getIntrinsicWidth(),height=etching.getIntrinsicHeight();
-                float scale=Math.min(234f/width,76f/height);
-                int halfWidth=Math.round(width*scale/2),halfHeight=Math.round(height*scale/2);
-                etching.setBounds(160-halfWidth,86-halfHeight,160+halfWidth,86+halfHeight);
-                etching.setAlpha(day?163:145);
-            }else{
-                etching.setBounds(10,8,310,136);
-                etching.setAlpha(62);
-            }
-        }else etching=null;
+        illustration=colors.theme.dial.print(context,day);
         glassLight=wash(8,88,day?0x20ffffff:0x15ffffff,0x00ffffff);
         int backlight=(colors.accent&0xffffff)|(design==DialDesign.ORBIT?0x0e000000:0x30000000);
         lamp=new RadialGradient(CX,27,158,colors.bosque?(day?0x46fff5cb:0x308fa782):backlight,0,Shader.TileMode.CLAMP);
@@ -142,6 +125,11 @@ final class AnalogDial {
         for(int side=0;side<2;side++){
             Path mark=new Path();
             switch(theme){
+                case BOSQUE: // A fir sprig cut into the brass cheek of a field meter.
+                    mark.moveTo(19,34);mark.quadTo(28,21,44,16);
+                    mark.moveTo(24,27);mark.lineTo(22,19);mark.moveTo(24,27);mark.lineTo(33,26);
+                    mark.moveTo(31,22);mark.lineTo(30,16);mark.moveTo(31,22);mark.lineTo(40,21);
+                    break;
                 case GRAFITO:
                     for(int i=0;i<6;i++){mark.moveTo(18+i*3,28);mark.lineTo(26+i*3,18);}
                     mark.moveTo(16,42);mark.lineTo(16,20);mark.lineTo(22,14);mark.lineTo(53,14);break;
@@ -188,6 +176,15 @@ final class AnalogDial {
             solid(0xff171a1e);c.drawCircle(x,y,1.25f,p);
             return;
         }
+        if(colors.theme!=Appearance.Theme.PINK_FLOYD){
+            solid(hardwareShadow);c.drawCircle(x,y+.55f,3.5f,p);
+            solid(brass);c.drawCircle(x,y,2.8f,p);
+            solid(hardwareEdge);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.65f);
+            c.drawArc(x-2.55f,y-2.55f,x+2.55f,y+2.55f,195,118,false,p);
+            solid(hardwareShadow);p.setStrokeWidth(1);
+            c.drawLine(x-1.5f,y+.75f,x+1.5f,y-.75f,p);
+            return;
+        }
         solid(0xff121b16);c.drawCircle(x,y+.6f,3.5f,p);
         solid(0xffa3a294);c.drawCircle(x,y,2.65f,p);
         solid(0xff474b40);p.setStrokeWidth(.95f);c.drawLine(x-1.55f,y+.9f,x+1.55f,y-.9f,p);
@@ -200,11 +197,9 @@ final class AnalogDial {
         material(enamel);c.drawRoundRect(1.4f,1.4f,318.6f,142.6f,corner-1,corner-1,p);
         solid(0xff121b16);c.drawRoundRect(7,5,313,139,8,8,p);
         material(paper);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
-        if(etching!=null){
-            c.save();c.clipRect(12,9,308,135);
-            if(moon!=null)moon.draw(c);
-            etching.draw(c);c.restore();
-        }
+        c.save();c.clipRect(12,9,308,135);
+        if(moon!=null)moon.draw(c);
+        illustration.draw(c);c.restore();
         if(watermark!=null)watermark.draw(c);
         material(lamp);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
         material(glassLight);c.drawPath(glass,p);
@@ -216,6 +211,11 @@ final class AnalogDial {
             c.save();c.translate(0,.7f);p.setColor(colors.day?0xb8ffffff:0x647b8288);
             c.drawPath(engraving,p);c.restore();
             p.setColor(colors.day?0xff768084:0xff16191b);
+        }else if(!engraving.isEmpty()){
+            // Offset highlight catches the lip of each cut. The trim follows the theme's metal.
+            c.save();c.translate(0,.85f);p.setColor(hardwareEdge);p.setAlpha(colors.day?160:111);
+            c.drawPath(engraving,p);c.restore();
+            p.setColor(hardwareShadow);p.setAlpha(colors.day?146:177);
         }
         c.drawPath(engraving,p);
         bolt(c,4.6f,9);bolt(c,315.4f,9);bolt(c,4.6f,134);bolt(c,315.4f,134);

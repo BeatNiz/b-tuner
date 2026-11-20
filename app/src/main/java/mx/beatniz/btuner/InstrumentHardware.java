@@ -37,18 +37,26 @@ final class InstrumentHardware extends Drawable {
             int x=i%64,y=i/64,alpha=noise.nextInt(16);
             boolean highlight=noise.nextBoolean();
             switch(theme){
-                case GRAFITO: case CENTAUROS_Y_CAUDILLOS:
-                    alpha+=(theme==Appearance.Theme.GRAFITO?y:x)%4==0?12:0;
-                    highlight=(theme==Appearance.Theme.GRAFITO?y:x)%4<2;break;
+                case BOSQUE: // Fine stipple on the enamel of a field instrument.
+                    alpha=alpha/2+((x*17+y*29)%61==0?17:0);break;
+                case GRAFITO: // Cross-feed marks from a milled graphite panel.
+                    alpha=alpha/2+(y%4==0?12:0);
+                    highlight=y%4<2;break;
+                case CENTAUROS_Y_CAUDILLOS: // Narrow vertical flutes in a steel casting.
+                    alpha=alpha/2+(x%8<2?16:2);highlight=x%8!=1;break;
                 case ASTRO_SKULL: // Fine directional brushing on the anodized shell and keys.
                     alpha=alpha/3+(y%8==0?9:y%8==1?5:0);
                     if(y%8<2)highlight=y%8==0;
                     break;
-                case EL_BOHEMIO: alpha/=3;break;
-                case LOCOMOTION_LADTH: alpha+=(x+y)%16==0?12:0;break;
-                case EL_CENTAURO: alpha+=(x-y)%8==0?10:0;break;
+                case EL_BOHEMIO: // Subtle diagonal weave under the blue satin finish.
+                    alpha=alpha/4+((x+y)%8==0?8:0);break;
+                case LOCOMOTION_LADTH: // Hammer marks on aged brass.
+                    alpha=alpha/2+(x%8==y%8 && y%4<2?15:0);break;
+                case EL_CENTAURO: // Paired diagonal impressions under carmine lacquer.
+                    alpha=alpha/3+(((x-y)&15)<2?13:0);highlight=((x-y)&15)!=1;break;
                 case PINK_FLOYD: alpha=alpha/3+(y%8==0?4:0);break;
-                case DALLAS: alpha/=2;break;
+                case DALLAS: // Closely spaced diagonal ribs in navy enamel.
+                    alpha=alpha/3+((x+y)%8==0?10:0);highlight=(x+y)%8<4;break;
                 default: break;
             }
             pixels[i]=(alpha<<24)|(highlight?0xffffff:0);

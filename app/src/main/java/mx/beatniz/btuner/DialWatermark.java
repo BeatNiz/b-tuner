@@ -28,11 +28,12 @@ final class DialWatermark {
         mask = masks[index];
         float halfWidth = mask.getWidth() / (2f * SAMPLES_PER_UNIT);
         float halfHeight = mask.getHeight() / (2f * SAMPLES_PER_UNIT);
-        // The plate sits below the graduations and above the pivot in dial coordinates.
-        bounds.set(160 - halfWidth, 84 - halfHeight, 160 + halfWidth, 84 + halfHeight);
+        // A small maker's signature opposite the illustration, below the scale.
+        float scale=Math.min(64f/(2*halfWidth),32f/(2*halfHeight));
+        bounds.set(204-halfWidth*scale,95-halfHeight*scale,204+halfWidth*scale,95+halfHeight*scale);
         int pigment = Appearance.mix(trim, colors.ink, colors.day ? .73 : .56);
         ink.setColor(Appearance.mix(pigment, colors.accent, .12));
-        ink.setAlpha(colors.day ? 65 : 79);
+        ink.setAlpha(colors.day ? 100 : 119);
     }
 
     private static Bitmap soften(Drawable plate, int width, int height) {
