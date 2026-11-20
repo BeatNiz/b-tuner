@@ -73,6 +73,8 @@ final class MicInput {
                 ui.post(() -> { if (generation == id && expected==targetHz) listener.pitch(hz,rms); });
             }
 
+        } catch(SecurityException denied){
+            reportFailure(id,listener);
         } finally {
             if (record != null) record.release();
         }

@@ -4,7 +4,9 @@ Afinador Android en español para 19 instrumentos y modo cromático. Procesa el 
 
 ## Instalar o compilar
 
-Descarga [B-Tuner-debug.apk](apk/B-Tuner-debug.apk) en un teléfono con Android 6.0 o posterior y abre el archivo para instalar la versión de prueba.
+Descarga [B-Tuner-release.apk](apk/B-Tuner-release.apk) para instalar la versión firmada en un dispositivo con Android 6.0 o posterior. La interfaz distribuye el medidor y el clavijero en dos columnas cuando caben en la ventana y vuelve a una columna con menos espacio o texto grande. Los tonos de referencia también funcionan en dispositivos sin micrófono.
+
+La huella SHA-256 del certificado de publicación de BeatNiz es `9D:F3:2D:AD:FA:E2:C3:21:CA:BF:23:DB:21:53:E2:A2:D3:E6:38:50:6C:E4:39:AB:28:3C:46:5E:50:42:DE:8A`. El [APK de desarrollo](apk/B-Tuner-debug.apk) utiliza otra firma.
 
 Para compilar desde el código, abre la carpeta del proyecto en Android Studio o usa JDK 17 o posterior, Android SDK 36 y el Gradle Wrapper incluido. Configura `ANDROID_HOME` o la ruta `sdk.dir` en `local.properties`. En Windows ejecuta:
 
@@ -13,6 +15,8 @@ Para compilar desde el código, abre la carpeta del proyecto en Android Studio o
 ```
 
 La compilación genera `app/build/outputs/apk/debug/app-debug.apk`. En macOS y Linux usa `./gradlew`.
+
+Para generar otra versión de publicación en el equipo de firma de Windows, ejecuta `.\scripts\compilar-release.ps1`. El resultado queda en `app/build/outputs/apk/release/app-release.apk`. El script lee el almacén PKCS12 y la contraseña protegida por Windows desde `%LOCALAPPDATA%\BeatNiz\B-Tuner\signing`. Para compilar en otro equipo, recupera la clave y su contraseña desde una copia segura y configura las variables `BTUNER_KEYSTORE` y `BTUNER_STORE_PASSWORD` antes de ejecutar `gradlew assembleRelease`. El alias de firma es `b-tuner`.
 
 ## Afinar
 

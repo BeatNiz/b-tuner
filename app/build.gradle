@@ -10,8 +10,20 @@ android {
         applicationId 'mx.beatniz.btuner'
         minSdk 23
         targetSdk 36
-        versionCode 52
-        versionName '1.43.0'
+        versionCode 53
+        versionName '1.44.0'
+    }
+    if (System.getenv('BTUNER_KEYSTORE')) {
+        signingConfigs {
+            release {
+                storeFile file(System.getenv('BTUNER_KEYSTORE'))
+                storePassword System.getenv('BTUNER_STORE_PASSWORD')
+                keyAlias 'b-tuner'
+                keyPassword System.getenv('BTUNER_STORE_PASSWORD')
+                enableV3Signing true
+            }
+        }
+        buildTypes.release.signingConfig = signingConfigs.release
     }
 }
 dependencies { testImplementation 'junit:junit:4.13.2' }
