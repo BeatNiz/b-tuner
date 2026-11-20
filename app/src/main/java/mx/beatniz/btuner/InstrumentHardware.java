@@ -76,8 +76,12 @@ final class InstrumentHardware extends Drawable {
     }
     @Override public boolean isStateful(){return surface==Surface.KEY;}
     @Override protected boolean onStateChange(int[] state){
-        boolean down=false;
-        for(int value:state)if(value==android.R.attr.state_pressed){down=true;break;}
+        boolean down=false,enabled=false;
+        for(int value:state){
+            if(value==android.R.attr.state_enabled)enabled=true;
+            if(value==android.R.attr.state_pressed)down=true;
+        }
+        down=enabled && down;
         if(down==pressed)return false;
         pressed=down;prepare();invalidateSelf();return true;
     }
