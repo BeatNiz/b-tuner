@@ -658,6 +658,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         toneEnds=android.os.SystemClock.elapsedRealtime()+150;
     }
 
+    private enum EarSequence { OFF, REPEAT, WALK }
+
     private final class EarPanel {
         private final Button[] notes=new Button[12];
         private final android.media.AudioManager audio=(android.media.AudioManager)getSystemService(AUDIO_SERVICE);
@@ -668,13 +670,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         private LinearLayout freeKeys,steps;
         private Button mode,previous,next;
         private Headstock referencePegs;
-        private boolean guided,repeating;
+        private boolean guided;
+        private EarSequence sequence=EarSequence.OFF;
         private static final int MAX_PAUSE_SECONDS=10;
         private int pauseSeconds=Math.max(1,Math.min(MAX_PAUSE_SECONDS,prefs.getInt("earPauseSeconds",3)));
         private long lastToneStart;
         private final android.os.Handler timer=new android.os.Handler(android.os.Looper.getMainLooper());
-        private final Runnable repeatTick=this::soundStep;
-        private Button repeat,shorter,longer;
+        private final Runnable repeatTick=this::advanceSequence;
+        private Button repeat,walk,shorter,longer;
         private TextView pauseLabel;
         private int step=Math.max(0,target-1);
         private Button lower,higher,play;
@@ -711,13 +714,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             next.setOnClickListener(v->{step++;playStep();});
             if(referencePegs!=null){
                 repeat=button(steps,"",palette.tile,INK);
-                repeat.setOnClickListener(v->{
-                    if(repeating){stop();return;}
-                    if(acquireFocus()){
-                        repeating=true;
-                        playStep();
-                    }
-                });
+                repeat.setOnClickListener(v->toggleSequence(EarSequence.REPEAT));
+                walk=button(steps,"",palette.tile,INK);
+                walk.setOnClickListener(v->toggleSequence(EarSequence.WALK));
                 LinearLayout timing=row(steps);
                 shorter=button(timing,"−",palette.tile,INK);
                 shorter.setContentDescription("Acortar pausa");
@@ -792,7 +791,26 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 return;
             }
             lastToneStart=android.os.SystemClock.uptimeMillis();
-            if(repeating)scheduleRepeat();
+            if(sequence!=EarSequence.OFF)scheduleRepeat();
+        }
+
+        private void toggleSequence(EarSequence requested){
+            if(sequence==requested){
+                stop();
+                return;
+            }
+            if(sequence==EarSequence.OFF && !acquireFocus())return;
+            sequence=requested;
+            playStep();
+        }
+
+        private void advanceSequence(){
+            if(sequence==EarSequence.WALK){
+                step=(step+1)%profile().notes.length;
+                playStep();
+            }else if(sequence==EarSequence.REPEAT){
+                soundStep();
+            }
         }
 
         private void scheduleRepeat(){
@@ -804,12 +822,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             pauseSeconds=seconds;
             prefs.edit().putInt("earPauseSeconds",seconds).apply();
             updateRepeatControls();
-            if(repeating)scheduleRepeat();
+            if(sequence!=EarSequence.OFF)scheduleRepeat();
         }
 
         private void updateRepeatControls(){
-            repeat.setText(repeating?"Detener repetición":"Repetir automáticamente");
-            repeat.setSelected(repeating);
+            repeat.setText(sequence==EarSequence.REPEAT?"Detener repetición":"Repetir automáticamente");
+            repeat.setSelected(sequence==EarSequence.REPEAT);
+            walk.setText(sequence==EarSequence.WALK?"Detener recorrido":"Recorrer cuerdas automáticamente");
+            walk.setSelected(sequence==EarSequence.WALK);
             pauseLabel.setText("Pausa: "+pauseSeconds+" s");
             shorter.setEnabled(pauseSeconds>1);
             longer.setEnabled(pauseSeconds<MAX_PAUSE_SECONDS);
@@ -859,8 +879,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }
         private void stop(){
             timer.removeCallbacks(repeatTick);
-            if(!playing && !repeating)return;
-            repeating=false;
+            if(!playing && sequence==EarSequence.OFF)return;
+            sequence=EarSequence.OFF;
             playing=false;
             stopTone();
             audio.abandonAudioFocus(focus);
