@@ -65,6 +65,8 @@ final class Appearance {
     }
 
     final int background,panel,tile,border,ink,muted,fill,onFill,accent,good,warn,bad;
+    final int lampColor;
+    final float lampPower;
     final boolean day,bosque;
     final Theme theme;
     Appearance(Theme theme,Light light,boolean day,boolean deep){
@@ -95,6 +97,9 @@ final class Appearance {
             muted=astro?(day?0xff4c5356:0xffb4b8b9):(day?0xff44584c:0xffb6c5bc);
         }
         int selectedLight=deep?light.deep:light.bright;
+        // The emitter uses the chosen hue independently of the contrast-adjusted text ink.
+        lampColor=mix(selectedLight,light.bright,deep?.46:0);
+        lampPower=(astro?.63f:1f)*(day?.78f:1f)*(deep?.76f:1f);
         fill=astro?mix(day?0xff202427:0xff3d4246,selectedLight,.14):selectedLight;
         onFill=contrast(fill,0xff000000)>contrast(fill,0xffffffff)?0xff000000:0xffffffff;
         int tint=selectedLight;

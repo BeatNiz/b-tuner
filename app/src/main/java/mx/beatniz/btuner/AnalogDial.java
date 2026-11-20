@@ -23,6 +23,7 @@ final class AnalogDial {
 
     private final android.graphics.drawable.Drawable etching;
     private final DialWatermark watermark;
+    private final DialLight lightGuide;
     private final Path engraving=new Path();
     private final int corner;
     AnalogDial(android.content.Context context,Appearance colors,int tolerance,DialDesign design){
@@ -42,6 +43,7 @@ final class AnalogDial {
             default: trim=0xffbbaa83;
         }
         watermark=new DialWatermark(context,colors,trim);
+        lightGuide=new DialLight(colors,R-18,50*DEGREES_PER_CENT);
         brass=colors.bosque?(day?0xff80602e:0xffc8ad75):Appearance.mix(trim,ink,.38);
         metal=colors.bosque?wash(0,144,0xffa5a698,0xff555c54,0xff303c34,0xff878c7c):
             wash(0,144,Appearance.mix(trim,Color.WHITE,.45),trim,Appearance.mix(trim,Color.BLACK,.73),trim);
@@ -171,6 +173,9 @@ final class AnalogDial {
         c.drawPath(engraving,p);
         bolt(c,4.6f,9);bolt(c,315.4f,9);bolt(c,4.6f,134);bolt(c,315.4f,134);
 
+        // The mechanical stop is outside the printed range during silence.
+        float angle=Double.isNaN(cents)?-76:(float)cents*DEGREES_PER_CENT;
+        lightGuide.draw(c,CX,CY,angle,cents,tolerance);
         solid(ink);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.85f);
         c.drawArc(CX-R,CY-R,CX+R,CY+R,270-50*DEGREES_PER_CENT,100*DEGREES_PER_CENT,false,p);
         solid(brass);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.6f);
@@ -187,12 +192,10 @@ final class AnalogDial {
         p.setTextSize(small?16:11);solid(ink);
         for(int i=0;i<MARKS.length;i++){
             if(small && Math.abs(MARKS[i])==10)continue;
-            double angle=Math.toRadians(MARKS[i]*DEGREES_PER_CENT);
-            c.drawText(LABELS[i],CX+(float)Math.sin(angle)*(R+13),CY-(float)Math.cos(angle)*(R+13)+3,p);
+            double labelAngle=Math.toRadians(MARKS[i]*DEGREES_PER_CENT);
+            c.drawText(LABELS[i],CX+(float)Math.sin(labelAngle)*(R+13),CY-(float)Math.cos(labelAngle)*(R+13)+3,p);
         }
         p.setTextSize(small?13:9);c.drawText("CENTS",59,121,p);
-        // The mechanical stop is outside the printed range during silence.
-        float angle=Double.isNaN(cents)?-76:(float)cents*DEGREES_PER_CENT;
         int signal=Double.isNaN(cents)?brass:colors.needleColor(cents,tolerance);
         c.save();c.translate(CX+1.6f,CY+2);c.rotate(angle);
         solid(0x560d130e);c.drawPath(needle,p);c.drawPath(collar,p);c.restore();

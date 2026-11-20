@@ -22,6 +22,7 @@ final class Headstock extends ViewGroup {
     private final Path path=new Path();
     private final int pitch, inset;
     private final LinearGradient metal, grip, ivory;
+    private final Paint pinLight=new Paint(Paint.ANTI_ALIAS_FLAG);
     private LinearGradient finish;
     private final boolean bassKeys;
     private final float[] keyX, pinX;
@@ -49,6 +50,9 @@ final class Headstock extends ViewGroup {
     Headstock(Context context,Appearance palette,PegLayout layout,int left,boolean leftHanded,String instrument,String variant,int[] notes){
         super(context);
         this.palette=palette;this.layout=layout;this.count=layout.strings;this.left=left;this.inline=left==count;this.leftHanded=leftHanded;
+        int hue=palette.lampColor & 0x00ffffff;
+        pinLight.setShader(new android.graphics.RadialGradient(0,0,1,
+            new int[]{0xff000000|hue,0xc0000000|hue,hue},new float[]{0,.36f,1},Shader.TileMode.CLAMP));
         friction=layout.form==PegLayout.Form.SCROLL;
         bassKeys=instrument.equals("Bajo") || instrument.equals("Contrabajo") || instrument.equals("Tololoche");
         shape=shapeFor(instrument,variant);
@@ -168,8 +172,7 @@ final class Headstock extends ViewGroup {
         levelAt=-1;
         invalidate();
     }
-    private float displacement(float density){
-        long now=SystemClock.uptimeMillis();
+    private float soundEnvelope(long now){
         long elapsed=now-pluckStart;
         float amplitude;
         if(levelAt>=0){
@@ -181,6 +184,11 @@ final class Headstock extends ViewGroup {
             amplitude=remaining*remaining;
         }
         postInvalidateOnAnimation();
+        return amplitude;
+    }
+    private float displacement(float density,long now,float amplitude){
+        if(amplitude<=0)return 0;
+        long elapsed=now-pluckStart;
         float thickness=(gauges[selected]-MIN_GAUGE)/(MAX_GAUGE-MIN_GAUGE);
         float periodMs=THIN_PERIOD_MS+thickness*(THICK_PERIOD_MS-THIN_PERIOD_MS);
         return (float)Math.sin(elapsed*2*Math.PI/periodMs)*amplitude*(paired?1.4f:2.3f)*density;
@@ -458,7 +466,9 @@ final class Headstock extends ViewGroup {
     @Override protected void onDraw(Canvas c){
         super.onDraw(c);
         float w=getWidth(),h=getHeight(),d=getResources().getDisplayMetrics().density;
-        float offset=displacement(d);
+        long now=SystemClock.uptimeMillis();
+        float amplitude=soundEnvelope(now);
+        float offset=displacement(d,now,amplitude);
         c.save();
         if(leftHanded){c.translate(w,0);c.scale(-1,1);}
         if(harp()){
@@ -482,6 +492,7 @@ final class Headstock extends ViewGroup {
                 path.rewind();path.moveTo(x,y);
                 stringSpan(x,y,x,harpFootY(i),i==selected?offset:0);
                 c.drawPath(path,paint);paint.setStyle(Paint.Style.FILL);
+                if(i==selected)drawPinLight(c,x,y,d,amplitude);
                 drawPost(c,x,y,(i==selected?6:5)*d,i==selected);
             }
             c.restore();return;
@@ -503,11 +514,19 @@ final class Headstock extends ViewGroup {
             drawString(c,selected,postX(selected),postY(selected),nutX(selected),nutY,h,d,offset);
         for(int i=0;i<count;i++){
             float x=postX(i),y=postY(i);
+            if(i==selected)drawPinLight(c,x,y,d,amplitude);
             if(shape==Shape.SLOTTED){
                 paint.setStrokeWidth(d);paint.setColor(i==selected?palette.accent:0xff686267);
                 for(int wrap=-1;wrap<=1;wrap++)c.drawLine(x+(wrap-1)*1.4f*d,y-2.4f*d,x+wrap*1.4f*d,y+2.4f*d,paint);
             }else drawPost(c,x,y,(friction?3.5f:5f)*d,i==selected);
         }
         c.restore();
+    }
+    private void drawPinLight(Canvas c,float x,float y,float density,float amplitude){
+        if(amplitude<=0)return;
+        float radius=(9+6*amplitude)*density;
+        pinLight.setAlpha(Math.round(190*palette.lampPower*amplitude));
+        c.save();c.translate(x,y);c.scale(radius,radius);
+        c.drawCircle(0,0,1,pinLight);c.restore();
     }
 }
