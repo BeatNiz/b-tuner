@@ -61,9 +61,11 @@ La guitarra de 12 cuerdas ofrece seis pares y el charango permite seleccionar po
 
 Los perfiles regionales incluyen las cuerdas compañeras del bajo sexto, el tololoche en La–Re–Sol–Do y el requinto romántico una cuarta por encima de la guitarra. [Encordado de bajo sexto](https://www.daddario.com/products/ej86-bajo-sexto-strings) · [Encordado de tololoche](https://thegcs.co/shop/tololoche) · [Referencia del requinto](https://escholarship.org/content/qt59b695pb/qt59b695pb_noSplash_cba486db7a0429a6e6d8f382e89bb200.pdf)
 
+La pantalla permanece encendida durante la escucha y la reproducción de tonos, incluidas las pausas de un recorrido de oído. Al detener la afinación o enviar la app al fondo, vuelve a regir el tiempo de apagado del dispositivo.
+
 ## Apariencia y controles
 
-En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, BLSC, CyC, LLADTH o Dallas, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Elige **Tema** o **Luz** para abrir sus opciones. La vista previa muestra el medidor del tema y actualiza la nota de muestra con la referencia configurada. **Aplicar** guarda la combinación y **Cancelar** conserva el aspecto anterior. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
+En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, BLSC, CyC, LLADTH o Dallas, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Elige **Tema** o **Luz** para abrir sus opciones. La vista previa se aplica al afinador completo. Puedes desplazarte para revisar el clavijero y los controles. Si el micrófono está en pausa, el medidor muestra una nota de ejemplo con tu referencia de afinación. **Aplicar** guarda la combinación y **Cancelar** conserva el aspecto anterior. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
 
 Cada tema ilustrado tiene una escala propia de −50 a +50 cents. Las marcas y la aguja comparten la misma trayectoria. En pausa, el centro muestra el La de referencia o la nota objetivo elegida. Al detectar sonido muestra la nota medida, su frecuencia y la desviación.
 
@@ -76,6 +78,6 @@ Cada tema ilustrado tiene una escala propia de −50 a +50 cents. Las marcas y l
 | El Centauro | Dos cuernos escarlata en relieve enmarcan la escala facetada, con una estrella en el centro. |
 | Astro Skull | Una órbita graduada con puntos rodea la lectura. Un casco con calavera emerge del borde lunar. |
 
-Para ver las fotografías y dibujos de CyC o LLADTH, abre **Apariencia → Imágenes de referencia**.
+Para ver las fotografías y dibujos de CyC o LLADTH, abre **Apariencia → Tema → Imágenes de referencia**.
 
 Toca una cuerda para fijarla o pulsa **Auto** para seguir el perfil. Abre la estrella y pulsa **Guardar perfil actual** para crear un favorito con nombre. Toca una tarjeta para activar su instrumento, variante y afinación. La marca **✓ Activo** identifica el favorito en uso. **Editar** permite cambiar su nombre o reemplazar su perfil. El control de tono reproduce el objetivo. Los ajustes avanzados permiten cambiar la sensibilidad, el suavizado, la vibración y la reproducción de referencia al seleccionar una cuerda.

@@ -60,6 +60,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private Button action;
     private Meter meter;
     private SharedPreferences prefs;
+    private AppearancePanel appearancePanel;
+    private final android.os.Handler audioTimer=new android.os.Handler(android.os.Looper.getMainLooper());
+    private boolean visible;
     private int dp(float value) { return Math.round(getResources().getDisplayMetrics().density * value); }
     private Catalog instrument() { return Catalog.ALL[family]; }
     private Catalog.Profile profile(){
@@ -111,6 +114,13 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             }
         }
         syncLauncher();
+        if(state!=null && state.containsKey("previewTheme")){
+            appearancePanel=new AppearancePanel();
+            theme=Appearance.Theme.valueOf(state.getString("previewTheme"));
+            light=Appearance.Light.valueOf(state.getString("previewLight"));
+            day=state.getBoolean("previewDay");deep=state.getBoolean("previewDeep");
+            appearancePanel.registerBack();
+        }
         render();
         if(android.os.Build.VERSION.SDK_INT<31 && state==null)showLegacyLaunchIcon();
     }
@@ -251,18 +261,20 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         getWindow().setNavigationBarColor(day && android.os.Build.VERSION.SDK_INT<26?0xff111111:BG);
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true);
         int priorScroll=page!=null && page.getParent() instanceof ScrollView?((ScrollView)page.getParent()).getScrollY():0;
-        scroll.setBackgroundColor(BG);
+        LinearLayout screen=column();
+        screen.setBackgroundColor(BG);
+        screen.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         if(android.os.Build.VERSION.SDK_INT>=30){
-            scroll.setOnApplyWindowInsetsListener((v,insets)->{
+            screen.setOnApplyWindowInsetsListener((v,insets)->{
                 android.graphics.Insets safe=insets.getInsets(android.view.WindowInsets.Type.systemBars() |
                     android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
                 v.setPadding(safe.left,safe.top,safe.right,safe.bottom);
                 return insets;
             });
-        }else scroll.setFitsSystemWindows(true);
+        }else screen.setFitsSystemWindows(true);
         page=column();
         int margin=Math.max(12,(getResources().getConfiguration().screenWidthDp-1120)/2);
-        pad(page,margin,8); scroll.addView(page); setContentView(scroll);
+        pad(page,margin,8); scroll.addView(page); setContentView(screen);
         header(row(page));
         space(page,6);
         LinearLayout instrumentPane=page,meterPane=page;
@@ -410,6 +422,16 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if (instrument().name.equals("Batería"))
             label(page,"Toca un tom a la vez. Las notas son referencias ajustables por elección de perfil. En batería electrónica, usa el altavoz del módulo.",14,MUTED);
         resetFace();
+        if(appearancePanel!=null){
+            if(!listening){
+                int index=target>0?target-1:0;
+                int midi=profile().notes[index];
+                note.setText(noteName(midi));meter.setCents(0);highlight(index,2);
+                reading.setText(String.format(Locale.getDefault(),"%.2f Hz",PitchTracker.frequency(midi,reference)));
+                detail.setText("0 cents");guidance.setText("Muestra de afinación");
+            }
+            appearancePanel.addDock(screen);
+        }
         if(priorScroll>0)scroll.post(()->scroll.scrollTo(0,priorScroll));
     }
     private void profileSelector(LinearLayout panel){
@@ -834,7 +856,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private void save(SharedPreferences.Editor editor){
         editor.putInt("family",family).putInt("variant",variant).putInt("tuning",tuning).putInt("target",target)
-            .putBoolean("day",day).putBoolean("deep",deep).putString("theme",theme.name()).putString("light",light.name()).putInt("reference",reference)
+            .putInt("reference",reference)
             .putInt("tolerance",tolerance).putInt("sensitivity",sensitivity).putInt("smoothing",smoothing)
             .putBoolean("vibrate",vibrate).putBoolean("latinNotes",latinNotes).putBoolean("confirmationSound",confirmationSound).putBoolean("sound",referenceSound).putBoolean("expanded",expanded).apply();
     }
@@ -848,102 +870,127 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         scroll.post(()->scroll.scrollTo(0,0));
     }
     private void settings(){
-        new AppearancePanel().show();
+        if(appearancePanel!=null)return;
+        appearancePanel=new AppearancePanel();
+        appearancePanel.registerBack();
+        render();
     }
+    // Android 12 and earlier. Newer releases use the callback registered by AppearancePanel.
+    @android.annotation.SuppressLint("GestureBackNavigation")
+    @Override public void onBackPressed(){
+        if(appearancePanel!=null)appearancePanel.finish(false);
+        else super.onBackPressed();
+    }
+
     private final class AppearancePanel {
-        private Appearance.Theme chosenTheme=theme;
-        private Appearance.Light chosenLight=light;
-        private boolean lightMode=day,darkLight=deep,showColors;
-        private LinearLayout preview,controls;
-        private ScrollView list;
-        private final int sampleNote=target>0?profile().notes[target-1]:69;
+        private final Appearance.Theme savedTheme=theme;
+        private final Appearance.Light savedLight=light;
+        private final boolean savedDay=day,savedDeep=deep;
+        private android.window.OnBackInvokedCallback back;
 
-        void show(){
-            LinearLayout panel=column();
-            preview=column();
-            controls=column();pad(controls,12,8);
-            list=new ScrollView(MainActivity.this);
-            // Keep the dial visible while browsing swatches on a portrait phone.
-            if(getResources().getConfiguration().screenHeightDp>=540*getResources().getConfiguration().fontScale){
-                panel.addView(preview,-1,-2);panel.addView(list,-1,-2);list.addView(controls);
+        void registerBack(){
+            if(android.os.Build.VERSION.SDK_INT>=33){
+                back=()->finish(false);
+                getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,back);
+            }
+        }
+        void finish(boolean apply){
+            if(android.os.Build.VERSION.SDK_INT>=33 && back!=null)
+                getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
+            appearancePanel=null;
+            if(apply){
+                prefs.edit().putString("theme",theme.name()).putString("light",light.name())
+                    .putBoolean("day",day).putBoolean("deep",deep).apply();
+                syncLauncher();
             }else{
-                LinearLayout stack=column();stack.addView(preview);stack.addView(controls);
-                list.addView(stack);panel.addView(list,-1,-2);
+                theme=savedTheme;light=savedLight;day=savedDay;deep=savedDeep;
             }
-            refresh(false);
-            dialog("Apariencia").setView(panel).setNegativeButton("Cancelar",null)
-                .setPositiveButton("Aplicar",(d,i)->{
-                    theme=chosenTheme;light=chosenLight;day=lightMode;deep=darkLight;
-                    save();syncLauncher();render();
-                }).show();
+            render();
         }
-
-        private void refresh(boolean keepScroll){
-            int scrollY=keepScroll?list.getScrollY():0;
-            preview.removeAllViews();controls.removeAllViews();
-            Appearance sample=new Appearance(chosenTheme,chosenLight,lightMode,darkLight);
-            DialDesign face=DialDesign.forTheme(chosenTheme);
-            preview.setBackgroundColor(sample.panel);
-            LinearLayout heading=row(preview);pad(heading,12,4);
-            ImageView emblem=new ImageView(MainActivity.this);emblem.setImageResource(chosenTheme.emblem);
-            heading.addView(emblem,dp(28),dp(28));
-            TextView caption=label(heading,"Vista previa",14,sample.ink);pad(caption,8,0);
-            caption.setTypeface(face==null?Typeface.DEFAULT_BOLD:face.title);
-            FrameLayout dial=new FrameLayout(MainActivity.this);
-            int height=132+Math.round(45*Math.max(0,getResources().getConfiguration().fontScale-1));
-            preview.addView(dial,-1,dp(height));
-            Meter scale=new Meter(MainActivity.this,sample,tolerance,face);scale.setCents(0);
-            dial.addView(scale,-1,-1);
-            LinearLayout readout=column();readout.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
-            dial.addView(readout,-1,-1);pad(readout,4,4);
-            TextView pitch=label(readout,noteName(sampleNote),38,sample.ink);
-            pitch.setIncludeFontPadding(false);pitch.setGravity(Gravity.CENTER);
-            pitch.setTypeface(face==null?Typeface.DEFAULT_BOLD:face.title);
-            TextView hz=label(readout,String.format(Locale.getDefault(),"%.2f Hz  ·  0 cents",
-                PitchTracker.frequency(sampleNote,reference)),14,sample.ink);hz.setGravity(Gravity.CENTER);
-            controls.setBackgroundColor(PANEL);
-            segment("Modo","Claro","Oscuro",lightMode,()->lightMode=true,()->lightMode=false);
-            segment("Intensidad de luz","Clara","Oscura",!darkLight,()->darkLight=false,()->darkLight=true);
-            space(controls,6);
-            LinearLayout tabs=row(controls);
-            choice(tabs,"Tema · "+chosenTheme.label,!showColors,()->{showColors=false;refresh(false);});
-            tabs.addView(new View(MainActivity.this),dp(4),1);
-            choice(tabs,"Luz · "+chosenLight.label,showColors,()->{showColors=true;refresh(false);});
-            int cols=getResources().getConfiguration().fontScale>1.3f?1:2;
-            int count=showColors?Appearance.Light.values().length:Appearance.Theme.values().length;
-            LinearLayout line=null;
+        void addDock(LinearLayout screen){
+            LinearLayout dock=column();screen.addView(dock,-1,-2);
+            dock.setBackgroundColor(PANEL);
+            View rule=new View(MainActivity.this);rule.setBackgroundColor(palette.border);dock.addView(rule,-1,dp(1));
+            int margin=Math.max(12,(getResources().getConfiguration().screenWidthDp-800)/2);
+            LinearLayout selectors=row(dock);pad(selectors,margin,4);
+            selector(selectors,true);
+            selectors.addView(new View(MainActivity.this),dp(8),1);
+            selector(selectors,false);
+            LinearLayout actions=row(dock);pad(actions,margin,3);
+            TextView preview=label(actions,"Vista previa",14,MUTED);stretch(preview);
+            for(boolean apply:new boolean[]{false,true}){
+                TextView action=label(actions,apply?"Aplicar":"Cancelar",15,apply?palette.onFill:INK);
+                if(apply)action.setBackground(background(palette.fill,18));
+                action.setMinHeight(dp(48));action.setGravity(Gravity.CENTER);pad(action,10,0);
+                bold(action);action.setFocusable(true);action.setOnClickListener(v->finish(apply));
+            }
+        }
+        private void selector(LinearLayout parent,boolean themes){
+            LinearLayout control=new LinearLayout(MainActivity.this);
+            weight(parent,control);control.setGravity(Gravity.CENTER_VERTICAL);
+            control.setMinimumHeight(dp(54));control.setBackground(background(palette.tile,14));pad(control,8,3);
+            marker(control,themes?theme.emblem:0,palette.fill,26);
+            LinearLayout captions=column();weight(control,captions);pad(captions,6,0);
+            String section=themes?"Tema":"Luz", value=themes?theme.label:light.label;
+            label(captions,section,12,MUTED);bold(label(captions,value,15,INK));
+            label(control,"⌄",17,accent);
+            control.setContentDescription(section+" · "+value);control.setFocusable(true);
+            control.setOnClickListener(v->chooseAppearance(themes));
+        }
+        private void marker(LinearLayout parent,int emblem,int color,int size){
+            if(emblem!=0){
+                ImageView image=new ImageView(MainActivity.this);image.setImageResource(emblem);
+                parent.addView(image,dp(size),dp(size));
+            }else{
+                View dot=new View(MainActivity.this);GradientDrawable circle=new GradientDrawable();
+                circle.setShape(GradientDrawable.OVAL);circle.setColor(color);circle.setStroke(dp(1),palette.muted);
+                dot.setBackground(circle);parent.addView(dot,dp(size),dp(size));
+            }
+        }
+        private void chooseAppearance(boolean themes){
+            ScrollView scroll=new ScrollView(MainActivity.this);
+            LinearLayout body=column();scroll.addView(body);pad(body,14,6);body.setBackgroundColor(PANEL);
+            String title=themes?"Tema":"Luz";
+            AlertDialog chooser=dialog(title).setView(scroll).setNegativeButton("Cerrar",null).create();
+            label(body,themes?"Modo de pantalla":"Intensidad de luz",14,MUTED);
+            RadioGroup modes=new RadioGroup(MainActivity.this);
+            modes.setOrientation(getResources().getConfiguration().fontScale>1.45f?LinearLayout.VERTICAL:LinearLayout.HORIZONTAL);
+            body.addView(modes,-1,-2);
+            for(boolean first:new boolean[]{true,false}){
+                RadioButton mode=new RadioButton(MainActivity.this);
+                mode.setText(themes?(first?"Claro":"Oscuro"):(first?"Clara":"Oscura"));
+                mode.setTextColor(INK);mode.setMinHeight(dp(48));
+                mode.setButtonTintList(android.content.res.ColorStateList.valueOf(accent));
+                modes.addView(mode);
+                mode.setChecked(first==(themes?day:!deep));
+                mode.setOnClickListener(v->{if(themes)day=first;else deep=!first;chooser.dismiss();render();});
+            }
+            View rule=new View(MainActivity.this);rule.setBackgroundColor(palette.border);body.addView(rule,-1,dp(1));
+            if(themes && (design==DialDesign.STEEL || design==DialDesign.INK)){
+                TextView art=label(body,"Imágenes de referencia",15,accent);art.setMinHeight(dp(48));
+                art.setGravity(Gravity.CENTER_VERTICAL);art.setFocusable(true);
+                art.setOnClickListener(v->{chooser.dismiss();references(design==DialDesign.STEEL);});
+            }
+            int count=themes?Appearance.Theme.values().length:Appearance.Light.values().length;
             for(int i=0;i<count;i++){
-                if(i%cols==0){space(controls,4);line=row(controls);}
-                else line.addView(new View(MainActivity.this),dp(4),1);
-                if(showColors){
-                    Appearance.Light option=Appearance.Light.values()[i];
-                    Appearance swatch=new Appearance(chosenTheme,option,lightMode,darkLight);
-                    Button button=choice(line,option.label,option==chosenLight,()->{chosenLight=option;refresh(true);});
-                    button.setBackground(background(swatch.fill,10));button.setTextColor(swatch.onFill);
-                }else{
-                    Appearance.Theme option=Appearance.Theme.values()[i];
-                    choice(line,option.label,option==chosenTheme,()->{chosenTheme=option;refresh(true);});
-                }
-                if(cols==2 && i==count-1 && count%2==1){line.addView(new View(MainActivity.this),dp(4),1);weight(line,new View(MainActivity.this));}
+                final int index=i;
+                Appearance.Theme skin=themes?Appearance.Theme.values()[i]:theme;
+                Appearance.Light bulb=themes?light:Appearance.Light.values()[i];
+                String name=themes?skin.label:bulb.label;
+                boolean selected=themes?skin==theme:bulb==light;
+                LinearLayout item=row(body);item.setMinimumHeight(dp(50));pad(item,8,2);
+                if(selected)item.setBackground(background(palette.tile,10));
+                marker(item,themes?skin.emblem:0,deep?bulb.deep:bulb.bright,themes?32:22);
+                TextView text=label(item,name,16,INK);stretch(text);pad(text,10,0);
+                if(selected){bold(text);label(item,"✓",19,accent);}
+                item.setSelected(selected);item.setContentDescription(name);item.setFocusable(true);
+                item.setOnClickListener(v->{
+                    if(themes)theme=Appearance.Theme.values()[index];else light=Appearance.Light.values()[index];
+                    chooser.dismiss();render();
+                });
             }
-            if(face==DialDesign.STEEL || face==DialDesign.INK){
-                space(controls,6);
-                button(controls,"Imágenes de referencia",palette.tile,INK).setOnClickListener(v->references(face==DialDesign.STEEL));
-            }
-            list.post(()->list.scrollTo(0,scrollY));
-        }
-        private void segment(String label,String left,String right,boolean first,Runnable pickLeft,Runnable pickRight){
-            LinearLayout line=row(controls);
-            TextView name=label(line,label,14,INK);stretch(name);bold(name);
-            choice(line,left,first,()->{pickLeft.run();refresh(true);});
-            line.addView(new View(MainActivity.this),dp(4),1);
-            choice(line,right,!first,()->{pickRight.run();refresh(true);});
-            space(controls,4);
-        }
-        private Button choice(LinearLayout row,String text,boolean active,Runnable action){
-            Button option=button(row,(active?"✓  ":"")+text,active?palette.fill:palette.tile,active?palette.onFill:INK);
-            stretch(option);pad(option,4,3);option.setSelected(active);option.setContentDescription(text);
-            option.setOnClickListener(v->action.run());return option;
+            chooser.show();
         }
     }
     private void favorites(){
@@ -1190,7 +1237,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             if(track.write(data,0,frames)==frames && (!continuous || track.setLoopPoints(0,frames,-1)==android.media.AudioTrack.SUCCESS)){
                 track.play();
                 toneEnds=continuous?Long.MAX_VALUE:android.os.SystemClock.elapsedRealtime()+releaseAfter;
-                if(!continuous)page.postDelayed(()->{if(tone==track)stopTone();},releaseAfter);
+                updateScreenAwake();
+                if(!continuous)audioTimer.postDelayed(()->{if(tone==track)stopTone();},releaseAfter);
                 return true;
             }
         }catch(IllegalArgumentException | IllegalStateException ignored){}
@@ -1200,12 +1248,20 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
 
     private void stopTone(){
-        if(tone==null)return;
+        if(tone==null){updateScreenAwake();return;}
         tone.release();
         tone=null;
         toneEnds=android.os.SystemClock.elapsedRealtime()+150;
+        updateScreenAwake();
     }
 
+    private void updateScreenAwake(){
+        boolean active=visible && (listening || tone!=null || (earPanel!=null && earPanel.sequence!=EarSequence.OFF));
+        int flag=android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+        getWindow().setFlags(active?flag:0,flag);
+        if(earPanel!=null && earPanel.window!=null && earPanel.window.getWindow()!=null)
+            earPanel.window.getWindow().setFlags(active?flag:0,flag);
+    }
     private enum EarSequence { OFF, REPEAT, WALK }
 
     private final class EarPanel {
@@ -1341,6 +1397,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             window=dialog("Afinar de oído").setView(panel).setNegativeButton("Cerrar",null).create();
             window.setOnDismissListener(d->{stop();stopTone();earPanel=null;});
             window.show();
+            updateScreenAwake();
         }
 
         private void select(int value){
@@ -1588,9 +1645,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         mic.setTarget(hasStrings && index>=0?PitchTracker.frequency(profile().notes[index],reference):0);
     }
     private void startListening() {
-        mic.setSensitivity(sensitivity);resumeMic=false;listening=true; resetFace(); mic.start(this);
+        mic.setSensitivity(sensitivity);resumeMic=false;listening=true; updateScreenAwake(); resetFace(); mic.start(this);
     }
-    private void stopListening() { mic.stop(); listening=false; resetFace(); }
+    private void stopListening() { mic.stop(); listening=false; updateScreenAwake(); resetFace(); }
     @Override public void failed() { stopListening(); status.setText("Micrófono no disponible"); guidance.setText("Pulsa Activar para reintentar"); }
     @Override public void pitch(double hz,double rms) {
         if(android.os.SystemClock.elapsedRealtime()<toneEnds || ((guidedListening || pair!=null) && earPanel!=null))return;
@@ -1699,6 +1756,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             state.putInt("pairFirst",pair.first);state.putDouble("pairAnchor",pair.anchorHz);
             state.putBoolean("pairMute",pair.waitingForMute);state.putDouble("pairSecond",pair.lastSecondHz);
         }
+        if(appearancePanel!=null){
+            state.putString("previewTheme",theme.name());state.putString("previewLight",light.name());
+            state.putBoolean("previewDay",day);state.putBoolean("previewDeep",deep);
+        }
         state.putBoolean("guidedListening",guidedListening);
         state.putBoolean("waitForRelease",waitForRelease);
         state.putString("roundKey",roundKey);
@@ -1707,9 +1768,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         state.putBoolean("listening",listening || resumeMic);super.onSaveInstanceState(state);
     }
     @Override protected void onStart(){
-        super.onStart();
+        super.onStart();visible=true;updateScreenAwake();
         if(resumeMic && checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)startListening();
     }
-    @Override protected void onStop() { resumeMic=listening;if(earPanel!=null){earPanel.stop();earPanel.window.dismiss();}stopTone(); stopListening(); super.onStop(); }
+    @Override protected void onStop() { visible=false;resumeMic=listening;if(earPanel!=null){earPanel.stop();earPanel.window.dismiss();}stopTone(); stopListening(); super.onStop(); }
     @Override protected void onDestroy() { mic.close(); super.onDestroy(); }
 }
