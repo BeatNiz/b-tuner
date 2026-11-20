@@ -115,10 +115,13 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             }
         }
     }
+    private void styleEmblem(ImageView mark){
+        mark.setImageResource(theme.emblem);
+        if(theme!=Appearance.Theme.DALLAS)mark.setColorFilter(accent);
+    }
     private void header(LinearLayout bar) {
         ImageView emblem=new ImageView(this);
-        emblem.setImageResource(theme.emblem);
-        emblem.setColorFilter(accent);
+        styleEmblem(emblem);
         bar.addView(emblem,dp(36),dp(36));
         LinearLayout branding=column();weight(bar,branding);pad(branding,7,0);
         TextView title=label(branding,"B-Tuner",design==null?23:27,INK);
@@ -312,7 +315,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         LinearLayout heading=column();
         LinearLayout line=row(heading);pad(line,16,14);
         ImageView emblem=new ImageView(this);
-        emblem.setImageResource(theme.emblem);emblem.setColorFilter(accent);
+        styleEmblem(emblem);
         line.addView(emblem,dp(30),dp(30));
         TextView text=label(line,title,21,INK);stretch(text);pad(text,10,0);
         text.setTypeface(design==null?Typeface.DEFAULT_BOLD:design.title);
@@ -375,7 +378,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void notice(String message){
         LinearLayout body=column();body.setBackground(background(PANEL,16));
         LinearLayout content=row(body);pad(content,14,10);
-        ImageView mark=new ImageView(this);mark.setImageResource(theme.emblem);mark.setColorFilter(accent);
+        ImageView mark=new ImageView(this);styleEmblem(mark);
         content.addView(mark,dp(22),dp(22));
         TextView caption=label(content,message,15,INK);pad(caption,8,0);
         Toast toast=new Toast(this);toast.setView(body);toast.setDuration(Toast.LENGTH_SHORT);toast.show();

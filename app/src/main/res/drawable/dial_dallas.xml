@@ -10,9 +10,10 @@
     <path android:strokeColor="?attr/dialLine" android:strokeWidth="1.2"
         android:pathData="M18,15 v7 M18,49 v7 M342,15 v7 M342,49 v7"/>
     <!-- Midfield star directly beneath the zero detent. -->
-    <path android:fillColor="?attr/dialLine" android:pathData="M180,44 L183.8,53 193.5,53.6 186,59.8 188.6,69.3 180,64 171.4,69.3 174,59.8 166.5,53.6 176.2,53 Z"/>
-    <path android:fillColor="?attr/dialField" android:pathData="M180,48 L182.7,54.8 189.9,55.1 184.4,59.4 186.2,66.1 180,62.3 173.8,66.1 175.6,59.4 170.1,55.1 177.3,54.8 Z"/>
-    <path android:fillColor="?attr/dialRelief" android:pathData="M180,50.7 V58.4 L175,64.7 180,61.3 184.8,64.3 182,58.4 187,55.8 182,55.8 Z"/>
+    <path android:fillColor="#CCD7E2" android:pathData="M180.00,43.30 L183.19,53.11 L193.51,53.11 L185.16,59.18 L188.35,68.99 L180.00,62.92 L171.65,68.99 L174.84,59.18 L166.49,53.11 L176.81,53.11 Z"/>
+    <path android:fillColor="#082746" android:pathData="M180.00,44.29 L182.96,53.42 L192.56,53.42 L184.80,59.06 L187.76,68.18 L180.00,62.54 L172.24,68.18 L175.20,59.06 L167.44,53.42 L177.04,53.42 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M180.00,46.00 L182.58,53.95 L190.94,53.95 L184.18,58.86 L186.76,66.81 L180.00,61.89 L173.24,66.81 L175.82,58.86 L169.06,53.95 L177.42,53.95 Z"/>
+    <path android:fillColor="#082746" android:pathData="M180.00,48.13 L182.10,54.60 L188.91,54.60 L183.40,58.61 L185.51,65.08 L180.00,61.08 L174.49,65.08 L176.60,58.61 L171.09,54.60 L177.90,54.60 Z"/>
     <!-- Sleeve bands flank the central readout. -->
     <path android:fillColor="?attr/dialPlane"
         android:pathData="M0,65 L80,112 98,184 H0 Z M360,65 L280,112 262,184 H360 Z"/>
