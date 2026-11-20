@@ -11,15 +11,23 @@ final class Meter extends View {
     private final int tolerance;
     private final RadialGradient glow;
     private static final int[] MARKS={-50,-25,-10,0,10,25,50};
-    Meter(Context context,Appearance palette,int tolerance,boolean astro) {
+    Meter(Context context,Appearance palette,int tolerance,Appearance.Theme theme) {
         super(context); this.palette=palette; this.tolerance=tolerance;
-        chart=astro?context.getDrawable(R.drawable.astro_chart).mutate():null;
-        badge=astro?context.getDrawable(R.drawable.astro_skull):null;
+        boolean astro=theme==Appearance.Theme.ASTRO_SKULL;
+        boolean centauro=theme==Appearance.Theme.EL_CENTAURO;
+        if(astro || centauro){
+            chart=context.getDrawable(astro?R.drawable.astro_chart:R.drawable.centauro_engraving).mutate();
+            badge=context.getDrawable(astro?R.drawable.astro_skull:R.drawable.centauro_mask);
+        }else{
+            chart=null;badge=null;
+        }
         orbit=astro?context.getDrawable(R.drawable.astro_orbit).mutate():null;
-        if(astro){
+        if(chart!=null){
             chart.setTint(palette.accent); chart.setAlpha(palette.day?112:140);
             chart.setBounds(-175,-209,175,-76);
             badge.setBounds(-116,-94,-51,-29);
+        }
+        if(orbit!=null){
             orbit.setBounds(badge.getBounds()); orbit.setTint(palette.accent);
         }
         glow=new RadialGradient(0,-90,100,(palette.accent&0xffffff)|0x24000000,0,Shader.TileMode.CLAMP);
@@ -31,7 +39,8 @@ final class Meter extends View {
         c.translate(0,38);
         p.setColor(0xffffffff);p.setShader(glow);
         c.drawCircle(0,-90,100,p); p.setShader(null);
-        if(chart!=null){chart.draw(c);badge.draw(c);orbit.draw(c);}
+        if(chart!=null){chart.draw(c);badge.draw(c);}
+        if(orbit!=null){orbit.draw(c);}
         for(int t=-50;t<=50;t+=2) {
             c.save(); c.rotate(t*1.48f);
             p.setColor(palette.signal(t,tolerance));

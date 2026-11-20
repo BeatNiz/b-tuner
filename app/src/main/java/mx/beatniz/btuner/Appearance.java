@@ -8,7 +8,9 @@ final class Appearance {
         GRAFITO("Grafito",0xff101115,0xff191b21,0xff282b33,0xff575a62,
             0xfff0f1f5,0xfffdfdff,0xffe5e7ed,0xff999eaa),
         ASTRO_SKULL("Astro Skull",0xff0c0a1a,0xff1b162e,0xff2c2441,0xff655778,
-            0xffece8f5,0xfffcf9ff,0xffe9e0f2,0xff9d89ae);
+            0xffece8f5,0xfffcf9ff,0xffe9e0f2,0xff9d89ae),
+        EL_CENTAURO("El Centauro",0xff120e10,0xff24191d,0xff37272b,0xff795b56,
+            0xfff2e9df,0xfffffaf4,0xffeee1d6,0xffab8e7f);
         final String label;
         final int background,panel,tile,border;
         final int dayBackground,dayPanel,dayTile,dayBorder;
@@ -41,8 +43,13 @@ final class Appearance {
         panel=day?theme.dayPanel:theme.panel;
         tile=day?theme.dayTile:theme.tile;
         border=day?theme.dayBorder:theme.border;
-        ink=astro?(day?0xff211830:0xfff7f0ff):(day?0xff15231c:0xfff1f5f2);
-        muted=astro?(day?0xff56475f:0xffc4b8d0):(day?0xff44584c:0xffb6c5bc);
+        if(theme==Theme.EL_CENTAURO){
+            ink=day?0xff2b171a:0xfffff3e4;
+            muted=day?0xff654b49:0xffd5bdb1;
+        }else{
+            ink=astro?(day?0xff211830:0xfff7f0ff):(day?0xff15231c:0xfff1f5f2);
+            muted=astro?(day?0xff56475f:0xffc4b8d0):(day?0xff44584c:0xffb6c5bc);
+        }
         fill=deep?light.deep:light.bright;
         onFill=contrast(fill,0xff000000)>contrast(fill,0xffffffff)?0xff000000:0xffffffff;
         int tint=fill;

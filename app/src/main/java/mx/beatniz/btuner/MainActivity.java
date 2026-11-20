@@ -84,6 +84,13 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         button.setBackground(background(color,12)); button.setMinHeight(dp(48));
         parent.addView(button,-1,-2); return button;
     }
+    private int themeIcon(int standard,int astro,int centauro){
+        switch(theme){
+            case EL_CENTAURO: return centauro;
+            case ASTRO_SKULL: return astro;
+            default: return standard;
+        }
+    }
     private void render() {
         palette=new Appearance(theme,light,day,deep);
         BG=palette.background; PANEL=palette.panel; INK=palette.ink; MUTED=palette.muted; accent=palette.accent;
@@ -96,19 +103,22 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         scroll.setBackgroundColor(BG); scroll.setFitsSystemWindows(true);
         page=column(); pad(page,12,8); scroll.addView(page); setContentView(scroll);
         LinearLayout header=row(page);
-        boolean astro=theme==Appearance.Theme.ASTRO_SKULL;
+        boolean centauro=theme==Appearance.Theme.EL_CENTAURO;
+        boolean themedHeader=centauro || theme==Appearance.Theme.ASTRO_SKULL;
         ImageView logo=new ImageView(this);
-        logo.setImageResource(R.drawable.ic_pick);logo.setColorFilter(accent); header.addView(logo,dp(40),dp(40));
+        logo.setImageResource(centauro?R.drawable.centauro_wordmark:R.drawable.ic_pick);
+        logo.setColorFilter(centauro?INK:accent);
+        header.addView(logo,dp(centauro?56:40),dp(centauro?56:40));
         LinearLayout branding=column(); weight(header,branding); pad(branding,8,0);
-        bold(label(branding,"B-Tuner",23,INK)); label(branding,astro?"Astro Skull":"Afinador de instrumentos",12,astro?accent:MUTED);
-        icon(header,astro?R.drawable.astro_star:R.drawable.ic_favorite,"Favorito",this::favorites);
-        icon(header,astro?R.drawable.astro_reference:R.drawable.ic_fork,"Tocar nota de referencia",this::playReference);
-        icon(header,astro?R.drawable.astro_settings:R.drawable.ic_settings,"Ajustes de apariencia",this::settings);
+        bold(label(branding,"B-Tuner",23,INK)); label(branding,themedHeader?theme.label:"Afinador de instrumentos",12,themedHeader?accent:MUTED);
+        icon(header,themeIcon(R.drawable.ic_favorite,R.drawable.astro_star,R.drawable.centauro_star),"Favorito",this::favorites);
+        icon(header,themeIcon(R.drawable.ic_fork,R.drawable.astro_reference,R.drawable.centauro_reference),"Tocar nota de referencia",this::playReference);
+        icon(header,themeIcon(R.drawable.ic_settings,R.drawable.astro_settings,R.drawable.centauro_settings),"Ajustes de apariencia",this::settings);
         space(page,10);
         LinearLayout face=card(page); LinearLayout top=row(face);
         status=label(top,"",12,accent); stretch(status); level=label(top,"",12,accent);
         FrameLayout dial=new FrameLayout(this); face.addView(dial,-1,dp(185));
-        meter=new Meter(this,palette,tolerance,astro); dial.addView(meter,-1,-1);
+        meter=new Meter(this,palette,tolerance,theme); dial.addView(meter,-1,-1);
         LinearLayout values=column(); values.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
         dial.addView(values,-1,-1); note=label(values,"—",48,INK); bold(note);
         reading=label(values,"",17,INK); detail=label(values,"",13,MUTED);
