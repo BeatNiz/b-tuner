@@ -99,13 +99,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             bold(label(branding,"B-Tuner",23,INK));
             label(branding,"Afinador de instrumentos",12,MUTED);
         }else{
-            TextView app=label(branding,"B-TUNER",11,accent);
-            app.setLetterSpacing(.18f);
-            bold(app);
-            TextView name=label(branding,theme.label,28,INK);
-            name.setTypeface(design.title);
-            name.setIncludeFontPadding(false);
-            name.setPadding(0,dp(2),0,dp(3));
+            TextView app=label(branding,"B-Tuner",28,INK);
+            app.setTypeface(design.title);
+            app.setIncludeFontPadding(false);
         }
         int favorite=R.drawable.ic_favorite, toneIcon=R.drawable.ic_fork, settingsIcon=R.drawable.ic_settings;
         switch(theme){
