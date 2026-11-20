@@ -67,6 +67,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         expanded=prefs.getBoolean("expanded",false); vibrate=prefs.getBoolean("vibrate",false);
         referenceSound=prefs.getBoolean("sound",false);
         resumeMic=state!=null && state.getBoolean("listening");
+        syncLauncher();
         render();
     }
     private GradientDrawable background(int color, int radius) {
@@ -98,24 +99,37 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         button.setText(caption);
         button.setContentDescription(title);
     }
+    private void syncLauncher(){
+        PackageManager pm=getPackageManager();
+        // Enable the new entry before retiring the previous one.
+        for(int pass=0;pass<2;pass++){
+            for(Appearance.Theme option:Appearance.Theme.values()){
+                boolean selected=option==theme;
+                if(selected!=(pass==0))continue;
+                android.content.ComponentName alias=new android.content.ComponentName(this,getPackageName()+".Launcher_"+option.name());
+                int state=pm.getComponentEnabledSetting(alias);
+                boolean enabled=state==PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
+                    (state==PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && option==Appearance.Theme.BOSQUE);
+                if(enabled!=selected)pm.setComponentEnabledSetting(alias,selected?PackageManager.COMPONENT_ENABLED_STATE_ENABLED:
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,PackageManager.DONT_KILL_APP);
+            }
+        }
+    }
     private void header(LinearLayout bar) {
-        if(design==null){
-            ImageView pick=new ImageView(this);
-            pick.setImageResource(R.drawable.ic_pick);
-            pick.setColorFilter(accent);
-            bar.addView(pick,dp(40),dp(40));
-        }
-        LinearLayout branding=column();
-        weight(bar,branding);
-        if(design==null){
-            pad(branding,8,0);
-            bold(label(branding,"B-Tuner",23,INK));
-            label(branding,"Afinador de instrumentos",12,MUTED);
-        }else{
-            TextView app=label(branding,"B-Tuner",28,INK);
-            app.setTypeface(design.title);
-            app.setIncludeFontPadding(false);
-        }
+        ImageView emblem=new ImageView(this);
+        emblem.setImageResource(theme.emblem);
+        emblem.setColorFilter(accent);
+        bar.addView(emblem,dp(36),dp(36));
+        LinearLayout branding=column();weight(bar,branding);pad(branding,7,0);
+        TextView title=label(branding,"B-Tuner",design==null?23:27,INK);
+        Typeface face=design!=null?design.title:Typeface.create(
+            theme==Appearance.Theme.GRAFITO?"monospace":"sans-serif-medium",Typeface.BOLD);
+        title.setTypeface(face);
+        title.setLetterSpacing(theme==Appearance.Theme.CENTAUROS_Y_CAUDILLOS?.07f:theme==Appearance.Theme.DALLAS?.035f:0);
+        android.text.SpannableString wordmark=new android.text.SpannableString("B-Tuner");
+        wordmark.setSpan(new android.text.style.ForegroundColorSpan(accent),0,2,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        title.setText(wordmark);
+        if(design==null)label(branding,"Afinador de instrumentos",12,MUTED);
         int favorite=R.drawable.ic_favorite, toneIcon=R.drawable.ic_fork, settingsIcon=R.drawable.ic_settings;
         switch(theme){
             case DALLAS:
@@ -400,7 +414,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 case 2:
                     Appearance.Theme[] themes=Appearance.Theme.values();String[] names=new String[themes.length];
                     for(int n=0;n<names.length;n++)names[n]=themes[n].label;
-                    choose("Tema",names,theme.ordinal(),n->theme=themes[n]);break;
+                    choose("Tema",names,theme.ordinal(),n->{theme=themes[n];syncLauncher();});break;
                 case 4: references();break;
                 case 3: choose("Fondo",new String[]{"Claro","Oscuro"},day?0:1,n->day=n==0);break;
             }

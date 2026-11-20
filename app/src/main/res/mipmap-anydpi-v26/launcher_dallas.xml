@@ -1,0 +1,5 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background><shape><solid android:color="#10314F"/></shape></background>
+    <foreground><inset android:inset="21%" android:drawable="@drawable/brand_dallas"/></foreground>
+    <monochrome><inset android:inset="21%" android:drawable="@drawable/brand_dallas"/></monochrome>
+</adaptive-icon>
