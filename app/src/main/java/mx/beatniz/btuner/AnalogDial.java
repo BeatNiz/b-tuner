@@ -21,6 +21,7 @@ final class AnalogDial {
     private final Shader enamel,metal,paper,glassLight,cap,lamp;
 
     private final android.graphics.drawable.Drawable etching;
+    private final DialWatermark watermark;
     private final Path engraving=new Path();
     private final int corner;
     AnalogDial(android.content.Context context,Appearance colors,int tolerance,DialDesign design){
@@ -39,6 +40,7 @@ final class AnalogDial {
             case DALLAS: trim=0xffaebecb;break;
             default: trim=0xffbbaa83;
         }
+        watermark=new DialWatermark(context,colors,trim);
         brass=colors.bosque?(day?0xff80602e:0xffc8ad75):Appearance.mix(trim,ink,.38);
         metal=colors.bosque?wash(0,144,0xffa5a698,0xff555c54,0xff303c34,0xff878c7c):
             wash(0,144,Appearance.mix(trim,Color.WHITE,.45),trim,Appearance.mix(trim,Color.BLACK,.73),trim);
@@ -50,7 +52,7 @@ final class AnalogDial {
         if(design!=null){
             android.content.Context themed=new android.view.ContextThemeWrapper(context,day?design.dayStyle:design.nightStyle);
             etching=themed.getDrawable(design.artwork).mutate();etching.setBounds(10,8,310,136);
-            etching.setAlpha(100);
+            etching.setAlpha(62);
         }else etching=null;
         glassLight=wash(8,88,day?0x20ffffff:0x15ffffff,0x00ffffff);
         lamp=new RadialGradient(CX,27,158,colors.bosque?(day?0x46fff5cb:0x308fa782):((colors.accent&0xffffff)|0x30000000),0,Shader.TileMode.CLAMP);
@@ -133,6 +135,7 @@ final class AnalogDial {
         if(etching!=null){
             c.save();c.clipRect(12,9,308,135);etching.draw(c);c.restore();
         }
+        watermark.draw(c);
         material(lamp);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
         material(glassLight);c.drawPath(glass,p);
         solid(0x60515746);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.4f);
