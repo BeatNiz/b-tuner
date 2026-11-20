@@ -27,6 +27,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private final PitchTracker tracker=new PitchTracker();
     private TextView objective, stability;
     private boolean resumeMic, guidedListening, waitForRelease;
+    private PairTuning pair;
+    private Button nextPair;
     private int silentFrames;
     private NamedTunings named;
     private FavoriteProfiles favorites;
@@ -100,6 +102,13 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             roundKey=state.getString("roundKey","");
             round.confirmed.or(java.util.BitSet.valueOf(state.getLongArray("roundConfirmed")));
             round.shared.or(java.util.BitSet.valueOf(state.getLongArray("roundShared")));
+            int first=state.getInt("pairFirst",-1);
+            if(first>=0 && first%2==0 && first+1<profile().notes.length && courseLabel(1)!=null){
+                pair=new PairTuning(first,profile().notes);
+                pair.anchorHz=state.getDouble("pairAnchor");
+                pair.waitingForMute=state.getBoolean("pairMute");
+                pair.lastSecondHz=state.getDouble("pairSecond");
+            }
         }
         syncLauncher();
         render();
@@ -224,6 +233,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         String profileKey=family+"/"+variant+"/"+tuning+"/"+reference+"/"+tolerance+"/"+java.util.Arrays.toString(profile().notes);
         if(!profileKey.equals(roundKey)){
             guidedListening=false;
+            pair=null;
             round.reset();
             roundKey=profileKey;
         }
@@ -293,6 +303,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         buttonIcon(ear,"Afinar de oído",R.drawable.ic_ear,accent);
         ear.setOnClickListener(v -> {
             if(guidedListening)round.interrupt();
+            if(pair!=null){pair.interrupt();tracker.reset();}
             earPanel=new EarPanel();
             earPanel.show();
         });
@@ -303,7 +314,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         stretch(label(modes,"Objetivo",14,MUTED));
         quick(modes,"Auto","Modo automático",()->selectTarget(0));
         quick(modes,"Manual","Modo manual",()->selectTarget(target>0?target:1));
-        TextView activeMode=(TextView)modes.getChildAt(target==0?1:2);
+        if(courseLabel(1)!=null)
+            quick(modes,"Pares","Afinar por pares",()->startPair(Math.max(0,target-1)));
+        TextView activeMode=(TextView)modes.getChildAt(pair!=null?3:target==0?1:2);
         activeMode.setSelected(true); activeMode.setTextColor(palette.onFill); activeMode.setBackground(background(palette.fill,20));
         space(bank,6);
         int count=profile().notes.length;
@@ -330,11 +343,26 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(48),1); lp.setMargins(dp(1),0,dp(1),0);
             if(headstock==null)stringRow.addView(chip,lp);else headstock.addView(chip);
             chip.setOnClickListener(v->{
+                if(pair!=null){
+                    if((index-1)/2!=pair.first/2)startPair(index-1);
+                    else if(!listening)action.performClick();
+                    return;
+                }
                 selectTarget(index);
                 if(headstock!=null)headstock.pluck(index-1,REFERENCE_TONE_MS);
             });
         }
-        if(pegs!=null){
+        if(pair!=null){
+            LinearLayout steps=row(face);
+            Button repeat=button(steps,"Volver a medir",palette.tile,INK);stretch(repeat);
+            repeat.setOnClickListener(v->startPair(pair.first));
+            boolean last=pair.first+2>=count;
+            nextPair=button(steps,last?"Finalizar":"Siguiente par",palette.fill,palette.onFill);stretch(nextPair);
+            nextPair.setOnClickListener(v->{
+                if(last){pair=null;render();notice("Medición de pares finalizada");}
+                else startPair(pair.first+2);
+            });
+        }else if(pegs!=null){
             Button guide=button(bank,guidedListening?"Salir del recorrido":"Escuchar y avanzar",guidedListening?palette.fill:palette.tile,guidedListening?palette.onFill:INK);
             guide.setOnClickListener(v->{
                 if(guidedListening){selectTarget(target);return;}
@@ -348,6 +376,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             });
         }
         LinearLayout footer=row(bank);
+        if(pair!=null)footer.setVisibility(View.GONE);
         progress=label(footer,"",13,MUTED);stretch(progress);
         restart=button(footer,"Reiniciar",PANEL,INK);
         restart.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
@@ -785,7 +814,15 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             .putInt("tolerance",tolerance).putInt("sensitivity",sensitivity).putInt("smoothing",smoothing)
             .putBoolean("vibrate",vibrate).putBoolean("latinNotes",latinNotes).putBoolean("confirmationSound",confirmationSound).putBoolean("sound",referenceSound).putBoolean("expanded",expanded).apply();
     }
-    private void selectTarget(int index){guidedListening=false;target=index;save();render();if(referenceSound && target>0)playReference();}
+    private void selectTarget(int index){pair=null;guidedListening=false;target=index;save();render();if(referenceSound && target>0)playReference();}
+    private void startPair(int string){
+        guidedListening=false;
+        pair=new PairTuning(string/2*2,profile().notes);
+        render();
+        if(!listening)action.performClick();
+        ScrollView scroll=(ScrollView)page.getParent();
+        scroll.post(()->scroll.scrollTo(0,0));
+    }
     private void settings(){
         new AppearancePanel().show();
     }
@@ -913,7 +950,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 card.setFocusable(true);
                 card.setContentDescription("Activar "+item.name+" · "+instrument.name+" · "+instrument.variants[item.variant]+" · "+tuningProfile.title(latinNotes));
                 card.setOnClickListener(v->{
-                    guidedListening=false;editingProfile=false;
+                    guidedListening=false;editingProfile=false;pair=null;
                     family=item.family;variant=item.variant;tuning=item.tuning;target=0;
                     save(prefs.edit().putInt("preferredFavorite",index));window.dismiss();render();
                 });
@@ -1077,7 +1114,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         s.setOnCheckedChangeListener((b,on)->{change.set(on);save();});
     }
     private void playReference(){
-        int midi=target>0?profile().notes[target-1]:lastGoal>=0?lastGoal:profile().notes[0];
+        int midi=pair!=null?profile().notes[pair.index()]:target>0?profile().notes[target-1]:lastGoal>=0?lastGoal:profile().notes[0];
         playTone(midi,false);
     }
 
@@ -1164,7 +1201,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         private final Runnable repeatTick=this::advanceSequence;
         private Button repeat,walk,shorter,longer;
         private TextView pauseLabel;
-        private int step=Math.max(0,target-1);
+        private int step=pair!=null?pair.index():Math.max(0,target-1);
         private Button lower,higher,play;
         private AlertDialog window;
 
@@ -1435,8 +1472,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         for(int i=0;i<stringRow.getChildCount();i++){
             if(old!=-2 && i!=old && i!=index)continue;
             TextView chip=(TextView)stringRow.getChildAt(i);
-            boolean checked=round.confirmed.get(i);
-            boolean shared=round.shared.get(profile().notes[i]);
+            boolean checked=pair==null && round.confirmed.get(i);
+            boolean shared=pair==null && round.shared.get(profile().notes[i]);
             String marker=checked?" ✓":shared?" ≈":"";
             if(i==index && (state==1 || state==3))marker=state==1?" ↓":" ↑";
             setPegLabel(chip,i+1,marker);
@@ -1458,6 +1495,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private void resetFace() {
         if(headstock!=null)headstock.damp();
+        if(pair!=null)pair.interrupt();
         tracker.reset(); clearReading();
         level.setText("▁▂▃▄▅");level.setAlpha(0.35f);
         buttonIcon(action,listening?"Pausar micrófono":"Activar micrófono",
@@ -1465,6 +1503,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         status.setText(listening ? "●  ESCUCHANDO" : "○  EN PAUSA");
     }
     private void clearReading(){
+        if(pair!=null){showPair(0,false);return;}
         autoStrings.reset();
         round.interrupt();locked=false;lastGoal=-1;highlight(target-1,0);
         if(target==0){
@@ -1482,8 +1521,38 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             (waitForRelease?"Apaga la cuerda anterior y toca ":"Toca ")+position(target)+" · "+noteName(profile().notes[target-1]):"Toca una sola nota");
         objective.setVisibility(View.GONE);
     }
+    private void showPair(double liveHz,boolean stable){
+        int[] notes=profile().notes;
+        int index=pair.index();
+        boolean second=pair.anchorHz>0;
+        double expected=pair.expectedHz(PitchTracker.frequency(notes[pair.first],reference));
+        double hz=pair.waitingForMute?0:liveHz>0?liveHz:pair.lastSecondHz;
+        double cents=hz>0?PitchTracker.cents(hz,expected):Double.NaN;
+        boolean settled=hz>0 && (liveHz>0?stable:pair.lastSecondHz>0);
+        boolean inTune=settled && Math.abs(cents)<=tolerance;
+        String interval=pair.semitones==0?"Unísono":Math.abs(pair.semitones)==12?"Octava":pair.semitones+" semitonos";
+        objective.setVisibility(View.VISIBLE);
+        objective.setText(courseLabel(index+1)+" · "+interval+" · "+noteName(notes[pair.first])+" / "+noteName(notes[pair.first+1]));
+        note.setText(noteName(hz>0?PitchTracker.detected(hz,reference):notes[index]));
+        reading.setText(hz>0?String.format(Locale.getDefault(),"%.2f Hz",hz):"");
+        detail.setText(hz>0?String.format(Locale.getDefault(),"%+.1f cents",cents):"");
+        meter.setCents(cents);
+        highlight(index,settled?(inTune?2:cents<0?1:3):0);
+        stability.setText("Última lectura");
+        stability.setVisibility(liveHz<=0 && pair.lastSecondHz>0?View.VISIBLE:View.GONE);
+        guidance.setTextColor(settled?palette.signal(cents,tolerance):INK);
+        if(!listening)guidance.setText("Activa el micrófono para medir el par");
+        else if(pair.waitingForMute)guidance.setText("Primera cuerda medida · silénciala");
+        else if(!second)guidance.setText(!settled?"Toca solo la primera cuerda":
+            inTune?"Mantén la primera cuerda":"Afina la primera cuerda · "+(cents<0?"sube el tono":"baja el tono"));
+        else guidance.setText(!settled?"Toca solo la segunda cuerda":inTune?"✓ Par a intervalo":
+            "Segunda cuerda "+(cents<0?"grave · sube el tono":"aguda · baja el tono"));
+        nextPair.setEnabled(second && inTune);
+        nextPair.setAlpha(nextPair.isEnabled()?1f:.45f);
+    }
     private void updateMicTarget(boolean hasStrings){
-        mic.setTarget(hasStrings && target>0?PitchTracker.frequency(profile().notes[target-1],reference):0);
+        int index=pair==null?target-1:pair.waitingForMute?pair.first:pair.index();
+        mic.setTarget(hasStrings && index>=0?PitchTracker.frequency(profile().notes[index],reference):0);
     }
     private void startListening() {
         mic.setSensitivity(sensitivity);resumeMic=false;listening=true; resetFace(); mic.start(this);
@@ -1491,7 +1560,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void stopListening() { mic.stop(); listening=false; resetFace(); }
     @Override public void failed() { stopListening(); status.setText("Micrófono no disponible"); guidance.setText("Pulsa Activar para reintentar"); }
     @Override public void pitch(double hz,double rms) {
-        if(android.os.SystemClock.elapsedRealtime()<toneEnds || (guidedListening && earPanel!=null))return;
+        if(android.os.SystemClock.elapsedRealtime()<toneEnds || ((guidedListening || pair!=null) && earPanel!=null))return;
         if(guidedListening && waitForRelease){
             silentFrames=hz<=0?silentFrames+1:0;
             if(silentFrames>=2){waitForRelease=false;clearReading();}
@@ -1501,6 +1570,16 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         level.setText("▁▂▃▄▅".substring(0,bars)+"·····".substring(bars));level.setAlpha(1);
         level.setContentDescription("Nivel de entrada "+bars+" de 5");
         double measured=tracker.update(hz,smoothing);
+        if(pair!=null){
+            boolean wasWaiting=pair.waitingForMute;
+            pair.observe(hz,measured,tracker.stable(),PitchTracker.frequency(profile().notes[pair.first],reference),tolerance);
+            if(wasWaiting!=pair.waitingForMute){
+                tracker.reset();updateMicTarget(true);measured=0;
+            }
+            showPair(hz>0?measured:0,tracker.stable());
+            if(headstock!=null && hz>0 && !pair.waitingForMute)headstock.followStringLevel(rms);
+            return;
+        }
         if(measured==0){if(lastGoal!=-1)clearReading();return;}
         objective.setVisibility(View.VISIBLE);
         int detected=PitchTracker.detected(measured,reference);
@@ -1583,6 +1662,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         else status.setText("Permite el micrófono en los ajustes de la app");
     }
     @Override protected void onSaveInstanceState(Bundle state){
+        if(pair!=null){
+            state.putInt("pairFirst",pair.first);state.putDouble("pairAnchor",pair.anchorHz);
+            state.putBoolean("pairMute",pair.waitingForMute);state.putDouble("pairSecond",pair.lastSecondHz);
+        }
         state.putBoolean("guidedListening",guidedListening);
         state.putBoolean("waitForRelease",waitForRelease);
         state.putString("roundKey",roundKey);
