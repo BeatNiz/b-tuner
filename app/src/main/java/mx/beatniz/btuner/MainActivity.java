@@ -103,6 +103,19 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }
         syncLauncher();
         render();
+        if(android.os.Build.VERSION.SDK_INT<31 && state==null)showLegacyLaunchIcon();
+    }
+    private void showLegacyLaunchIcon(){
+        FrameLayout content=findViewById(android.R.id.content);
+        FrameLayout cover=new FrameLayout(this);
+        cover.setBackgroundColor(BG);
+        ImageView mark=new ImageView(this);
+        styleEmblem(mark);
+        cover.addView(mark,new FrameLayout.LayoutParams(dp(96),dp(96),Gravity.CENTER));
+        cover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        content.addView(cover,-1,-1);
+        cover.postOnAnimation(()->cover.animate().alpha(0f).setDuration(240)
+            .withEndAction(()->content.removeView(cover)).start());
     }
     private GradientDrawable background(int color, int radius) {
         GradientDrawable shape = new GradientDrawable();
@@ -135,6 +148,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private void syncLauncher(){
         PackageManager pm=getPackageManager();
+        if(android.os.Build.VERSION.SDK_INT>=31)
+            getSplashScreen().setSplashScreenTheme(day?theme.dayLaunchStyle:theme.launchStyle);
         // Enable the new entry before retiring the previous one.
         for(int pass=0;pass<2;pass++){
             for(Appearance.Theme option:Appearance.Theme.values()){
@@ -151,7 +166,6 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private void styleEmblem(ImageView mark){
         mark.setImageResource(theme.emblem);
-        if(theme!=Appearance.Theme.DALLAS)mark.setColorFilter(accent);
     }
     private void header(LinearLayout bar) {
         ImageView emblem=new ImageView(this);
@@ -811,8 +825,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             preview.setBackgroundColor(sample.panel);
             LinearLayout heading=row(preview);pad(heading,12,4);
             ImageView emblem=new ImageView(MainActivity.this);emblem.setImageResource(chosenTheme.emblem);
-            if(chosenTheme!=Appearance.Theme.DALLAS)emblem.setColorFilter(sample.accent);
-            heading.addView(emblem,dp(22),dp(22));
+            heading.addView(emblem,dp(28),dp(28));
             TextView caption=label(heading,"Vista previa",14,sample.ink);pad(caption,8,0);
             caption.setTypeface(face==null?Typeface.DEFAULT_BOLD:face.title);
             FrameLayout dial=new FrameLayout(MainActivity.this);

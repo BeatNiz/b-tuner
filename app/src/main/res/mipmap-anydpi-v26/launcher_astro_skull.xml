@@ -1,5 +1,5 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background><shape><solid android:color="#28203F"/></shape></background>
+    <background android:drawable="@drawable/icon_ground_astro_skull"/>
     <foreground><inset android:inset="21%" android:drawable="@drawable/brand_astro_skull"/></foreground>
     <monochrome><inset android:inset="21%" android:drawable="@drawable/brand_astro_skull"/></monochrome>
 </adaptive-icon>

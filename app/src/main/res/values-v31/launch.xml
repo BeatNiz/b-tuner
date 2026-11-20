@@ -1,0 +1,61 @@
+<resources>
+    <style name="AppLaunch" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#0B1511</item>
+    </style>
+    <style name="Launch_bosque" parent="AppLaunch">
+        <item name="android:windowSplashScreenBackground">#0B1511</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_bosque</item>
+    </style>
+    <style name="Launch_bosque_day" parent="Launch_bosque">
+        <item name="android:windowSplashScreenBackground">#EDF4EE</item>
+    </style>
+    <style name="Launch_grafito" parent="AppLaunch">
+        <item name="android:windowSplashScreenBackground">#101115</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_grafito</item>
+    </style>
+    <style name="Launch_grafito_day" parent="Launch_grafito">
+        <item name="android:windowSplashScreenBackground">#F0F1F5</item>
+    </style>
+    <style name="Launch_astro_skull" parent="AppLaunch">
+        <item name="android:windowSplashScreenBackground">#0C0A1A</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_astro_skull</item>
+    </style>
+    <style name="Launch_astro_skull_day" parent="Launch_astro_skull">
+        <item name="android:windowSplashScreenBackground">#ECE8F5</item>
+    </style>
+    <style name="Launch_el_centauro" parent="AppLaunch">
+        <item name="android:windowSplashScreenBackground">#120E10</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_el_centauro</item>
+    </style>
+    <style name="Launch_el_centauro_day" parent="Launch_el_centauro">
+        <item name="android:windowSplashScreenBackground">#F2E9DF</item>
+    </style>
+    <style name="Launch_el_bohemio" parent="AppLaunch">
+        <item name="android:windowSplashScreenBackground">#070E28</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_el_bohemio</item>
+    </style>
+    <style name="Launch_el_bohemio_day" parent="Launch_el_bohemio">
+        <item name="android:windowSplashScreenBackground">#EDF3FF</item>
+    </style>
+    <style name="Launch_centauros_y_caudillos" parent="AppLaunch">
+        <item name="android:windowSplashScreenBackground">#101820</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_centauros_y_caudillos</item>
+    </style>
+    <style name="Launch_centauros_y_caudillos_day" parent="Launch_centauros_y_caudillos">
+        <item name="android:windowSplashScreenBackground">#EDF1F4</item>
+    </style>
+    <style name="Launch_locomotion_ladth" parent="AppLaunch">
+        <item name="android:windowSplashScreenBackground">#161615</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_locomotion_ladth</item>
+    </style>
+    <style name="Launch_locomotion_ladth_day" parent="Launch_locomotion_ladth">
+        <item name="android:windowSplashScreenBackground">#F3F1E9</item>
+    </style>
+    <style name="Launch_dallas" parent="AppLaunch">
+        <item name="android:windowSplashScreenBackground">#081626</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_dallas</item>
+    </style>
+    <style name="Launch_dallas_day" parent="Launch_dallas">
+        <item name="android:windowSplashScreenBackground">#E7ECF1</item>
+    </style>
+</resources>

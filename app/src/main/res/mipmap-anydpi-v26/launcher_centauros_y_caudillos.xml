@@ -1,5 +1,5 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background><shape><solid android:color="#29445D"/></shape></background>
+    <background android:drawable="@drawable/icon_ground_centauros_y_caudillos"/>
     <foreground><inset android:inset="21%" android:drawable="@drawable/brand_centauros_y_caudillos"/></foreground>
     <monochrome><inset android:inset="21%" android:drawable="@drawable/brand_centauros_y_caudillos"/></monochrome>
 </adaptive-icon>

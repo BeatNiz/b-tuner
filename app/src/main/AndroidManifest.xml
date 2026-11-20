@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-feature android:name="android.hardware.microphone" android:required="true"/>
-    <application android:label="B-Tuner" android:icon="@mipmap/ic_launcher" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+    <application android:label="B-Tuner" android:icon="@mipmap/launcher_bosque" android:theme="@style/AppLaunch" android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true"/>
         <activity-alias android:name=".Launcher_BOSQUE" android:targetActivity=".MainActivity"
             android:enabled="true" android:exported="true" android:icon="@mipmap/launcher_bosque">

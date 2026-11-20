@@ -3,28 +3,37 @@ package mx.beatniz.btuner;
 /** Surface palettes and two tones per light. Stored enum names are stable preference keys. */
 final class Appearance {
     enum Theme {
-        BOSQUE("Bosque",R.drawable.brand_bosque,0xff0b1511,0xff182a23,0xff22372e,0xff476352,
+        BOSQUE("Bosque",R.mipmap.launcher_bosque,R.style.Launch_bosque,R.style.Launch_bosque_day,
+            0xff0b1511,0xff182a23,0xff22372e,0xff476352,
             0xffedf4ee,0xfffbfffb,0xffe1ece3,0xff8ca897),
-        GRAFITO("Grafito",R.drawable.brand_grafito,0xff101115,0xff191b21,0xff282b33,0xff575a62,
+        GRAFITO("Grafito",R.mipmap.launcher_grafito,R.style.Launch_grafito,R.style.Launch_grafito_day,
+            0xff101115,0xff191b21,0xff282b33,0xff575a62,
             0xfff0f1f5,0xfffdfdff,0xffe5e7ed,0xff999eaa),
-        ASTRO_SKULL("Astro Skull",R.drawable.brand_astro_skull,0xff0c0a1a,0xff1b162e,0xff2c2441,0xff655778,
+        ASTRO_SKULL("Astro Skull",R.mipmap.launcher_astro_skull,R.style.Launch_astro_skull,R.style.Launch_astro_skull_day,
+            0xff0c0a1a,0xff1b162e,0xff2c2441,0xff655778,
             0xffece8f5,0xfffcf9ff,0xffe9e0f2,0xff9d89ae),
-        EL_CENTAURO("El Centauro",R.drawable.brand_el_centauro,0xff120e10,0xff24191d,0xff37272b,0xff795b56,
+        EL_CENTAURO("El Centauro",R.mipmap.launcher_el_centauro,R.style.Launch_el_centauro,R.style.Launch_el_centauro_day,
+            0xff120e10,0xff24191d,0xff37272b,0xff795b56,
             0xfff2e9df,0xfffffaf4,0xffeee1d6,0xffab8e7f),
-        EL_BOHEMIO("BLSC",R.drawable.brand_el_bohemio,0xff070e28,0xff101e48,0xff172e62,0xff4269c6,
+        EL_BOHEMIO("BLSC",R.mipmap.launcher_el_bohemio,R.style.Launch_el_bohemio,R.style.Launch_el_bohemio_day,
+            0xff070e28,0xff101e48,0xff172e62,0xff4269c6,
             0xffedf3ff,0xffffffff,0xffe4edff,0xff92afe6),
-        CENTAUROS_Y_CAUDILLOS("CyC",R.drawable.brand_centauros_y_caudillos,0xff101820,0xff1b2938,0xff283a4e,0xff627589,
+        CENTAUROS_Y_CAUDILLOS("CyC",R.mipmap.launcher_centauros_y_caudillos,R.style.Launch_centauros_y_caudillos,R.style.Launch_centauros_y_caudillos_day,
+            0xff101820,0xff1b2938,0xff283a4e,0xff627589,
             0xffedf1f4,0xfffafbfc,0xffe0e7ee,0xff899bad),
-        LOCOMOTION_LADTH("LLADTH",R.drawable.brand_locomotion_ladth,0xff161615,0xff232321,0xff30302e,0xff66645d,
+        LOCOMOTION_LADTH("LLADTH",R.mipmap.launcher_locomotion_ladth,R.style.Launch_locomotion_ladth,R.style.Launch_locomotion_ladth_day,
+            0xff161615,0xff232321,0xff30302e,0xff66645d,
             0xfff3f1e9,0xfffffef9,0xffe8e6dd,0xff9d9a8d),
-        DALLAS("Dallas",R.drawable.brand_dallas,0xff081626,0xff10253c,0xff19344e,0xff5e7892,
+        DALLAS("Dallas",R.mipmap.launcher_dallas,R.style.Launch_dallas,R.style.Launch_dallas_day,
+            0xff081626,0xff10253c,0xff19344e,0xff5e7892,
             0xffe7ecf1,0xfffcfdff,0xffdce5ed,0xff869cb0);
         final String label;
-        final int emblem;
+        final int emblem, launchStyle, dayLaunchStyle;
         final int background,panel,tile,border;
         final int dayBackground,dayPanel,dayTile,dayBorder;
-        Theme(String label,int emblem,int background,int panel,int tile,int border,
+        Theme(String label,int emblem,int launchStyle,int dayLaunchStyle,int background,int panel,int tile,int border,
               int dayBackground,int dayPanel,int dayTile,int dayBorder){
+            this.launchStyle=launchStyle;this.dayLaunchStyle=dayLaunchStyle;
             this.emblem=emblem;this.dayBackground=dayBackground;this.dayPanel=dayPanel;this.dayTile=dayTile;this.dayBorder=dayBorder;
             this.label=label;this.background=background;this.panel=panel;this.tile=tile;this.border=border;
         }
