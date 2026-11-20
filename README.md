@@ -27,6 +27,10 @@ En guitarra, **Afinación → Personalizada → Editar las seis cuerdas** permit
 
 El piano cubre A0–C8 en temperamento igual. Los perfiles de batería proponen alturas para tres toms. El timbre, la resonancia y el micrófono del teléfono influyen en la lectura, especialmente en percusión y registros extremos.
 
+## Afinar de oído
+
+Pulsa **Afinar de oído**, elige la nota y la octava (A0–C8) y toca **Reproducir tono**. El tono usa el La4 configurado y suena hasta pulsar **Detener tono**, cerrar el apartado o salir de la app. Puedes cambiar la nota mientras suena. La selección se recuerda al volver y funciona con el micrófono apagado.
+
 ## Catálogo
 
 Guitarra (6, 7 y 12 cuerdas), bajo (4, 5 y 6 cuerdas), banjo, batería, mandolina, ukelele, violín, violonchelo, piano, bajo sexto, tololoche, requinto romántico, viola, contrabajo, bajo quinto, guitalele, charango, cuatro venezolano y arpa diatónica (26 cuerdas en Do mayor, C3–G6). El catálogo editable se encuentra en [Catalog.java](app/src/main/java/mx/beatniz/btuner/Catalog.java).

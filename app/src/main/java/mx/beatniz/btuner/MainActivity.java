@@ -33,6 +33,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private TextView level, detail;
     private android.media.AudioTrack tone;
     private long toneEnds;
+    private EarPanel earPanel;
     private final MicInput mic = new MicInput();
     private int family, variant, tuning, target;
     private boolean listening;
@@ -198,6 +199,11 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             if(listening) stopListening();
             else if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) startListening();
             else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},1);
+        });
+        space(page,8);
+        button(page,"Afinar de oído",PANEL,INK).setOnClickListener(v -> {
+            earPanel=new EarPanel();
+            earPanel.show();
         });
         space(page,8);
         String[] families=new String[Catalog.ALL.length];
@@ -415,17 +421,136 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         s.setOnCheckedChangeListener((b,on)->{if(vibration)vibrate=on;else referenceSound=on;save();});
     }
     private void playReference(){
-        stopTone();int midi=target>0?profile().notes[target-1]:lastGoal>=0?lastGoal:profile().notes[0];
-        double hz=PitchTracker.frequency(midi,reference);int rate=44100;short[] data=new short[rate/2];
-        for(int i=0;i<data.length;i++)data[i]=(short)(6500*Math.min(1,Math.min(i,data.length-1-i)/350.0)*Math.sin(2*Math.PI*hz*i/rate));
-        android.media.AudioTrack t=new android.media.AudioTrack(android.media.AudioManager.STREAM_MUSIC,rate,android.media.AudioFormat.CHANNEL_OUT_MONO,
-            android.media.AudioFormat.ENCODING_PCM_16BIT,data.length*2,android.media.AudioTrack.MODE_STATIC);
-        tone=t;if(t.getState()!=android.media.AudioTrack.STATE_UNINITIALIZED && t.write(data,0,data.length)==data.length){
-            t.play();toneEnds=android.os.SystemClock.elapsedRealtime()+650;
-        }
-        page.postDelayed(()->{if(tone==t)stopTone();},650);
+        int midi=target>0?profile().notes[target-1]:lastGoal>=0?lastGoal:profile().notes[0];
+        playTone(midi,false);
     }
-    private void stopTone(){if(tone!=null){tone.release();tone=null;}}
+
+    private boolean playTone(int midi,boolean continuous){
+        stopTone();
+        double hz=PitchTracker.frequency(midi,reference);
+        int rate=44100;
+        // Fit whole cycles into the sustained buffer so the loop joins at zero.
+        int cycles=(int)Math.round(hz);
+        int frames=continuous?(int)Math.round(rate*cycles/hz):rate/2;
+        short[] data=new short[frames];
+        for(int i=0;i<frames;i++){
+            double phase=continuous?2*Math.PI*cycles*i/frames:2*Math.PI*hz*i/rate;
+            double envelope=continuous?1:Math.min(1,Math.min(i,frames-1-i)/350.0);
+            data[i]=(short)(6500*envelope*Math.sin(phase));
+        }
+        try{
+            android.media.AudioTrack track=new android.media.AudioTrack(android.media.AudioManager.STREAM_MUSIC,rate,
+                android.media.AudioFormat.CHANNEL_OUT_MONO,android.media.AudioFormat.ENCODING_PCM_16BIT,
+                frames*2,android.media.AudioTrack.MODE_STATIC);
+            tone=track;
+            if(track.write(data,0,frames)==frames && (!continuous || track.setLoopPoints(0,frames,-1)==android.media.AudioTrack.SUCCESS)){
+                track.play();
+                toneEnds=continuous?Long.MAX_VALUE:android.os.SystemClock.elapsedRealtime()+650;
+                if(!continuous)page.postDelayed(()->{if(tone==track)stopTone();},650);
+                return true;
+            }
+        }catch(IllegalArgumentException | IllegalStateException ignored){}
+        stopTone();
+        Toast.makeText(this,"No se pudo reproducir el tono",Toast.LENGTH_SHORT).show();
+        return false;
+    }
+
+    private void stopTone(){
+        if(tone==null)return;
+        tone.release();
+        tone=null;
+        toneEnds=android.os.SystemClock.elapsedRealtime()+150;
+    }
+
+    private final class EarPanel {
+        private final Button[] notes=new Button[12];
+        private final android.media.AudioManager audio=(android.media.AudioManager)getSystemService(AUDIO_SERVICE);
+        private final android.media.AudioManager.OnAudioFocusChangeListener focus=change->{if(change<0)stop();};
+        private int midi=Math.max(21,Math.min(108,prefs.getInt("earNote",target>0?profile().notes[target-1]:69)));
+        private boolean playing;
+        private TextView frequency,octave;
+        private Button lower,higher,play;
+        private AlertDialog window;
+
+        void show(){
+            stopTone();
+            ScrollView scroll=new ScrollView(MainActivity.this);
+            LinearLayout body=column();
+            scroll.addView(body);
+            pad(body,16,12);
+            body.setBackgroundColor(PANEL);
+            frequency=label(body,"",23,INK);
+            frequency.setGravity(Gravity.CENTER);
+            label(body,"Nota",14,MUTED);
+            for(int r=0;r<3;r++){
+                LinearLayout keys=row(body);
+                for(int col=0;col<4;col++){
+                    int pitch=r*4+col;
+                    Button key=button(keys,Catalog.NAMES[pitch],palette.tile,INK);
+                    stretch(key);
+                    notes[pitch]=key;
+                    key.setOnClickListener(v->select(midi/12*12+pitch));
+                }
+            }
+            space(body,8);
+            LinearLayout register=row(body);
+            lower=button(register,"−",palette.tile,INK);
+            stretch(lower); lower.setContentDescription("Bajar octava");
+            octave=label(register,"",16,INK); stretch(octave); octave.setGravity(Gravity.CENTER);
+            higher=button(register,"+",palette.tile,INK);
+            stretch(higher); higher.setContentDescription("Subir octava");
+            lower.setOnClickListener(v->select(Math.max(21,midi-12)));
+            higher.setOnClickListener(v->select(Math.min(108,midi+12)));
+            space(body,12);
+            play=button(body,"",palette.fill,palette.onFill);
+            play.setOnClickListener(v->{
+                if(playing){stop();return;}
+                if(audio.requestAudioFocus(focus,android.media.AudioManager.STREAM_MUSIC,
+                        android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)!=android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED){
+                    Toast.makeText(MainActivity.this,"Audio no disponible",Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                playing=playTone(midi,true);
+                if(!playing)audio.abandonAudioFocus(focus);
+                refresh();
+            });
+            refresh();
+            window=dialog().setTitle("Afinar de oído").setView(scroll).setNegativeButton("Cerrar",null).create();
+            window.setOnDismissListener(d->{stop();earPanel=null;});
+            window.show();
+        }
+
+        private void select(int value){
+            if(value==midi)return;
+            midi=value;
+            prefs.edit().putInt("earNote",midi).apply();
+            if(playing && !playTone(midi,true))stop();
+            refresh();
+        }
+        private void refresh(){
+            frequency.setText(String.format(Locale.getDefault(),"%s  ·  %.2f Hz",Catalog.note(midi),PitchTracker.frequency(midi,reference)));
+            octave.setText("Octava "+(midi/12-1));
+            for(int i=0;i<notes.length;i++){
+                int key=midi/12*12+i;
+                boolean active=key==midi;
+                notes[i].setEnabled(key>=21 && key<=108);
+                notes[i].setAlpha(notes[i].isEnabled()?1f:.35f);
+                notes[i].setSelected(active);
+                notes[i].setTextColor(active?palette.onFill:INK);
+                notes[i].setBackground(background(active?palette.fill:palette.tile,8));
+            }
+            lower.setEnabled(midi/12>21/12);
+            higher.setEnabled(midi/12<108/12);
+            play.setText(playing?"Detener tono":"Reproducir tono");
+        }
+        private void stop(){
+            if(!playing)return;
+            playing=false;
+            stopTone();
+            audio.abandonAudioFocus(focus);
+            refresh();
+        }
+    }
     private String targetText(int midi){
         return String.format(Locale.getDefault(),"Objetivo  %s  ·  %.2f Hz",Catalog.note(midi),PitchTracker.frequency(midi,reference));
     }
@@ -524,6 +649,6 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         super.onStart();
         if(resumeMic && checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)startListening();
     }
-    @Override protected void onStop() { resumeMic=listening;stopTone(); stopListening(); super.onStop(); }
+    @Override protected void onStop() { resumeMic=listening;if(earPanel!=null){earPanel.stop();earPanel.window.dismiss();}stopTone(); stopListening(); super.onStop(); }
     @Override protected void onDestroy() { mic.close(); super.onDestroy(); }
 }
