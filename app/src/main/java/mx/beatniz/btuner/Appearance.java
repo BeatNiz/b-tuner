@@ -97,7 +97,7 @@ final class Appearance {
         if(distance<25)return mix(near,warn,(distance-tolerance)/(25-tolerance));
         return mix(warn,bad,Math.min(1,(distance-25)/25));
     }
-    private static int mix(int from,int to,double amount){
+    static int mix(int from,int to,double amount){
         double weight=amount*amount*(3-2*amount);
         int result=0xff000000;
         for(int shift=0;shift<=16;shift+=8){

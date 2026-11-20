@@ -10,8 +10,8 @@ android {
         applicationId 'mx.beatniz.btuner'
         minSdk 23
         targetSdk 36
-        versionCode 50
-        versionName '1.41.0'
+        versionCode 51
+        versionName '1.42.0'
     }
 }
 dependencies { testImplementation 'junit:junit:4.13.2' }

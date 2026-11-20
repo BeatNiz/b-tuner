@@ -240,8 +240,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         scroll.setBackgroundColor(BG); scroll.setFitsSystemWindows(true);
         page=column(); pad(page,12,8); scroll.addView(page); setContentView(scroll);
         header(row(page));
-        space(page,6); profileSelector();
-        space(page,10);
+        space(page,6);
         LinearLayout face=card(page);
         if(design!=null){
             pad(face,0,0);
@@ -298,8 +297,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             earPanel.show();
         });
         space(page,8);
-        LinearLayout bank=card(page); LinearLayout modes=row(bank);
-        stretch(label(modes,"Selección de nota",14,INK));
+        LinearLayout bank=card(page);
+        profileSelector(bank);
+        LinearLayout modes=row(bank);
+        stretch(label(modes,"Objetivo",14,MUTED));
         quick(modes,"Auto","Modo automático",()->selectTarget(0));
         quick(modes,"Manual","Modo manual",()->selectTarget(target>0?target:1));
         TextView activeMode=(TextView)modes.getChildAt(target==0?1:2);
@@ -334,14 +335,6 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             });
         }
         if(pegs!=null){
-            String[] layouts=pegs.choices();
-            String key=pegLayoutKey(count);
-            LinearLayout layout=row(bank);
-            tile(layout,"Clavijero",layouts[headLayout],()->choose("Clavijero",layouts,headLayout,i->prefs.edit().putInt(key,i).apply()));
-            if(headLayout!=0)tile(layout,"Orientación",leftHanded?"Zurda":"Diestra",()->choose("Orientación",
-                new String[]{"Diestra","Zurda"},leftHanded?1:0,i->{
-                    leftHanded=i==1;prefs.edit().putBoolean("leftHanded",i==1).apply();
-                }));
             Button guide=button(bank,guidedListening?"Salir del recorrido":"Escuchar y avanzar",guidedListening?palette.fill:palette.tile,guidedListening?palette.onFill:INK);
             guide.setOnClickListener(v->{
                 if(guidedListening){selectTarget(target);return;}
@@ -361,14 +354,13 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         restart.setOnClickListener(v->{round.reset();if(guidedListening){target=1;waitForRelease=false;save();render();return;}refreshRound();int current=highlighted;highlighted=-2;highlight(current,chipState);});
         refreshRound();
         highlighted=-2; chipState=-1;
-        space(page,6); advanced();
+        space(page,6); advanced(pegs);
         if (instrument().name.equals("Batería"))
             label(page,"Toca un tom a la vez. Las notas son referencias ajustables por elección de perfil. En batería electrónica, usa el altavoz del módulo.",14,MUTED);
         resetFace();
         if(priorScroll>0)scroll.post(()->scroll.scrollTo(0,priorScroll));
     }
-    private void profileSelector(){
-        LinearLayout panel=card(page);
+    private void profileSelector(LinearLayout panel){
         LinearLayout bar=row(panel);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setMinimumHeight(dp(48));
@@ -429,6 +421,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         chip.setTextSize(14);chip.setIncludeFontPadding(false);chip.setMinWidth(dp(48));pad(chip,2,1);
         chip.setContentDescription(pos+" · "+noteName(profile().notes[index-1]));
         return chip;
+    }
+    private void stylePeg(TextView peg,boolean active,boolean lit){
+        peg.setSelected(active);
+        peg.setTextColor(lit?palette.onFill:active?accent:INK);
+        if(!active){peg.setBackground(null);return;}
+        GradientDrawable pill=background(lit?palette.fill:palette.tile,16);
+        pill.setStroke(dp(1),accent);
+        peg.setBackground(new android.graphics.drawable.InsetDrawable(pill,dp(1),dp(3),dp(1),dp(3)));
     }
     private void setPegLabel(TextView chip,int index,String marker){
         String pitch=noteName(profile().notes[index-1]);
@@ -960,7 +960,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             editor.dismiss();render();favorites();
         });
     }
-    private void advanced(){
+    private void advanced(PegLayout pegs){
         LinearLayout c=card(page),heading=row(c);
         ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.ic_settings);
         icon.setColorFilter(accent);heading.addView(icon,dp(22),dp(22));
@@ -984,6 +984,16 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         slider(c,"Sensibilidad",sensitivity,true);
         slider(c,"Suavizado",smoothing,false);
         space(c,6);
+        if(pegs!=null){
+            String[] layouts=pegs.choices();
+            String key=pegLayoutKey(pegs.strings);
+            LinearLayout layout=row(c);
+            tile(layout,"Clavijero",layouts[headLayout],()->choose("Clavijero",layouts,headLayout,i->prefs.edit().putInt(key,i).apply()));
+            if(headLayout!=0)tile(stacked?row(c):layout,"Orientación",leftHanded?"Zurda":"Diestra",()->choose("Orientación",
+                new String[]{"Diestra","Zurda"},leftHanded?1:0,i->{
+                    leftHanded=i==1;prefs.edit().putBoolean("leftHanded",leftHanded).apply();
+                }));
+        }
         String[] conventions={"C–D–E","Do–Re–Mi"};
         tile(row(c),"Notación de notas",conventions[latinNotes?1:0],
             ()->choose("Notación de notas",conventions,latinNotes?1:0,i->latinNotes=i==1));
@@ -1351,11 +1361,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 TextView peg=(TextView)referencePegs.getChildAt(i);
                 boolean active=i==step;
                 boolean lit=active && sounding;
-                peg.setSelected(active);
-                peg.setTextColor(lit?palette.onFill:active?accent:INK);
-                GradientDrawable surface=background(lit?palette.fill:palette.tile,9);
-                if(active)surface.setStroke(dp(2),accent);
-                peg.setBackground(surface);
+                stylePeg(peg,active,lit);
             }
         }
         private void refresh(){
@@ -1420,6 +1426,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         String label=count==profile().notes.length?"Ronda completa":count+" de "+profile().notes.length+" verificadas";
         if(shared>0)label+=" · Unísonos detectados: "+shared;
         progress.setText(label);
+        progress.setVisibility(count+shared>0 || guidedListening?View.VISIBLE:View.GONE);
         restart.setVisibility(count+shared==0?View.GONE:View.VISIBLE);
     }
     private void highlight(int index,int state){
@@ -1436,7 +1443,11 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             chip.setSelected(i==index);
             chip.setContentDescription(position(i+1)+" · "+noteName(profile().notes[i])+
                 (checked?" · Verificada":shared?" · Unísono detectado":"")+(i==index?new String[]{""," · Grave"," · Afinado"," · Agudo"}[state]:""));
-            chip.setTextColor(i==index?palette.onFill:INK);chip.setBackground(background(i==index?palette.fill:palette.tile,9));
+            if(headstock!=null)stylePeg(chip,i==index,i==index);
+            else{
+                chip.setTextColor(i==index?palette.onFill:INK);
+                chip.setBackground(background(i==index?palette.fill:palette.tile,9));
+            }
         }
         if(headstock!=null)headstock.select(index);
         if(stringRow.getParent() instanceof HorizontalScrollView && index>=0 && old!=index){
@@ -1456,20 +1467,20 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void clearReading(){
         autoStrings.reset();
         round.interrupt();locked=false;lastGoal=-1;highlight(target-1,0);
-        if(design==null){
-            note.setText("—");reading.setText("— Hz");detail.setText("— cents");
+        if(target==0){
+            note.setText("—");reading.setText("");detail.setText("");
         }else{
-            int goal=target==0?69:profile().notes[target-1];
+            int goal=profile().notes[target-1];
             note.setText(noteName(goal));
             reading.setText(String.format(Locale.getDefault(),"%.2f Hz",PitchTracker.frequency(goal,reference)));
-            detail.setText(target==0?"Nota de referencia":"Nota objetivo");
+            detail.setText("Nota objetivo");
         }
         meter.setCents(Double.NaN);guidance.setTextColor(INK);
-        stability.setVisibility(design==null?View.VISIBLE:View.GONE);
+        stability.setVisibility(View.GONE);
         stability.setText(listening?"Esperando señal":"Micrófono en pausa");
         guidance.setText(!listening?"Activa el micrófono para afinar":guidedListening?
             (waitForRelease?"Apaga la cuerda anterior y toca ":"Toca ")+position(target)+" · "+noteName(profile().notes[target-1]):"Toca una sola nota");
-        objective.setText(target==0?"Objetivo automático":targetText(profile().notes[target-1]));
+        objective.setVisibility(View.GONE);
     }
     private void updateMicTarget(boolean hasStrings){
         mic.setTarget(hasStrings && target>0?PitchTracker.frequency(profile().notes[target-1],reference):0);
@@ -1491,6 +1502,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         level.setContentDescription("Nivel de entrada "+bars+" de 5");
         double measured=tracker.update(hz,smoothing);
         if(measured==0){if(lastGoal!=-1)clearReading();return;}
+        objective.setVisibility(View.VISIBLE);
         int detected=PitchTracker.detected(measured,reference);
         double midi=69+PitchTracker.cents(measured,reference)/100;
         int goal=target==0?Catalog.nearest(profile().notes,midi):profile().notes[target-1];
