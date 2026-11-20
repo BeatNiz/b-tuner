@@ -342,26 +342,45 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if(priorScroll>0)scroll.post(()->scroll.scrollTo(0,priorScroll));
     }
     private void profileSelector(){
-        LinearLayout bar=row(page);
-        bar.setBackground(background(PANEL,12));
-        pad(bar,12,6);
-        bar.setMinimumHeight(dp(52));
-        LinearLayout summary=column();weight(bar,summary);
-        TextView name=label(summary,editingProfile?"Configurar instrumento":instrument().name,17,INK);
-        bold(name);
-        label(summary,editingProfile?"Instrumento, variante y afinación":instrument().variants[variant]+" · "+profile().title(latinNotes),13,MUTED);
+        LinearLayout panel=card(page);
+        LinearLayout bar=row(panel);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setMinimumHeight(dp(48));
+        ImageView emblem=new ImageView(this);
+        emblem.setImageResource(R.drawable.ic_instrument);
+        emblem.setColorFilter(accent);
+        bar.addView(emblem,dp(26),dp(26));
+        LinearLayout summary=column();weight(bar,summary);pad(summary,10,2);
+        TextView name=label(summary,editingProfile?"Perfil de afinación":instrument().name,18,INK);
+        name.setTypeface(design==null?Typeface.DEFAULT_BOLD:design.title);
+        if(!editingProfile){
+            label(summary,instrument().variants[variant]+" · "+profile().title(latinNotes),14,INK);
+            if(tuning<0)bold(label(summary,"Afinación propia",12,accent));
+        }
         TextView edit=label(bar,editingProfile?"Listo":"Cambiar",14,accent);bold(edit);
-        bar.setContentDescription(editingProfile?"Listo, cerrar configuración":"Cambiar instrumento y afinación: "+instrument().name+", "+profile().title(latinNotes));
+        pad(edit,10,6);edit.setBackground(background(palette.tile,12));
+        bar.setContentDescription(editingProfile?"Listo, cerrar configuración":
+            "Cambiar · "+instrument().name+" · "+instrument().variants[variant]+" · "+
+            profile().title(latinNotes)+(tuning<0?" · Afinación propia":""));
         bar.setOnClickListener(v->{editingProfile=!editingProfile;render();});
         if(!editingProfile)return;
-        String[] families=new String[Catalog.ALL.length];
-        for(int i=0;i<families.length;i++) families[i]=Catalog.ALL[i].name;
-        LinearLayout first=row(page);
-        tile(first,"Instrumento",instrument().name,()->choose("Instrumento",families,family,i->{family=i;variant=tuning=target=0;}));
-        tile(first,"Variante",instrument().variants[variant],instrument().variants.length==1 ? null :
-            ()->choose("Variante",instrument().variants,variant,i->variant=i));
-        LinearLayout second=row(page);
-        tile(second,"Afinación",profile().title(latinNotes),instrument().profiles.length>1 || canCustomize()?this::chooseTuning:null);
+        boolean compact=getResources().getConfiguration().screenWidthDp<380 ||
+            getResources().getConfiguration().fontScale>1.15f;
+        LinearLayout first=row(panel);
+        tile(first,"Instrumento",instrument().name,()->{
+            java.util.ArrayList<ProfileOption> options=new java.util.ArrayList<>();
+            for(int i=0;i<Catalog.ALL.length;i++)options.add(new ProfileOption(i,Catalog.ALL[i].name,null));
+            profileDialog("Instrumento",options,family,i->{
+                if(i!=family){family=i;variant=tuning=target=0;}
+            }).show();
+        });
+        tile(compact?row(panel):first,"Variante",instrument().variants[variant],instrument().variants.length==1?null:()->{
+            java.util.ArrayList<ProfileOption> options=new java.util.ArrayList<>();
+            for(int i=0;i<instrument().variants.length;i++)options.add(new ProfileOption(i,instrument().variants[i],null));
+            profileDialog("Variante",options,variant,i->variant=i).show();
+        });
+        tile(row(panel),tuning<0?"Afinación propia":"Afinación",profile().title(latinNotes),
+            instrument().profiles.length>1 || canCustomize()?this::chooseTuning:null);
     }
 
     private String pegLayoutKey(int count){
@@ -457,7 +476,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                     ListView list=result.getListView();
                     if(list!=null){
                         list.setBackgroundColor(PANEL);
-                        list.setDivider(new android.graphics.drawable.ColorDrawable(palette.border));
+                        list.setDivider(new android.graphics.drawable.ColorDrawable(list.getAdapter() instanceof BaseAdapter && !(list.getAdapter() instanceof ArrayAdapter)?PANEL:palette.border));
                         list.setDividerHeight(1);
                         list.setSelector(new android.graphics.drawable.RippleDrawable(
                             android.content.res.ColorStateList.valueOf((accent & 0xffffff)|0x36000000),null,null));
@@ -515,7 +534,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         int icon=0;
         if(title.equals("Instrumento"))icon=R.drawable.ic_instrument;
         if(title.equals("Variante"))icon=R.drawable.ic_layers;
-        if(title.equals("Afinación"))icon=R.drawable.ic_fork;
+        if(title.equals("Afinación") || title.equals("Afinación propia"))icon=R.drawable.ic_fork;
         if(icon!=0){
             ImageView mark=new ImageView(this);mark.setImageResource(icon);mark.setColorFilter(accent);
             c.addView(mark,dp(22),dp(22));
@@ -576,19 +595,78 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             editor.dismiss();render();
         });
     }
+    private static final class ProfileOption {
+        final Integer id;
+        final String name,detail;
+        ProfileOption(Integer id,String name,String detail){this.id=id;this.name=name;this.detail=detail;}
+    }
+    private AlertDialog.Builder profileDialog(String title,java.util.List<ProfileOption> options,int current,Selection select){
+        BaseAdapter adapter=new BaseAdapter(){
+            public int getCount(){return options.size();}
+            public ProfileOption getItem(int i){return options.get(i);}
+            public long getItemId(int i){return i;}
+            public boolean areAllItemsEnabled(){return false;}
+            public boolean isEnabled(int i){return getItem(i).id!=null;}
+            public View getView(int i,View recycled,android.view.ViewGroup parent){
+                ProfileOption option=getItem(i);
+                LinearLayout wrapper=column();pad(wrapper,10,2);
+                if(option.id==null){
+                    TextView heading=label(wrapper,option.name,13,accent);
+                    bold(heading);pad(heading,6,6);
+                    if(android.os.Build.VERSION.SDK_INT>=28)heading.setAccessibilityHeading(true);
+                    return wrapper;
+                }
+                boolean active=option.id==current;
+                LinearLayout line=row(wrapper);pad(line,12,8);line.setMinimumHeight(dp(48));
+                line.setBackground(background(active?palette.fill:palette.tile,12));
+                int ink=active?palette.onFill:INK;
+                LinearLayout caption=column();weight(line,caption);
+                TextView name=label(caption,option.name,16,ink);
+                if(active)bold(name);
+                if(option.detail!=null)label(caption,option.detail,13,active?ink:MUTED);
+                if(active){
+                    TextView check=label(line,"✓",19,ink);bold(check);pad(check,6,0);
+                }
+                wrapper.setContentDescription(option.name+(option.detail==null?"":" · "+option.detail)+(active?" · Selección activa":""));
+                return wrapper;
+            }
+        };
+        int checked=-1;
+        for(int i=0;i<options.size();i++)if(Integer.valueOf(current).equals(options.get(i).id))checked=i;
+        return dialog(title).setSingleChoiceItems(adapter,checked,(d,i)->{
+            Integer id=options.get(i).id;
+            if(id==null)return;
+            d.dismiss();select.select(id);save();render();
+        }).setNegativeButton("Cerrar",null);
+    }
+    private String tuningNotes(Catalog.Profile entry){
+        int[] notes=entry.notes;
+        if(notes.length>12)return noteName(notes[0])+" – "+noteName(notes[notes.length-1]);
+        StringBuilder text=new StringBuilder();
+        for(int note:notes){
+            if(text.length()>0)text.append("  ");
+            text.append(noteName(note));
+        }
+        return text.toString();
+    }
     private void chooseTuning(){
-        java.util.ArrayList<Integer> ids=new java.util.ArrayList<>();
-        java.util.ArrayList<String> names=new java.util.ArrayList<>();
-        for(int i=0;i<named.list(family).size();i++){
-            ids.add(-i-1);names.add(named.list(family).get(i).name+" · Propia");
+        java.util.ArrayList<ProfileOption> options=new java.util.ArrayList<>();
+        if(!named.list(family).isEmpty()){
+            options.add(new ProfileOption(null,"Mis afinaciones",null));
+            for(int i=0;i<named.list(family).size();i++){
+                Catalog.Profile own=named.list(family).get(i);
+                options.add(new ProfileOption(-i-1,own.name,tuningNotes(own)));
+            }
+            options.add(new ProfileOption(null,"De catálogo",null));
         }
         for(int i=0;i<instrument().profiles.length;i++){
             if(family==0 && i==7)continue;
-            ids.add(i);names.add(instrument().profiles[i].title(latinNotes));
+            Catalog.Profile entry=instrument().profiles[i];
+            options.add(new ProfileOption(i,entry.title(latinNotes),tuningNotes(entry)));
         }
-        AlertDialog.Builder chooser=dialog("Afinación").setSingleChoiceItems(names.toArray(new String[0]),ids.indexOf(tuning),(d,i)->{
-            tuning=ids.get(i);target=0;save();d.dismiss();render();
-        }).setNegativeButton("Cerrar",null);
+        AlertDialog.Builder chooser=profileDialog("Afinación",options,tuning,i->{
+            if(tuning!=i){tuning=i;target=0;}
+        });
         if(canCustomize())chooser.setPositiveButton("Crear",(d,i)->editCustom(false));
         if(tuning<0)chooser.setNeutralButton("Editar",(d,i)->editCustom(true));
         chooser.show();
