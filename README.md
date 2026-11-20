@@ -1,0 +1,30 @@
+# B-Tuner
+
+Afinador Android en español para 15 instrumentos. Procesa el micrófono en el dispositivo. La referencia es La4 = 440 Hz.
+
+## Instalar o compilar
+
+Descarga [B-Tuner-debug.apk](apk/B-Tuner-debug.apk) en un teléfono con Android 6.0 o posterior y abre el archivo para instalar la versión de prueba.
+
+Para compilar desde el código, abre la carpeta del proyecto en Android Studio o usa JDK 17 o posterior, Android SDK 36 y el Gradle Wrapper incluido. Configura `ANDROID_HOME` o la ruta `sdk.dir` en `local.properties`. En Windows ejecuta:
+
+```powershell
+.\gradlew.bat testDebugUnitTest assembleDebug
+```
+
+La compilación genera `app/build/outputs/apk/debug/app-debug.apk`. En macOS y Linux usa `./gradlew`.
+
+## Afinar
+
+1. Selecciona instrumento, variante y afinación. Las variantes que usan el mismo encordado comparten las notas de referencia.
+2. Selecciona **Automático** para seguir la nota más cercana del perfil, o fija un objetivo para trabajar una cuerda, tecla o tom.
+3. Pulsa **Activar micrófono**, concede el permiso y toca una nota a la vez. Con instrumentos eléctricos o digitales, usa un sonido limpio y coloca el teléfono cerca del altavoz.
+4. Sigue la indicación para subir o bajar el tono. El indicador marca **Afinado** dentro de ±5 cents. Para un instrumento muy desafinado, fija primero el objetivo.
+
+El piano cubre A0–C8 en temperamento igual. Los perfiles de batería proponen alturas para tres toms. El timbre, la resonancia y el micrófono del teléfono influyen en la lectura, especialmente en percusión y registros extremos.
+
+## Catálogo
+
+Guitarra, bajo, banjo, batería, mandolina, ukelele, violín, violonchelo, piano, bajo sexto, tololoche, requinto romántico, viola, contrabajo y bajo quinto. El catálogo editable se encuentra en [Catalog.java](app/src/main/java/mx/beatniz/btuner/Catalog.java).
+
+Los perfiles regionales incluyen las cuerdas compañeras del bajo sexto, el tololoche en La–Re–Sol–Do y el requinto romántico una cuarta por encima de la guitarra. [Encordado de bajo sexto](https://www.daddario.com/products/ej86-bajo-sexto-strings) · [Encordado de tololoche](https://thegcs.co/shop/tololoche) · [Referencia del requinto](https://escholarship.org/content/qt59b695pb/qt59b695pb_noSplash_cba486db7a0429a6e6d8f382e89bb200.pdf)
