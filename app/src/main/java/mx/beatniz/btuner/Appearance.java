@@ -13,8 +13,8 @@ final class Appearance {
             0xfff0f1f5,0xfffdfdff,0xffe5e7ed,0xff999eaa),
         ASTRO_SKULL("Astro Skull",R.drawable.brand_astro_skull,R.drawable.watermark_astro,R.mipmap.launcher_astro_skull,R.style.Launch_astro_skull,R.style.Launch_astro_skull_day,
             R.drawable.astro_star,R.drawable.astro_reference,R.drawable.astro_settings,
-            0xff0c0a1a,0xff1b162e,0xff2c2441,0xff655778,
-            0xffece8f5,0xfffcf9ff,0xffe9e0f2,0xff9d89ae),
+            0xff090a0b,0xff151719,0xff212427,0xff555a5e,
+            0xffe1e2df,0xfff2f2ee,0xffe0e2df,0xff858b8b),
         EL_CENTAURO("El Centauro",R.drawable.brand_el_centauro,R.drawable.watermark_centauro,R.mipmap.launcher_el_centauro,R.style.Launch_el_centauro,R.style.Launch_el_centauro_day,
             R.drawable.centauro_star,R.drawable.centauro_reference,R.drawable.centauro_settings,
             0xff120e10,0xff24191d,0xff37272b,0xff795b56,
@@ -91,12 +91,13 @@ final class Appearance {
             ink=day?0xff2b171a:0xfffff3e4;
             muted=day?0xff654b49:0xffd5bdb1;
         }else{
-            ink=astro?(day?0xff211830:0xfff7f0ff):(day?0xff15231c:0xfff1f5f2);
-            muted=astro?(day?0xff56475f:0xffc4b8d0):(day?0xff44584c:0xffb6c5bc);
+            ink=astro?(day?0xff181b1d:0xffedece6):(day?0xff15231c:0xfff1f5f2);
+            muted=astro?(day?0xff4c5356:0xffb4b8b9):(day?0xff44584c:0xffb6c5bc);
         }
-        fill=deep?light.deep:light.bright;
+        int selectedLight=deep?light.deep:light.bright;
+        fill=astro?mix(day?0xff202427:0xff3d4246,selectedLight,.14):selectedLight;
         onFill=contrast(fill,0xff000000)>contrast(fill,0xffffffff)?0xff000000:0xffffffff;
-        int tint=fill;
+        int tint=selectedLight;
         while(contrast(tint,tile)<4.6 || contrast(tint,panel)<4.6)
             tint=blend(tint,day?0xff000000:0xffffffff);
         accent=tint;

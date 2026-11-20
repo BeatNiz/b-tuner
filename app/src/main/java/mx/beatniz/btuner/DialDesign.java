@@ -8,7 +8,7 @@ enum DialDesign {
     INK(R.drawable.dial_ladth, R.style.DialInkDay, R.style.DialInkNight, "serif", Typeface.BOLD_ITALIC, 8),
     VELVET(R.drawable.dial_bohemio, R.style.DialVelvetDay, R.style.DialVelvetNight, "serif", Typeface.ITALIC, 18),
     CARMINE(R.drawable.dial_centauro, R.style.DialCarmineDay, R.style.DialCarmineNight, "serif", Typeface.BOLD, 5),
-    ORBIT(R.drawable.dial_astro, R.style.DialOrbitDay, R.style.DialOrbitNight, "sans-serif-condensed", Typeface.BOLD, 22),
+    ORBIT(R.drawable.dial_astro, R.style.DialOrbitDay, R.style.DialOrbitNight, "sans-serif-condensed", Typeface.BOLD, 8),
     GRIDIRON(R.drawable.dial_dallas, R.style.DialDallasDay, R.style.DialDallasNight, "sans-serif-condensed", Typeface.BOLD_ITALIC, 6);
 
     final int artwork, dayStyle, nightStyle, radius;

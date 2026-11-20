@@ -17,11 +17,11 @@
         <item name="android:windowSplashScreenBackground">#F0F1F5</item>
     </style>
     <style name="Launch_astro_skull" parent="AppLaunch">
-        <item name="android:windowSplashScreenBackground">#0C0A1A</item>
+        <item name="android:windowSplashScreenBackground">#090A0B</item>
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_astro_skull</item>
     </style>
     <style name="Launch_astro_skull_day" parent="Launch_astro_skull">
-        <item name="android:windowSplashScreenBackground">#ECE8F5</item>
+        <item name="android:windowSplashScreenBackground">#E1E2DF</item>
     </style>
     <style name="Launch_el_centauro" parent="AppLaunch">
         <item name="android:windowSplashScreenBackground">#120E10</item>

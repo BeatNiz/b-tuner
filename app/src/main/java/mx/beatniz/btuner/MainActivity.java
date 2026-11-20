@@ -596,7 +596,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private ImageButton icon(LinearLayout row,int resource,String description,Runnable click){
         ImageButton image=new ImageButton(this);
-        image.setImageResource(resource);image.setColorFilter(accent);pad(image,12,12);
+        image.setImageResource(resource);image.setColorFilter(theme==Appearance.Theme.ASTRO_SKULL?INK:accent);pad(image,12,12);
         image.setBackground(hardware(InstrumentHardware.Surface.KEY,palette.tile,24));
         image.setContentDescription(description);
         LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(48),dp(48));
@@ -1042,7 +1042,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             LinearLayout control=new LinearLayout(MainActivity.this);
             weight(parent,control);control.setGravity(Gravity.CENTER_VERTICAL);
             control.setMinimumHeight(dp(54));control.setBackground(background(palette.tile,14));pad(control,8,3);
-            marker(control,themes?theme.pickArt:0,palette.fill,26);
+            marker(control,themes?theme.pickArt:0,deep?light.deep:light.bright,26);
             LinearLayout captions=column();weight(control,captions);pad(captions,6,0);
             String section=themes?"Tema":"Luz", value=themes?theme.label:light.label;
             label(captions,section,12,MUTED);bold(label(captions,value,15,INK));

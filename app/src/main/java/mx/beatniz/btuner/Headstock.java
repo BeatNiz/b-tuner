@@ -54,8 +54,13 @@ final class Headstock extends ViewGroup {
         shape=shapeFor(instrument,variant);
         keyX=new float[count];pinX=new float[count];
         boolean lacquer=variant.startsWith("Eléctric") && !friction;
-        woodDark=Appearance.mix(palette.tile,palette.day?0xffa47851:0xff4a2c22,lacquer?.22:.68);
-        woodLight=Appearance.mix(palette.border,palette.day?0xffe5c69a:0xffaa754d,lacquer?.24:.68);
+        if(palette.theme==Appearance.Theme.ASTRO_SKULL){
+            woodDark=lacquer?0xff141719:0xff242221;
+            woodLight=lacquer?0xff63696b:0xff625e58;
+        }else{
+            woodDark=Appearance.mix(palette.tile,palette.day?0xffa47851:0xff4a2c22,lacquer?.22:.68);
+            woodLight=Appearance.mix(palette.border,palette.day?0xffe5c69a:0xffaa754d,lacquer?.24:.68);
+        }
         paired=instrument.equals("Bajo sexto") || instrument.equals("Bajo quinto") || instrument.equals("Charango") ||
             instrument.equals("Mandolina") || (instrument.equals("Guitarra") && count==12);
         gauges=new float[count];

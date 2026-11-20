@@ -1,31 +1,13 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="360dp" android:height="184dp" android:viewportWidth="360" android:viewportHeight="184">
-    <path android:pathData="M0,0H360V184H0Z" android:fillColor="?attr/dialField" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M0,151 Q30,118 69,147 Q85,155 101,184 H0Z" android:fillColor="?attr/dialPlane" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M0,164 Q27,125 63,146 Q42,141 31,150 Q14,161 7,184 H0Z" android:fillColor="?attr/dialRelief" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M0,171 Q32,117 78,157 M4,172 Q27,137 49,138" android:fillColor="#00000000" android:strokeColor="?attr/dialLine" android:strokeWidth="0.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillAlpha="0.7" android:strokeAlpha="0.7"/>
-    <path android:pathData="M12,178 Q20,164 31,163 Q36,164 31,168 Q23,169 18,178Z M53,154 Q57,152 64,157 Q63,159 57,158Z" android:fillColor="?attr/dialShadow" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M245,176 C278,171 312,158 335,140 S360,108 350,106 M245,179 C277,177 323,158 345,139 M297,184 Q319,170 339,151 Q358,134 360,121" android:fillColor="#00000000" android:strokeColor="?attr/dialRelief" android:strokeWidth="1.1" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M257,144 L277,128 294,136 319,123 M22,63 L37,46 48,49 61,29" android:fillColor="#00000000" android:strokeColor="?attr/dialRelief" android:strokeWidth="0.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M256.5,144a1.5,1.5 0,1 0,3,0a1.5,1.5 0,1 0,-3,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M275,128a2,2 0,1 0,4,0a2,2 0,1 0,-4,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M292.7,136a1.3,1.3 0,1 0,2.6,0a1.3,1.3 0,1 0,-2.6,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M316.8,123a2.2,2.2 0,1 0,4.4,0a2.2,2.2 0,1 0,-4.4,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M20.6,63a1.4,1.4 0,1 0,2.8,0a1.4,1.4 0,1 0,-2.8,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M35.3,46a1.7,1.7 0,1 0,3.4,0a1.7,1.7 0,1 0,-3.4,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M47,49a1,1 0,1 0,2,0a1,1 0,1 0,-2,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M59.3,29a1.7,1.7 0,1 0,3.4,0a1.7,1.7 0,1 0,-3.4,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M12,96a1,1 0,1 0,2,0a1,1 0,1 0,-2,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M329.7,72a1.3,1.3 0,1 0,2.6,0a1.3,1.3 0,1 0,-2.6,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M279.8,24a1.2,1.2 0,1 0,2.4,0a1.2,1.2 0,1 0,-2.4,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M84,17a1,1 0,1 0,2,0a1,1 0,1 0,-2,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M106,44a1,1 0,1 0,2,0a1,1 0,1 0,-2,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M252,68a1,1 0,1 0,2,0a1,1 0,1 0,-2,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M88,117a1,1 0,1 0,2,0a1,1 0,1 0,-2,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M338,37a1,1 0,1 0,2,0a1,1 0,1 0,-2,0" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <path android:pathData="M324,155 l1.4,4.5 4.6,1.5 -4.6,1.4 -1.4,4.6 -1.5,-4.6 -4.5,-1.4 4.5,-1.5Z" android:fillColor="?attr/dialLine" android:fillAlpha="1" android:strokeAlpha="1"/>
-    <!-- The rim and visor are cut into the lunar limb at the bottom left. -->
-    <path android:fillColor="?attr/dialShadow" android:strokeColor="?attr/dialLine" android:strokeWidth="1.1" android:pathData="M22,184 C19,175 20,165 27,157 Q35,148 47,150 Q61,151 67,162 L69,173 64,184Z"/>
-    <path android:fillColor="?attr/dialRelief" android:pathData="M27,171 Q28,155 43,154 Q55,153 61,163 L64,175 59,178 55,178 54,183 41,183 39,179 32,177Z"/>
-    <path android:fillColor="?attr/dialShadow" android:pathData="M32,164 Q38,161 44,166 L42,171 Q35,174 32,169Z M48,166 Q53,161 59,162 L59,167 Q55,171 49,171Z M44,176 L47,171 50,175Z"/>
-    <path android:fillColor="#00000000" android:strokeColor="?attr/dialLine" android:strokeWidth="0.8" android:pathData="M17,176 Q16,158 29,149 M36,151 Q47,145 59,153 M40,180 L41,183 M46,179 L47,183 M52,179 L52,182"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="184dp" android:viewportWidth="360" android:viewportHeight="184">
+    <path android:fillColor="?attr/dialField" android:fillAlpha="1"
+        android:pathData="M0,0H360V184H0Z"/>
+    <path android:strokeColor="?attr/dialRelief" android:strokeWidth="1.2" android:strokeAlpha="1" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M6,175 Q23,148 53,139 M12,179 Q26,157 48,148 M303,160 Q333,152 355,126 M309,164 Q340,154 356,135"/>
+    <path android:strokeColor="?attr/dialLine" android:strokeWidth="1.3" android:strokeAlpha="1" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M14,167l4,3 M24,155l3,4 M36,146l3,5 M334,145l3,5 M344,137l3,4"/>
+    <path android:fillColor="#8876A3" android:fillAlpha="1"
+        android:pathData="M307,166h12v3h-12z"/>
+    <path android:strokeColor="?attr/dialLine" android:strokeWidth="1.8" android:strokeAlpha="1" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M322,168h12"/>
 </vector>

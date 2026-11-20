@@ -10,8 +10,8 @@ android {
         applicationId 'mx.beatniz.btuner'
         minSdk 23
         targetSdk 36
-        versionCode 60
-        versionName '1.50.0'
+        versionCode 61
+        versionName '1.51.0'
     }
     if (System.getenv('BTUNER_KEYSTORE')) {
         signingConfigs {

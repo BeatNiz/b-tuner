@@ -61,18 +61,18 @@
         <item name="dialLine">#E3AF91</item>
     </style>
     <style name="DialOrbitDay">
-        <item name="dialField">#E9E5F4</item>
-        <item name="dialPlane">#D9D2EA</item>
-        <item name="dialRelief">#B1A8CA</item>
-        <item name="dialShadow">#8D839F</item>
-        <item name="dialLine">#635387</item>
+        <item name="dialField">#DEE0DD</item>
+        <item name="dialPlane">#C6C9C8</item>
+        <item name="dialRelief">#9DA3A3</item>
+        <item name="dialShadow">#7A8183</item>
+        <item name="dialLine">#41484A</item>
     </style>
     <style name="DialOrbitNight">
-        <item name="dialField">#211B36</item>
-        <item name="dialPlane">#302B4D</item>
-        <item name="dialRelief">#514968</item>
-        <item name="dialShadow">#26213F</item>
-        <item name="dialLine">#C4B8EE</item>
+        <item name="dialField">#181A1C</item>
+        <item name="dialPlane">#24272A</item>
+        <item name="dialRelief">#52595C</item>
+        <item name="dialShadow">#34383B</item>
+        <item name="dialLine">#AFB4B4</item>
     </style>
     <style name="DialDallasNight">
         <item name="dialField">#102B48</item>

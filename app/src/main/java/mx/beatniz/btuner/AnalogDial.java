@@ -32,7 +32,7 @@ final class AnalogDial {
         int trim;
         switch(colors.theme){
             case GRAFITO: trim=0xffa6b7c1;break;
-            case ASTRO_SKULL: trim=0xffac98d7;break;
+            case ASTRO_SKULL: trim=0xff858b8e;break;
             case EL_CENTAURO: trim=0xffce8b68;break;
             case EL_BOHEMIO: trim=0xff91aee0;break;
             case CENTAUROS_Y_CAUDILLOS: trim=0xffd5ad70;break;
@@ -55,7 +55,8 @@ final class AnalogDial {
             etching.setAlpha(62);
         }else etching=null;
         glassLight=wash(8,88,day?0x20ffffff:0x15ffffff,0x00ffffff);
-        lamp=new RadialGradient(CX,27,158,colors.bosque?(day?0x46fff5cb:0x308fa782):((colors.accent&0xffffff)|0x30000000),0,Shader.TileMode.CLAMP);
+        int backlight=(colors.accent&0xffffff)|(design==DialDesign.ORBIT?0x0e000000:0x30000000);
+        lamp=new RadialGradient(CX,27,158,colors.bosque?(day?0x46fff5cb:0x308fa782):backlight,0,Shader.TileMode.CLAMP);
         cap=colors.bosque?wash(123,138,0xffe5d6ac,0xff9b8c6d,0xff5a5546,0xffc8bea1):wash(123,138,Color.WHITE,trim,colors.theme.panel,trim);
         buildNeedle(colors.theme);
         buildEngraving(colors.theme);
@@ -89,8 +90,8 @@ final class AnalogDial {
                     for(int i=0;i<6;i++){mark.moveTo(18+i*3,28);mark.lineTo(26+i*3,18);}
                     mark.moveTo(16,42);mark.lineTo(16,20);mark.lineTo(22,14);mark.lineTo(53,14);break;
                 case ASTRO_SKULL:
-                    mark.addArc(12,18,51,45,-120,270);mark.addOval(24,23,37,36,Path.Direction.CW);
-                    mark.addCircle(47,24,2,Path.Direction.CW);break;
+                    mark.moveTo(18,30);mark.lineTo(18,18);mark.lineTo(36,18);
+                    mark.moveTo(22,22);mark.lineTo(28,22);break;
                 case EL_CENTAURO:
                     mark.moveTo(18,16);mark.cubicTo(19,29,31,45,57,48);mark.quadTo(33,39,30,23);
                     mark.moveTo(19,22);mark.quadTo(30,48,52,51);break;
