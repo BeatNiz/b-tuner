@@ -88,7 +88,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         STANDARD(R.drawable.ic_pick,R.drawable.ic_favorite,R.drawable.ic_fork,R.drawable.ic_settings),
         ASTRO(R.drawable.ic_pick,R.drawable.astro_star,R.drawable.astro_reference,R.drawable.astro_settings),
         CENTAURO(R.drawable.centauro_wordmark,R.drawable.centauro_star,R.drawable.centauro_reference,R.drawable.centauro_settings),
-        BOHEMIO(R.drawable.bohemio_emblem,R.drawable.bohemio_heart,R.drawable.bohemio_reference,R.drawable.bohemio_settings),
+        BOHEMIO(R.drawable.bohemio_cover,R.drawable.bohemio_heart,R.drawable.bohemio_reference,R.drawable.bohemio_settings),
         CAUDILLOS(R.drawable.cyc_stamp,R.drawable.cyc_favorite,R.drawable.cyc_tone,R.drawable.cyc_controls),
         LADTH(R.drawable.ladth_monogram,R.drawable.ladth_favorite,R.drawable.ladth_reference,R.drawable.ladth_controls);
 
@@ -107,6 +107,32 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             default: return HeaderArt.STANDARD;
         }
     }
+    private LinearLayout bohemioHeader(LinearLayout header,int cover){
+        header.setBackground(background(PANEL,16));
+        header.setClipToOutline(true);
+        int available=getResources().getConfiguration().screenWidthDp;
+        int coverSize=Math.min(122,Math.max(76,available/3-8));
+        ImageView portrait=new ImageView(this);
+        portrait.setImageResource(cover);
+        portrait.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        portrait.setContentDescription("El Bohemio con su máscara blanca y micrófono de época");
+        header.addView(portrait,dp(coverSize),dp(coverSize));
+
+        LinearLayout details=column();
+        weight(header,details);
+        pad(details,6,4);
+        TextView name=label(details,"B-Tuner  ·  El Bohemio",13,MUTED);
+        name.setGravity(Gravity.CENTER);
+        ImageView lettering=new ImageView(this);
+        lettering.setImageResource(R.drawable.bohemio_corazon);
+        lettering.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        lettering.setColorFilter(day?0xff1745da:INK);
+        lettering.setContentDescription("Corazón");
+        details.addView(lettering,-1,dp(42));
+        LinearLayout actions=row(details);
+        actions.setGravity(Gravity.CENTER);
+        return actions;
+    }
     private void render() {
         palette=new Appearance(theme,light,day,deep);
         BG=palette.background; PANEL=palette.panel; INK=palette.ink; MUTED=palette.muted; accent=palette.accent;
@@ -124,27 +150,32 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         HeaderArt art=headerArt();
         boolean ladth=art==HeaderArt.LADTH;
         boolean themedHeader=art!=HeaderArt.STANDARD;
-        ImageView logo=new ImageView(this);
-        logo.setImageResource(art.logo);
-        if(centauro || art==HeaderArt.ASTRO || art==HeaderArt.STANDARD)logo.setColorFilter(centauro?INK:accent);
-        header.addView(logo,dp(centauro?56:40),dp(centauro?56:40));
-        LinearLayout branding=column(); weight(header,branding); pad(branding,8,0);
-        bold(label(branding,"B-Tuner",23,INK)); label(branding,themedHeader?theme.label:"Afinador de instrumentos",12,themedHeader?accent:MUTED);
-        icon(header,art.favorite,"Favorito",this::favorites);
-        icon(header,art.reference,"Tocar nota de referencia",this::playReference);
-        icon(header,art.settings,"Ajustes de apariencia",this::settings);
+        LinearLayout actions=header;
+        if(bohemio){
+            actions=bohemioHeader(header,art.logo);
+        }else{
+            ImageView logo=new ImageView(this);
+            logo.setImageResource(art.logo);
+            if(centauro || art==HeaderArt.ASTRO || art==HeaderArt.STANDARD)logo.setColorFilter(centauro?INK:accent);
+            header.addView(logo,dp(centauro?56:40),dp(centauro?56:40));
+            LinearLayout branding=column(); weight(header,branding); pad(branding,8,0);
+            bold(label(branding,"B-Tuner",23,INK)); label(branding,themedHeader?theme.label:"Afinador de instrumentos",12,themedHeader?accent:MUTED);
+        }
+        icon(actions,art.favorite,"Favorito",this::favorites);
+        icon(actions,art.reference,"Tocar nota de referencia",this::playReference);
+        icon(actions,art.settings,"Ajustes de apariencia",this::settings);
         space(page,10);
         LinearLayout face=card(page); LinearLayout top=row(face);
         status=label(top,"",12,accent); stretch(status);
-        if(bohemio || ladth){
+        if(ladth){
             ImageView signature=new ImageView(this);
-            signature.setImageResource(ladth?R.drawable.ladth_wordmark:R.drawable.bohemio_corazon);
-            signature.setColorFilter(ladth?(day?0xff5a4898:0xffc6b9ff):(day?0xff1745da:0xffffffff));
-            signature.setContentDescription(ladth?"LADTH":"Corazón");
+            signature.setImageResource(R.drawable.ladth_wordmark);
+            signature.setColorFilter(day?0xff5a4898:0xffc6b9ff);
+            signature.setContentDescription("LADTH");
             top.addView(signature,dp(84),dp(26));
         }
         level=label(top,"",12,accent);
-        if(bohemio || ladth){stretch(level);level.setGravity(Gravity.END);}
+        if(ladth){stretch(level);level.setGravity(Gravity.END);}
         FrameLayout dial=new FrameLayout(this); face.addView(dial,-1,dp(185));
         meter=new Meter(this,palette,tolerance,theme); dial.addView(meter,-1,-1);
         LinearLayout values=column(); values.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
