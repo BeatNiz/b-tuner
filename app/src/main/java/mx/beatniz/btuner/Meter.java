@@ -15,6 +15,7 @@ final class Meter extends View {
     private final Path pointer = new Path();
     private final Appearance palette;
     private final DialDesign design;
+    private final BosqueDial bosqueFace;
     private final Drawable artwork;
     private final RadialGradient glow;
     private final int tolerance;
@@ -29,6 +30,7 @@ final class Meter extends View {
         this.palette = palette;
         this.tolerance = tolerance;
         this.design = design;
+        bosqueFace=palette.bosque?new BosqueDial(palette,tolerance):null;
         for(int i=0;i<scaleColors.length;i++)scaleColors[i]=palette.needleColor(i,tolerance);
         if (design != null) {
             Context themed = new ContextThemeWrapper(context, palette.day ? design.dayStyle : design.nightStyle);
@@ -79,6 +81,10 @@ final class Meter extends View {
             else postInvalidateOnAnimation();
         }
         if (cents == targetCents) lastFrame = 0;
+        if(bosqueFace!=null){
+            bosqueFace.draw(canvas,getWidth(),getHeight(),cents);
+            return;
+        }
         if (design == null) {
             classic(canvas);
             return;

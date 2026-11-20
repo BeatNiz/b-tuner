@@ -36,6 +36,7 @@ final class Headstock extends ViewGroup {
     private final float[] gauges;
     private final android.graphics.Matrix geometry=new android.graphics.Matrix();
     private final Path body=new Path();
+    private final Path figure=new Path();
     private int selected=-1;
     private long pluckStart;
     private int pluckDuration;
@@ -234,6 +235,12 @@ final class Headstock extends ViewGroup {
         paint.setShader(friction?grip:oval?ivory:metal);
         if(oval)c.drawOval(-1,-1,1,1,paint);else c.drawPath(wing,paint);
         paint.setShader(null);
+        if(palette.bosque && !friction){
+            paint.setColor(0x85ffffff);paint.setStrokeWidth(.09f);
+            c.drawLine(-.48f,-.58f,.36f,-.5f,paint);
+            paint.setColor(0x66534a39);paint.setStrokeWidth(.075f);
+            c.drawLine(-.45f,.57f,.38f,.46f,paint);
+        }
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(.15f);
         paint.setColor(i==selected?palette.accent:0xff696367);
@@ -275,6 +282,14 @@ final class Headstock extends ViewGroup {
             new float[]{0,.24f,.72f,1},Shader.TileMode.CLAMP);
         if(harp())return;
         buildBody(faceWidth,h,nutY());
+        if(palette.bosque){
+            figure.rewind();
+            for(int j=0;j<37;j++){
+                float gx=faceWidth*(.23f+.015f*j),wave=(float)Math.sin(j*.64)*faceWidth*.019f;
+                figure.moveTo(gx,0);
+                figure.cubicTo(gx+wave,nutY()*.24f,gx-wave*1.8f,nutY()*.58f,gx+wave,h);
+            }
+        }
         // Mount each key on the actual edge of its plate, including the short banjo peg.
         android.graphics.Region outline=new android.graphics.Region();
         outline.setPath(body,new android.graphics.Region(0,0,(int)Math.ceil(faceWidth),h));
@@ -329,6 +344,11 @@ final class Headstock extends ViewGroup {
         paint.setStyle(Paint.Style.FILL);paint.setColor(0xffffffff);paint.setShader(finish);
         c.drawPath(body,paint);paint.setShader(null);
         c.save();c.clipPath(body);
+        if(palette.bosque){
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(.65f*d);
+            paint.setColor(palette.day?0x38613720:0x47eab37a);c.drawPath(figure,paint);
+            paint.setColor(0x80d2af83);paint.setStrokeWidth(3.3f*d);c.drawPath(body,paint);
+        }
         paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(.58f*d);paint.setColor(0x26653e2e);
         for(int j=0;j<13;j++){
             float gx=w*(.27f+.038f*j+.007f*(j%3)),bend=(j%4-1.4f)*w*.031f;

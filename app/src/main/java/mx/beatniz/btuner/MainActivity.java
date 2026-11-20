@@ -138,7 +138,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private GradientDrawable background(int color, int radius) {
         GradientDrawable shape = new GradientDrawable();
-        shape.setColor(color); shape.setStroke(dp(1),color==palette.fill?accent:palette.border); shape.setCornerRadius(dp(design==null ? radius : Math.min(radius,design.radius))); return shape;
+        if(palette.bosque){
+            shape.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
+            shape.setColors(new int[]{Appearance.mix(color,0xffffffff,.16),color,Appearance.mix(color,0xff000000,.23)});
+        }else shape.setColor(color);
+        shape.setStroke(dp(1),color==palette.fill?accent:palette.border); shape.setCornerRadius(dp(design==null ? radius : Math.min(radius,design.radius))); return shape;
+    }
+    private BosqueHardware hardware(BosqueHardware.Surface surface,int color,int radius){
+        return new BosqueHardware(surface,color,palette.border,radius,getResources().getDisplayMetrics().density);
     }
     private TextView label(LinearLayout parent,String value,int sp,int color) {
         TextView text = new TextView(this);
@@ -151,7 +158,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private Button button(LinearLayout parent,String title,int color,int ink) {
         Button button = new Button(this);
         button.setAllCaps(false); button.setText(title); button.setTextColor(ink);
-        button.setBackground(background(color,12)); button.setMinHeight(dp(48));
+        button.setBackground(palette.bosque?hardware(BosqueHardware.Surface.KEY,color,9):background(color,12));
+        button.setMinHeight(dp(48));
         parent.addView(button,-1,-2); return button;
     }
     private void buttonIcon(Button button,String title,int resource,int tint){
@@ -202,6 +210,11 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         android.text.SpannableString wordmark=new android.text.SpannableString("B-Tuner");
         wordmark.setSpan(new android.text.style.ForegroundColorSpan(accent),0,2,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         title.setText(wordmark);
+        if(palette.bosque){
+            title.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD_ITALIC));
+            title.setLetterSpacing(.035f);
+            title.setShadowLayer(dp(1),0,dp(1),day?0x66ffffff:0xa6000000);
+        }
         if(design==null)label(branding,"Afinador de instrumentos",12,MUTED);
         int favorite=R.drawable.ic_favorite, toneIcon=R.drawable.ic_fork, settingsIcon=R.drawable.ic_settings;
         switch(theme){
@@ -262,7 +275,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true);
         int priorScroll=page!=null && page.getParent() instanceof ScrollView?((ScrollView)page.getParent()).getScrollY():0;
         LinearLayout screen=column();
-        screen.setBackgroundColor(BG);
+        if(palette.bosque)screen.setBackground(hardware(BosqueHardware.Surface.CASE,BG,0));
+        else screen.setBackgroundColor(BG);
         screen.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         if(android.os.Build.VERSION.SDK_INT>=30){
             screen.setOnApplyWindowInsetsListener((v,insets)->{
@@ -305,14 +319,24 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         float fontScale=getResources().getConfiguration().fontScale;
         FrameLayout dial=new FrameLayout(this);
         int dialHeight=Math.min(242,Math.max(168,Math.round(paneWidthDp()*.48f)));
-        face.addView(dial,-1,dp(dialHeight+Math.round(88*Math.max(0,fontScale-1))));
+        if(palette.bosque)face.addView(dial,-1,dp(Math.min(176,Math.round((paneWidthDp()-24)*.45f))));
+        else face.addView(dial,-1,dp(dialHeight+Math.round(88*Math.max(0,fontScale-1))));
         meter=new Meter(this,palette,tolerance,design);dial.addView(meter,-1,-1);
         LinearLayout values=column();
         values.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
         values.setPadding(dp(6),0,dp(6),dp(10));
-        dial.addView(values,-1,-1);
-        note=label(values,"—",62,INK);
-        note.setTypeface(design==null?Typeface.DEFAULT_BOLD:design.title);
+        if(palette.bosque){
+            space(face,4);
+            face.addView(values,-1,-2);
+            values.setBackground(hardware(BosqueHardware.Surface.WELL,palette.tile,7));
+            pad(values,10,3);
+            values.setOrientation(LinearLayout.HORIZONTAL);
+            values.setGravity(Gravity.CENTER_VERTICAL);
+            values.setBaselineAligned(false);
+        }else dial.addView(values,-1,-1);
+        note=label(values,"—",palette.bosque?42:62,palette.bosque?accent:INK);
+        note.setTypeface(palette.bosque?Typeface.create("sans-serif-condensed",Typeface.BOLD):
+            design==null?Typeface.DEFAULT_BOLD:design.title);
         note.setIncludeFontPadding(false);
         note.setGravity(Gravity.CENTER);
         note.setSingleLine(true);
@@ -321,6 +345,11 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         float widestNote=0;
         for(int midi=0;midi<128;midi++)widestNote=Math.max(widestNote,note.getPaint().measureText(noteName(midi)));
         int available=faceWidth-values.getPaddingLeft()-values.getPaddingRight();
+        boolean splitReadout=palette.bosque && paneWidthDp()>=300*fontScale;
+        if(splitReadout){
+            stretch(note);
+            available/=2;
+        }else if(palette.bosque)values.setOrientation(LinearLayout.VERTICAL);
         if(widestNote>available && available>0)
             note.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,note.getTextSize()*available/widestNote);
         note.setHeight(note.getLineHeight());
@@ -335,7 +364,11 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             metric.setFontFeatureSettings("tnum");
             metric.setSingleLine(true);
         }
-        if(reading.getPaint().measureText("8888.88 Hz")+detail.getPaint().measureText("−8888.8 cents")+dp(24)>available)
+        if(palette.bosque){
+            if(splitReadout)stretch(metrics);
+            metrics.setOrientation(LinearLayout.VERTICAL);
+            reading.setTypeface(Typeface.MONOSPACE);detail.setTypeface(Typeface.MONOSPACE);
+        }else if(reading.getPaint().measureText("8888.88 Hz")+detail.getPaint().measureText("−8888.8 cents")+dp(24)>available)
             metrics.setOrientation(LinearLayout.VERTICAL);
         guidance=meterLabel(face,15,accent,"Toca la clavija de la cuerda que quieres afinar",
             guidedListening?"Apaga la cuerda anterior y toca "+position(1)+" · Sol♯8":"");
@@ -527,6 +560,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private Headstock addHeadstock(LinearLayout bank,PegLayout pegs){
         Headstock view=new Headstock(this,palette,pegs,pegs.leftCounts[Math.max(1,headLayout)-1],leftHanded,
             instrument().name,instrument().variants[variant],profile().notes);
+        if(palette.bosque)view.setBackground(hardware(BosqueHardware.Surface.WELL,palette.tile,10));
         if(view.harp()){
             HorizontalScrollView rail=new HorizontalScrollView(this);bank.addView(rail,-1,-2);rail.addView(view);
             if(leftHanded && target==0)rail.post(()->rail.fullScroll(View.FOCUS_RIGHT));
@@ -583,11 +617,16 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void stretch(View v){v.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));}
     private void weight(LinearLayout r,View v){r.addView(v);stretch(v);}
     private void bold(TextView t){t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);}
-    private LinearLayout card(LinearLayout parent){LinearLayout c=column();pad(c,12,9);c.setBackground(background(PANEL,15));parent.addView(c,-1,-2);return c;}
+    private LinearLayout card(LinearLayout parent){
+        LinearLayout c=column();pad(c,12,9);
+        c.setBackground(palette.bosque?hardware(BosqueHardware.Surface.PANEL,PANEL,12):background(PANEL,15));
+        parent.addView(c,-1,-2);return c;
+    }
     private ImageButton icon(LinearLayout row,int resource,String description,Runnable click){
         ImageButton image=new ImageButton(this);
         image.setImageResource(resource);image.setColorFilter(accent);pad(image,12,12);
-        if(design==null) image.setBackground(background(PANEL,24));
+        if(palette.bosque)image.setBackground(hardware(BosqueHardware.Surface.KEY,palette.tile,24));
+        else if(design==null) image.setBackground(background(PANEL,24));
         else {
             android.util.TypedValue ripple=new android.util.TypedValue();
             getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless,ripple,true);
@@ -1642,7 +1681,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         autoStrings.reset();
         round.interrupt();locked=false;lastGoal=-1;highlight(target-1,0);
         if(target==0){
-            note.setText("—");reading.setText("");detail.setText("");
+            note.setText("—");reading.setText(palette.bosque?"— Hz":"");detail.setText(palette.bosque?"— cents":"");
         }else{
             int goal=profile().notes[target-1];
             note.setText(noteName(goal));

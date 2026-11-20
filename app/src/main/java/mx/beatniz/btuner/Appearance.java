@@ -54,9 +54,10 @@ final class Appearance {
     }
 
     final int background,panel,tile,border,ink,muted,fill,onFill,accent,good,warn,bad;
-    final boolean day;
+    final boolean day,bosque;
     Appearance(Theme theme,Light light,boolean day,boolean deep){
         this.day=day;
+        bosque=theme==Theme.BOSQUE;
         boolean astro=theme==Theme.ASTRO_SKULL;
         background=day?theme.dayBackground:theme.background;
         panel=day?theme.dayPanel:theme.panel;
