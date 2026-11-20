@@ -6,6 +6,9 @@ import android.graphics.LinearGradient;
 import android.graphics.Shader;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.os.SystemClock;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -27,6 +30,9 @@ final class Headstock extends ViewGroup {
     private final android.graphics.Matrix geometry=new android.graphics.Matrix();
     private final Path body=new Path();
     private int selected=-1;
+    private long pluckStart;
+    private int pluckDuration;
+    private final GestureDetector stringTaps;
 
     Headstock(Context context,Appearance palette,PegLayout layout,int left,boolean leftHanded,String instrument,String variant,int[] notes){
         super(context);
@@ -56,6 +62,17 @@ final class Headstock extends ViewGroup {
         float density=getResources().getDisplayMetrics().density;
         pitch=Math.round(54*density*Math.max(1,getResources().getConfiguration().fontScale));
         inset=Math.round(14*density);
+        stringTaps=new GestureDetector(context,new GestureDetector.SimpleOnGestureListener(){
+            private int pressed;
+            @Override public boolean onDown(MotionEvent e){
+                pressed=stringAt(e);
+                return pressed>=0;
+            }
+            @Override public boolean onSingleTapUp(MotionEvent e){
+                return pressed>=0 && pressed==stringAt(e) && getChildAt(pressed).performClick();
+            }
+        });
+        stringTaps.setIsLongpressEnabled(false);
         setWillNotDraw(false);
     }
     private Shape shapeFor(String instrument,String variant){
@@ -70,7 +87,36 @@ final class Headstock extends ViewGroup {
             default:return Shape.SOLID;
         }
     }
-    void select(int index){selected=index;invalidate();}
+    void select(int index){
+        if(index!=selected)pluckDuration=0;
+        selected=index;
+        invalidate();
+    }
+    void pluck(int index,int durationMs){
+        select(index);
+        if(android.provider.Settings.Global.getFloat(getContext().getContentResolver(),
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,1f)==0)return;
+        pluckStart=SystemClock.uptimeMillis();
+        pluckDuration=durationMs;
+    }
+    void damp(){
+        if(pluckDuration==0)return;
+        pluckDuration=0;
+        invalidate();
+    }
+    private float displacement(float density){
+        if(pluckDuration==0)return 0;
+        long elapsed=SystemClock.uptimeMillis()-pluckStart;
+        if(elapsed>=pluckDuration){pluckDuration=0;return 0;}
+        postInvalidateOnAnimation();
+        float remaining=1f-(float)elapsed/pluckDuration;
+        return (float)Math.sin(elapsed*2*Math.PI/137)*remaining*remaining*(paired?1.4f:2.3f)*density;
+    }
+    @Override protected void onDetachedFromWindow(){
+        pluckDuration=0;
+        super.onDetachedFromWindow();
+    }
+    @Override public boolean onTouchEvent(MotionEvent event){return stringTaps.onTouchEvent(event);}
     private boolean banjo(){return layout.form==PegLayout.Form.SHORT_FIFTH;}
     boolean harp(){return layout.form==PegLayout.Form.HARP;}
     private int rows(){return banjo()?3:Math.max(left,count-left);}
@@ -214,14 +260,45 @@ final class Headstock extends ViewGroup {
         float fraction=paired?(index+.135f)/(count/2-1+.27f):index/(count-1);
         return width*(.412f+.176f*fraction);
     }
-    private void drawString(Canvas c,int i,float x,float y,float nut,float nutY,float h,float d){
+    private float nutY(){return getHeight()-1.7f*inset-(banjo()?pitch:0);}
+    private float bendY(int i){return banjo() && i==0?postY(i):nutY();}
+    private float harpFootY(int i){return getHeight()-inset-i*pitch*.027f;}
+    private int stringAt(MotionEvent event){
+        float x=reflected(event.getX()),y=event.getY();
+        float nearest=8*getResources().getDisplayMetrics().density;
+        int hit=-1;
+        for(int i=0;i<count;i++){
+            float lineX;
+            if(harp()){
+                if(y<harpPinY(i) || y>harpFootY(i))continue;
+                lineX=(i+.5f)*pitch;
+            }else{
+                float top=postY(i),bend=bendY(i);
+                if(y<top)continue;
+                lineX=nutX(i,getWidth());
+                if(y<bend)lineX+=(postX(i)-lineX)*(bend-y)/(bend-top);
+            }
+            float distance=Math.abs(x-lineX);
+            if(distance<nearest){nearest=distance;hit=i;}
+        }
+        return hit;
+    }
+    // Both ends stay fixed. The midpoint of a quadratic moves half its control offset.
+    private void stringSpan(float x1,float y1,float x2,float y2,float offset){
+        if(offset==0){path.lineTo(x2,y2);return;}
+        path.quadTo((x1+x2)*.5f+2*offset,(y1+y2)*.5f,x2,y2);
+    }
+    private void drawString(Canvas c,int i,float x,float y,float nut,float nutY,float h,float d,float offset){
         float thickness=gauges[i]*d;
         paint.setColor(i==selected?palette.accent:palette.muted);
         paint.setStrokeWidth(thickness+(i==selected?.95f*d:0));
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStyle(Paint.Style.STROKE);
         path.rewind();path.moveTo(nut,h);
-        path.lineTo(nut,banjo() && i==0?y:nutY);path.lineTo(x,y);c.drawPath(path,paint);
+        float bend=bendY(i);
+        stringSpan(nut,h,nut,bend,offset*.65f);
+        stringSpan(nut,bend,x,y,offset);
+        c.drawPath(path,paint);
         paint.setStyle(Paint.Style.FILL);
         if(gauges[i]>1.5f && i!=selected){
             paint.setStrokeWidth(.45f*d);paint.setColor(palette.border);
@@ -233,6 +310,7 @@ final class Headstock extends ViewGroup {
     @Override protected void onDraw(Canvas c){
         super.onDraw(c);
         float w=getWidth(),h=getHeight(),d=getResources().getDisplayMetrics().density;
+        float offset=displacement(d);
         c.save();
         if(leftHanded){c.translate(w,0);c.scale(-1,1);}
         if(harp()){
@@ -252,19 +330,22 @@ final class Headstock extends ViewGroup {
                 float x=first+i*pitch,y=harpPinY(i);
                 paint.setColor(i==selected?palette.accent:palette.muted);
                 paint.setStrokeWidth((gauges[i]+(i==selected?.95f:0))*d);
-                c.drawLine(x,y,x,foot-i*pitch*.027f,paint);
+                paint.setStyle(Paint.Style.STROKE);
+                path.rewind();path.moveTo(x,y);
+                stringSpan(x,y,x,harpFootY(i),i==selected?offset:0);
+                c.drawPath(path,paint);paint.setStyle(Paint.Style.FILL);
                 drawPost(c,x,y,(i==selected?6:5)*d,i==selected);
             }
             c.restore();return;
         }
-        float nutY=h-1.7f*inset-(banjo()?pitch:0);
+        float nutY=nutY();
         drawBody(c,w,h,nutY,d);
         paint.setColor(palette.border);
         c.drawRoundRect(.40f*w,nutY-2*d,.60f*w,nutY+2*d,d,d,paint);
         for(int i=0;i<count;i++)drawKey(c,i,postX(i),postY(i),d);
-        for(int i=0;i<count;i++)if(i!=selected)drawString(c,i,postX(i),postY(i),nutX(i,w),nutY,h,d);
+        for(int i=0;i<count;i++)if(i!=selected)drawString(c,i,postX(i),postY(i),nutX(i,w),nutY,h,d,0);
         if(selected>=0 && selected<count)
-            drawString(c,selected,postX(selected),postY(selected),nutX(selected,w),nutY,h,d);
+            drawString(c,selected,postX(selected),postY(selected),nutX(selected,w),nutY,h,d,offset);
         for(int i=0;i<count;i++)drawPost(c,postX(i),postY(i),(i==selected?7.4f:6.4f)*d,i==selected);
         c.restore();
     }
