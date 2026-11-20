@@ -418,12 +418,17 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if (name.equals("Batería")) return new String[]{"Tom de piso","Tom medio","Tom agudo"}[i-1];
         if (name.equals("Cromático")) return "Nota "+noteName(profile().notes[i-1]);
         if (name.equals("Piano")) return "Tecla "+i;
-        if (name.equals("Bajo sexto") || name.equals("Bajo quinto"))
-            return "Par "+((i+1)/2)+" · cuerda "+((i-1)%2+1);
-        if (name.equals("Charango") || (name.equals("Guitarra") && profile().notes.length==12))
-            return "Orden "+((profile().notes.length-i)/2+1)+" · cuerda "+((i-1)%2+1);
-        if (name.equals("Mandolina")) return "Orden "+((profile().notes.length-i)/2+1)+" · cuerda "+((i-1)%2+1);
+        String course=courseLabel(i);
+        if(course!=null)return course+" · cuerda "+((i-1)%2+1);
         return "Cuerda "+(profile().notes.length-i+1);
+    }
+    private String courseLabel(int index){
+        switch(instrument().name){
+            case "Bajo sexto": case "Bajo quinto": return "Par "+((index+1)/2);
+            case "Guitarra": if(profile().notes.length!=12)return null;
+            case "Mandolina": case "Charango": return "Orden "+((profile().notes.length-index)/2+1);
+            default:return null;
+        }
     }
     interface Selection { void select(int index); }
     private LinearLayout column(){ LinearLayout box=new LinearLayout(this); box.setOrientation(1); return box; }
@@ -553,27 +558,52 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         return !instrument().name.equals("Piano") && !instrument().name.equals("Cromático");
     }
     private void editCustom(boolean editing){
+        int[] values=profile().notes.clone();
         LinearLayout notes=column();
-        pad(notes,12,8);
+        notes.setFocusableInTouchMode(true);
+        pad(notes,14,10);
+        TextView nameLabel=label(notes,"Nombre de la afinación",14,INK);bold(nameLabel);
         EditText name=new EditText(this);
-        name.setSingleLine();
-        name.setHint("Nombre de la afinación");
+        name.setId(View.generateViewId());nameLabel.setLabelFor(name.getId());
+        name.setSingleLine();name.setSelectAllOnFocus(editing);
+        name.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        name.setHint("Ej. "+instrument().name+" en directo");
         name.setTextColor(INK);name.setHintTextColor(MUTED);
+        name.setBackground(background(palette.tile,12));pad(name,12,8);name.setMinHeight(dp(48));
+        name.setOnFocusChangeListener((v,focus)->{
+            GradientDrawable surface=background(palette.tile,12);
+            if(focus)surface.setStroke(dp(2),accent);
+            name.setBackground(surface);
+        });
         if(editing)name.setText(profile().name);
         notes.addView(name,-1,-2);
-        NumberPicker[] pickers=new NumberPicker[profile().notes.length];
-        String[] labels=new String[88];
-        for(int n=0;n<labels.length;n++)labels[n]=noteName(n+21);
+        space(notes,10);
+        boolean paired=courseLabel(1)!=null;
+        boolean stacked=getResources().getConfiguration().fontScale>1.35f;
         LinearLayout group=null;
-        for(int i=0;i<pickers.length;i++){
-            if(i%3==0)group=row(notes);
-            LinearLayout field=column();weight(group,field);
-            label(field,position(i+1),13,MUTED).setGravity(Gravity.CENTER);
-            NumberPicker picker=numberPicker();pickers[i]=picker;
-            picker.setMinValue(0);picker.setMaxValue(87);picker.setDisplayedValues(labels);
-            picker.setValue(profile().notes[i]-21);
-            picker.setDescendantFocusability(NumberPicker.FOCUS_BLOCK_DESCENDANTS);
-            field.addView(picker,-1,-2);
+        for(int i=0;i<values.length;i++){
+            String pos=position(i+1);
+            if(i%2==0){
+                if(paired){
+                    TextView course=label(notes,courseLabel(i+1),14,accent);
+                    bold(course);pad(course,2,4);
+                }
+                group=row(notes);
+            }else if(stacked)group=row(notes);
+            else group.addView(new View(this),dp(6),1);
+            LinearLayout cell=column();weight(group,cell);pad(cell,12,6);
+            cell.setMinimumHeight(dp(54));cell.setBackground(background(palette.tile,12));
+            String caption=paired?"Cuerda "+(i%2+1):pos;
+            label(cell,caption,13,MUTED);
+            TextView current=label(cell,noteName(values[i]),22,INK);bold(current);
+            cell.setFocusable(true);cell.setContentDescription(pos+" · "+noteName(values[i])+" · Cambiar nota");
+            final int index=i;
+            cell.setOnClickListener(v->editStringNote(pos,values[index],value->{
+                values[index]=value;
+                current.setText(noteName(value));
+                cell.setContentDescription(pos+" · "+noteName(value)+" · Cambiar nota");
+            }));
+            if(i%2==1 || stacked)space(notes,4);
         }
         ScrollView scroll=new ScrollView(this);scroll.addView(notes);
         AlertDialog editor=dialog(editing?"Editar afinación":"Crear afinación").setView(scroll)
@@ -586,14 +616,61 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                     name.setError("Ya existe una afinación con ese nombre");name.requestFocus();return;
                 }
             }
-            int[] values=new int[pickers.length];
-            for(int i=0;i<values.length;i++)values[i]=pickers[i].getValue()+21;
             SharedPreferences.Editor change=prefs.edit();
             tuning=named.store(change,family,editing?tuning:0,title,values);
             target=0;
             change.putInt("tuning",tuning).putInt("target",target).apply();
             editor.dismiss();render();
         });
+    }
+    private void editStringNote(String position,int initial,Selection apply){
+        LinearLayout content=column();pad(content,14,10);
+        TextView selected=label(content,"",40,INK);
+        selected.setTypeface(design==null?Typeface.DEFAULT_BOLD:design.title);
+        selected.setGravity(Gravity.CENTER);
+        LinearLayout register=row(content);
+        Button lower=button(register,"−",palette.tile,INK);
+        lower.setLayoutParams(new LinearLayout.LayoutParams(dp(52),-2));
+        lower.setContentDescription("Bajar octava");
+        TextView octave=label(register,"",16,INK);stretch(octave);octave.setGravity(Gravity.CENTER);
+        Button higher=button(register,"+",palette.tile,INK);
+        higher.setLayoutParams(new LinearLayout.LayoutParams(dp(52),-2));
+        higher.setContentDescription("Subir octava");
+        int[] draft={initial};
+        Button[] keys=new Button[12];
+        Runnable refresh=()->{
+            selected.setText(noteName(draft[0]));
+            int registerIndex=draft[0]/12;
+            octave.setText("Octava "+(registerIndex-1));
+            lower.setEnabled(registerIndex>21/12);
+            higher.setEnabled(registerIndex<108/12);
+            for(int i=0;i<12;i++){
+                int midi=registerIndex*12+i;
+                boolean active=midi==draft[0];
+                Button key=keys[i];
+                key.setEnabled(midi>=21 && midi<=108);
+                key.setAlpha(key.isEnabled()?1f:.35f);
+                key.setSelected(active);
+                key.setText((active?"✓ ":"")+(latinNotes?Catalog.SOLFEGE:Catalog.NAMES)[i]);
+                key.setTextColor(active?palette.onFill:INK);
+                key.setBackground(background(active?palette.fill:palette.tile,10));
+            }
+        };
+        int cols=getResources().getConfiguration().fontScale>1.25f?3:4;
+        LinearLayout line=null;
+        for(int i=0;i<12;i++){
+            if(i%cols==0){space(content,5);line=row(content);}
+            else line.addView(new View(this),dp(4),1);
+            Button key=button(line,"",palette.tile,INK);stretch(key);pad(key,2,2);keys[i]=key;
+            final int pitch=i;
+            key.setOnClickListener(v->{draft[0]=draft[0]/12*12+pitch;refresh.run();});
+        }
+        lower.setOnClickListener(v->{draft[0]=Math.max(21,draft[0]-12);refresh.run();});
+        higher.setOnClickListener(v->{draft[0]=Math.min(108,draft[0]+12);refresh.run();});
+        refresh.run();
+        ScrollView scroll=new ScrollView(this);scroll.addView(content);
+        dialog(position).setView(scroll).setNegativeButton("Cancelar",null)
+            .setPositiveButton("Aplicar",(d,i)->apply.select(draft[0])).show();
     }
     private static final class ProfileOption {
         final Integer id;
