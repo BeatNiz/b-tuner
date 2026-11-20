@@ -512,11 +512,6 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             }
         };
     }
-    private NumberPicker numberPicker(){
-        NumberPicker wheel=new NumberPicker(new android.view.ContextThemeWrapper(this,popupStyle()));
-        if(android.os.Build.VERSION.SDK_INT>=29)wheel.setTextColor(INK);
-        return wheel;
-    }
     @SuppressWarnings("deprecation")
     private void notice(String message){
         LinearLayout body=column();body.setBackground(background(PANEL,16));
@@ -805,29 +800,102 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }).show();
     }
     private void advanced(){
-        LinearLayout c=card(page);TextView title=label(c,"Ajustes avanzados     "+(expanded?"⌃":"⌄"),16,INK);
-        bold(title);title.setMinHeight(dp(48));title.setGravity(Gravity.CENTER_VERTICAL);pad(title,2,6);title.setOnClickListener(v->{expanded=!expanded;save();render();});
+        LinearLayout c=card(page),heading=row(c);
+        ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.ic_settings);
+        icon.setColorFilter(accent);heading.addView(icon,dp(22),dp(22));
+        TextView title=label(heading,"Ajustes avanzados",18,INK);stretch(title);pad(title,8,0);
+        title.setTypeface(design==null?Typeface.DEFAULT_BOLD:design.title);
+        ImageView arrow=new ImageView(this);arrow.setImageResource(R.drawable.ic_down);
+        arrow.setColorFilter(accent);arrow.setRotation(expanded?180:0);heading.addView(arrow,dp(18),dp(18));
+        heading.setMinimumHeight(dp(48));heading.setContentDescription((expanded?"Contraer":"Abrir")+" ajustes avanzados");
+        heading.setOnClickListener(v->{expanded=!expanded;save();render();});
         if(!expanded)return;
-        LinearLayout r=row(c);tile(r,"Referencia ("+noteName(69)+")",reference+" Hz",()->{
-            NumberPicker p=numberPicker();p.setMinValue(415);p.setMaxValue(466);p.setValue(reference);
-            dialog("Referencia (Hz)").setView(p).setPositiveButton("Aplicar",(d,i)->{p.clearFocus();reference=p.getValue();save();render();}).setNegativeButton("Cancelar",null).show();
+        boolean stacked=getResources().getConfiguration().screenWidthDp<350 ||
+            getResources().getConfiguration().fontScale>1.2f;
+        LinearLayout calibration=row(c);
+        settingChoice(calibration,"Referencia "+noteName(69),reference+" Hz",this::editReference);
+        if(!stacked)calibration.addView(new View(this),dp(6),1);
+        settingChoice(stacked?row(c):calibration,"Tolerancia",centRange(tolerance),()->{
+            java.util.ArrayList<ProfileOption> options=new java.util.ArrayList<>();
+            for(int n:new int[]{1,2,3,5,10})options.add(new ProfileOption(n,centRange(n),null));
+            profileDialog("Margen para marcar afinado",options,tolerance,n->tolerance=n).show();
         });
-        tile(r,"Tolerancia","±"+tolerance+" cents",()->{
-            int[] choices={1,2,3,5,10};choose("Tolerancia",new String[]{"±1 cent","±2 cents","±3 cents","±5 cents","±10 cents"},java.util.Arrays.binarySearch(choices,tolerance),i->tolerance=choices[i]);
-        });
+        slider(c,"Sensibilidad",sensitivity,true);
+        slider(c,"Suavizado",smoothing,false);
+        space(c,6);
         String[] conventions={"C–D–E","Do–Re–Mi"};
         tile(row(c),"Notación de notas",conventions[latinNotes?1:0],
             ()->choose("Notación de notas",conventions,latinNotes?1:0,i->latinNotes=i==1));
-        LinearLayout sliders=row(c);slider(sliders,"Sensibilidad",sensitivity,true);slider(sliders,"Suavizado",smoothing,false);
         LinearLayout switches=row(c);toggle(switches,"Vibración al afinar",vibrate,on->vibrate=on);toggle(switches,"Sonido de referencia",referenceSound,on->referenceSound=on);
         toggle(row(c),"Aviso al verificar una cuerda",confirmationSound,on->confirmationSound=on);
     }
-    private void slider(LinearLayout r,String name,int value,boolean gain){
-        LinearLayout c=column();weight(r,c);label(c,name,12,MUTED);
-        SeekBar s=new SeekBar(this);s.setContentDescription(name);s.setProgress(value);s.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(palette.border));s.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));s.setThumbTintList(android.content.res.ColorStateList.valueOf(accent));c.addView(s,-1,dp(36));
-        s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            public void onProgressChanged(SeekBar bar,int val,boolean user){if(gain){sensitivity=val;mic.setSensitivity(val);}else smoothing=val;}
-            public void onStartTrackingTouch(SeekBar bar){} public void onStopTrackingTouch(SeekBar bar){save();}
+    private String centRange(int n){return "±"+n+(n==1?" cent":" cents");}
+
+    private void settingChoice(LinearLayout parent,String title,String value,Runnable open){
+        LinearLayout tile=column();weight(parent,tile);pad(tile,10,8);
+        tile.setBackground(background(palette.tile,12));
+        label(tile,title,14,INK);
+        LinearLayout line=row(tile);
+        TextView current=label(line,value,22,accent);stretch(current);bold(current);
+        ImageView arrow=new ImageView(this);arrow.setImageResource(R.drawable.ic_down);
+        arrow.setColorFilter(accent);line.addView(arrow,dp(16),dp(16));
+        tile.setMinimumHeight(dp(56));tile.setFocusable(true);
+        tile.setContentDescription(title+" · "+value+" · Cambiar");
+        tile.setOnClickListener(v->open.run());
+    }
+
+    private SeekBar settingBar(LinearLayout parent,String title,int max,int value){
+        SeekBar bar=new SeekBar(this);bar.setContentDescription(title);bar.setMax(max);bar.setProgress(value);
+        bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(palette.border));
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+        bar.setThumbTintList(android.content.res.ColorStateList.valueOf(accent));
+        parent.addView(bar,-1,dp(48));return bar;
+    }
+
+    private void editReference(){
+        LinearLayout body=column();pad(body,14,10);
+        LinearLayout line=row(body);
+        Button down=button(line,"−",palette.tile,INK);down.setLayoutParams(new LinearLayout.LayoutParams(dp(48),-2));
+        down.setContentDescription("Bajar un hercio");
+        TextView value=label(line,"",30,INK);stretch(value);value.setGravity(Gravity.CENTER);bold(value);
+        Button up=button(line,"+",palette.tile,INK);up.setLayoutParams(new LinearLayout.LayoutParams(dp(48),-2));
+        up.setContentDescription("Subir un hercio");
+        SeekBar bar=settingBar(body,"Referencia en hercios",51,reference-415);
+        Button reset=button(body,"Restablecer 440 Hz",palette.tile,INK);
+        Runnable update=()->{
+            int hz=415+bar.getProgress();value.setText(hz+" Hz");
+            down.setEnabled(hz>415);up.setEnabled(hz<466);reset.setEnabled(hz!=440);
+            if(android.os.Build.VERSION.SDK_INT>=30)bar.setStateDescription(hz+" Hz");
+        };
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar view,int progress,boolean user){update.run();}
+            public void onStartTrackingTouch(SeekBar view){} public void onStopTrackingTouch(SeekBar view){}
+        });
+        down.setOnClickListener(v->bar.setProgress(bar.getProgress()-1));
+        up.setOnClickListener(v->bar.setProgress(bar.getProgress()+1));
+        reset.setOnClickListener(v->bar.setProgress(25));
+        update.run();
+        ScrollView scroll=new ScrollView(this);scroll.addView(body);
+        dialog("Referencia "+noteName(69)).setView(scroll).setNegativeButton("Cancelar",null)
+            .setPositiveButton("Aplicar",(d,i)->{reference=415+bar.getProgress();save();render();}).show();
+    }
+
+    private void slider(LinearLayout parent,String title,int initial,boolean gain){
+        space(parent,6);
+        LinearLayout box=column();parent.addView(box,-1,-2);pad(box,10,6);
+        box.setBackground(background(palette.tile,12));
+        LinearLayout line=row(box);
+        TextView name=label(line,title,16,INK);stretch(name);bold(name);
+        TextView value=label(line,initial+" %",17,accent);bold(value);value.setFontFeatureSettings("tnum");
+        label(box,gain?"Más sensibilidad detecta sonidos más suaves.":"Más suavizado estabiliza la aguja y retrasa su respuesta.",13,MUTED);
+        SeekBar bar=settingBar(box,title,100,initial);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar view,int progress,boolean user){
+                value.setText(progress+" %");
+                if(gain){sensitivity=progress;mic.setSensitivity(progress);}else smoothing=progress;
+                prefs.edit().putInt(gain?"sensitivity":"smoothing",progress).apply();
+            }
+            public void onStartTrackingTouch(SeekBar view){} public void onStopTrackingTouch(SeekBar view){}
         });
     }
     interface ToggleChange { void set(boolean value); }
