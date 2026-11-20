@@ -67,16 +67,18 @@ La pantalla permanece encendida durante la escucha y la reproducción de tonos, 
 
 En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, BLSC, CyC, LLADTH o Dallas, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Elige **Tema** o **Luz** para abrir sus opciones. La vista previa se aplica al afinador completo. Puedes desplazarte para revisar el clavijero y los controles. Si el micrófono está en pausa, el medidor muestra una nota de ejemplo con tu referencia de afinación. **Aplicar** guarda la combinación y **Cancelar** conserva el aspecto anterior. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
 
-Cada tema ilustrado tiene una escala propia de −50 a +50 cents. Las marcas y la aguja comparten la misma trayectoria. En pausa, el centro muestra el La de referencia o la nota objetivo elegida. Al detectar sonido muestra la nota medida, su frecuencia y la desviación.
+Los ocho temas utilizan una aguja con pivote y una escala de −50 a +50 cents. La luz elegida ilumina la esfera y la aguja responde a la desviación y a la tolerancia configurada. En pausa se muestra el La de referencia o la nota objetivo. Cada tema tiene una púa propia en el selector, la cabecera, el lanzador y la pantalla de inicio.
 
-| Tema | Diseño del medidor |
+| Tema | Acabado del afinador |
 | --- | --- |
-| Dallas | Escala horizontal con marcas de yarda y una estrella en el centro. Un balón indica la desviación en cents sobre el azul marino y la plata del uniforme. |
-| CyC | Escala angular sobre una sierra de planos azul acero. Los filetes escalonados recogen la geometría del emblema. |
-| LLADTH | El lomo de un dragón de tinta forma la escala ondulante. Las marcas oblicuas recorren el cuerpo entre nubes trazadas a pluma. |
-| BLSC | Solapas azul eléctrico enmarcan el arco y un corazón señala el centro. La nota en cursiva retoma la rotulación del cartel. |
-| El Centauro | Dos cuernos escarlata en relieve enmarcan la escala facetada, con una estrella en el centro. |
-| Astro Skull | Una órbita graduada con puntos rodea la lectura. Un casco con calavera emerge del borde lunar. |
+| Bosque | Esmalte verde, escala de instrumento de campo y pivote de latón. |
+| Grafito | Acero cepillado, ranuras mecanizadas y cifras monoespaciadas. |
+| Astro Skull | Bisel violeta, órbitas grabadas y subdivisiones de puntos. |
+| El Centauro | Cobre, esmalte carmín y cuernos grabados en las esquinas. |
+| BLSC | Laca azul, filetes escalonados y lectura en cursiva. |
+| CyC | Metal estriado, remates dorados y chevrones que retoman el monograma. |
+| LLADTH | Bronce, volutas de nube y marcas oblicuas sobre la escala. |
+| Dallas | Azul marino y plata, con estrellas de cinco puntas grabadas a ambos lados. |
 
 Para ver las fotografías y dibujos de CyC o LLADTH, abre **Apariencia → Tema → Imágenes de referencia**.
 

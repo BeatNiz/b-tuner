@@ -1,0 +1,180 @@
+package mx.beatniz.btuner;
+
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+
+/** Moving-coil meter. All positions, including the live pointer, share one pivot and scale. */
+final class AnalogDial {
+    private static final int[] MARKS={-50,-25,-10,0,10,25,50};
+    private static final String[] LABELS={"−50","−25","−10","0","+10","+25","+50"};
+    private static final float CX=160,CY=131,R=104,DEGREES_PER_CENT=1.39f;
+    private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path needle=new Path(),glass=new Path();
+    private final Appearance colors;
+    private final int tolerance,ink,brass;
+    private final Shader enamel,metal,paper,glassLight,cap,lamp;
+
+    private final android.graphics.drawable.Drawable etching;
+    private final Path engraving=new Path();
+    private final int corner;
+    AnalogDial(android.content.Context context,Appearance colors,int tolerance,DialDesign design){
+        this.colors=colors;this.tolerance=tolerance;
+        boolean day=colors.day;
+        corner=design==null?(colors.bosque?11:4):Math.min(18,design.radius);
+        ink=colors.bosque?(day?0xff30382e:0xffe6e5c8):colors.ink;
+        int trim;
+        switch(colors.theme){
+            case GRAFITO: trim=0xffa6b7c1;break;
+            case ASTRO_SKULL: trim=0xffac98d7;break;
+            case EL_CENTAURO: trim=0xffce8b68;break;
+            case EL_BOHEMIO: trim=0xff91aee0;break;
+            case CENTAUROS_Y_CAUDILLOS: trim=0xffd5ad70;break;
+            case LOCOMOTION_LADTH: trim=0xffb29860;break;
+            case DALLAS: trim=0xffaebecb;break;
+            default: trim=0xffbbaa83;
+        }
+        brass=colors.bosque?(day?0xff80602e:0xffc8ad75):Appearance.mix(trim,ink,.38);
+        metal=colors.bosque?wash(0,144,0xffa5a698,0xff555c54,0xff303c34,0xff878c7c):
+            wash(0,144,Appearance.mix(trim,Color.WHITE,.45),trim,Appearance.mix(trim,Color.BLACK,.73),trim);
+        enamel=colors.bosque?wash(0,144,0xff39463d,0xff23322a,0xff152019):
+            wash(0,144,colors.theme.tile,colors.theme.panel,colors.theme.background);
+        paper=colors.bosque?(day?wash(6,137,0xffb9b69e,0xffede7ce,0xffe4dfc6,0xffd1cbb0)
+            :wash(6,137,0xff283a31,0xff44574b,0xff394b40,0xff293c32)):
+            wash(6,137,colors.tile,Appearance.mix(colors.panel,trim,day?.22:.33),colors.panel,colors.tile);
+        if(design!=null){
+            android.content.Context themed=new android.view.ContextThemeWrapper(context,day?design.dayStyle:design.nightStyle);
+            etching=themed.getDrawable(design.artwork).mutate();etching.setBounds(10,8,310,136);
+            etching.setAlpha(100);
+        }else etching=null;
+        glassLight=wash(8,88,day?0x20ffffff:0x15ffffff,0x00ffffff);
+        lamp=new RadialGradient(CX,27,158,colors.bosque?(day?0x46fff5cb:0x308fa782):((colors.accent&0xffffff)|0x30000000),0,Shader.TileMode.CLAMP);
+        cap=colors.bosque?wash(123,138,0xffe5d6ac,0xff9b8c6d,0xff5a5546,0xffc8bea1):wash(123,138,Color.WHITE,trim,colors.theme.panel,trim);
+        buildNeedle(colors.theme);
+        buildEngraving(colors.theme);
+        glass.moveTo(11,11);glass.lineTo(307,11);glass.lineTo(307,24);
+        glass.cubicTo(211,16,147,60,11,78);glass.close();
+        p.setTypeface(colors.theme==Appearance.Theme.GRAFITO?Typeface.MONOSPACE:Typeface.create("sans-serif-condensed",Typeface.BOLD));p.setTextAlign(Paint.Align.CENTER);
+    }
+    private void buildNeedle(Appearance.Theme theme){
+        needle.moveTo(0,-113);
+        switch(theme){
+            case GRAFITO: case CENTAUROS_Y_CAUDILLOS:
+                needle.lineTo(2.4f,-105);needle.lineTo(1.5f,-64);needle.lineTo(3.2f,5);break;
+            case EL_CENTAURO:
+                needle.quadTo(1,-92,4,-83);needle.lineTo(2,-86);needle.lineTo(2.5f,6);break;
+            case EL_BOHEMIO: case LOCOMOTION_LADTH:
+                needle.cubicTo(4,-110,4,-99,1.5f,-84);needle.quadTo(.9f,-47,3,6);break;
+            case ASTRO_SKULL:
+                needle.lineTo(3.4f,-102);needle.lineTo(1,-102);needle.lineTo(2.4f,6);break;
+            case DALLAS:
+                needle.lineTo(3,-105);needle.lineTo(1.6f,-98);needle.lineTo(2.6f,6);break;
+            default: needle.lineTo(.85f,-113);needle.lineTo(2.1f,6);
+        }
+        needle.lineTo(-2.1f,6);needle.lineTo(-.85f,-110);needle.close();
+    }
+    private void buildEngraving(Appearance.Theme theme){
+        // Maker's engraving occupies the cheeks, outside the swept area of the pointer.
+        for(int side=0;side<2;side++){
+            Path mark=new Path();
+            switch(theme){
+                case GRAFITO:
+                    for(int i=0;i<6;i++){mark.moveTo(18+i*3,28);mark.lineTo(26+i*3,18);}
+                    mark.moveTo(16,42);mark.lineTo(16,20);mark.lineTo(22,14);mark.lineTo(53,14);break;
+                case ASTRO_SKULL:
+                    mark.addArc(12,18,51,45,-120,270);mark.addOval(24,23,37,36,Path.Direction.CW);
+                    mark.addCircle(47,24,2,Path.Direction.CW);break;
+                case EL_CENTAURO:
+                    mark.moveTo(18,16);mark.cubicTo(19,29,31,45,57,48);mark.quadTo(33,39,30,23);
+                    mark.moveTo(19,22);mark.quadTo(30,48,52,51);break;
+                case EL_BOHEMIO:
+                    for(int i=0;i<3;i++){mark.moveTo(16+i*4,48-i*5);mark.lineTo(16+i*4,15+i*4);mark.lineTo(54-i*7,15+i*4);}
+                    mark.moveTo(21,37);mark.quadTo(30,27,41,24);break;
+                case CENTAUROS_Y_CAUDILLOS:
+                    for(int i=0;i<3;i++){mark.moveTo(17+i*4,48-i*4);mark.lineTo(17+i*4,28+i);mark.lineTo(31,17+i*4);mark.lineTo(44-i*2,25+i*3);}
+                    break;
+                case LOCOMOTION_LADTH:
+                    mark.moveTo(14,43);mark.cubicTo(25,46,22,18,35,19);mark.cubicTo(48,16,46,32,37,31);
+                    mark.cubicTo(30,30,34,23,38,25);mark.moveTo(20,46);mark.quadTo(30,47,38,37);break;
+                case DALLAS:
+                    for(int i=0;i<10;i++){double a=i*Math.PI/5;float r=i%2==0?12:5.3f;
+                        float x=32+(float)Math.sin(a)*r,y=30-(float)Math.cos(a)*r;
+                        if(i==0)mark.moveTo(x,y);else mark.lineTo(x,y);}
+                    mark.close();mark.moveTo(17,47);mark.lineTo(45,47);mark.moveTo(20,50);mark.lineTo(42,50);break;
+                default: return;
+            }
+            if(side==1){android.graphics.Matrix mirror=new android.graphics.Matrix();mirror.setScale(-1,1,160,0);mark.transform(mirror);}
+            engraving.addPath(mark);
+        }
+    }
+    private static Shader wash(float top,float bottom,int... colors){
+        return new LinearGradient(0,top,0,bottom,colors,null,Shader.TileMode.CLAMP);
+    }
+    private void solid(int color){p.setShader(null);p.setColor(color);p.setStyle(Paint.Style.FILL);}
+    private void material(Shader shader){solid(Color.WHITE);p.setShader(shader);}
+    private void bolt(Canvas c,float x,float y){
+        solid(0xff121b16);c.drawCircle(x,y+.6f,3.5f,p);
+        solid(0xffa3a294);c.drawCircle(x,y,2.65f,p);
+        solid(0xff474b40);p.setStrokeWidth(.95f);c.drawLine(x-1.55f,y+.9f,x+1.55f,y-.9f,p);
+    }
+    void draw(Canvas c,int width,int height,double cents,boolean small){
+        int save=c.save();
+        float scale=Math.min(width/320f,height/144f);
+        c.translate((width-320*scale)/2,(height-144*scale)/2);c.scale(scale,scale);
+        material(metal);c.drawRoundRect(0,0,320,144,corner,corner,p);
+        material(enamel);c.drawRoundRect(1.4f,1.4f,318.6f,142.6f,corner-1,corner-1,p);
+        solid(0xff121b16);c.drawRoundRect(7,5,313,139,8,8,p);
+        material(paper);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
+        if(etching!=null){
+            c.save();c.clipRect(12,9,308,135);etching.draw(c);c.restore();
+        }
+        material(lamp);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
+        material(glassLight);c.drawPath(glass,p);
+        solid(0x60515746);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.4f);
+        c.drawRoundRect(9.7f,7.7f,310.3f,136,6,6,p);
+        solid(0x65f4f2d8);p.setStrokeWidth(.75f);c.drawLine(17,7.5f,302,7.5f,p);
+        solid(brass);p.setAlpha(colors.day?145:175);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.25f);
+        c.drawPath(engraving,p);
+        bolt(c,4.6f,9);bolt(c,315.4f,9);bolt(c,4.6f,134);bolt(c,315.4f,134);
+
+        solid(ink);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.85f);
+        c.drawArc(CX-R,CY-R,CX+R,CY+R,270-50*DEGREES_PER_CENT,100*DEGREES_PER_CENT,false,p);
+        solid(brass);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.6f);
+        c.drawArc(CX-R+5,CY-R+5,CX+R-5,CY+R-5,270-tolerance*DEGREES_PER_CENT,2*tolerance*DEGREES_PER_CENT,false,p);
+        for(int t=-50;t<=50;t++){
+            if(t%2!=0 && t%5!=0)continue;
+            c.save();c.rotate(t*DEGREES_PER_CENT,CX,CY);
+            boolean major=t%5==0;
+            solid(ink);p.setStrokeWidth(t==0?2.3f:major?1.25f:.7f);
+            if(colors.theme==Appearance.Theme.ASTRO_SKULL && !major)c.drawCircle(CX,CY-R+4,1.1f,p);
+            else c.drawLine(CX,CY-R,CX+(colors.theme==Appearance.Theme.LOCOMOTION_LADTH && !major?2:0),CY-R+(t==0?15:major?9:4),p);
+            c.restore();
+        }
+        p.setTextSize(small?16:11);solid(ink);
+        for(int i=0;i<MARKS.length;i++){
+            if(small && Math.abs(MARKS[i])==10)continue;
+            double angle=Math.toRadians(MARKS[i]*DEGREES_PER_CENT);
+            c.drawText(LABELS[i],CX+(float)Math.sin(angle)*(R+13),CY-(float)Math.cos(angle)*(R+13)+3,p);
+        }
+        p.setTextSize(small?13:9);c.drawText("CENTS",59,121,p);
+        // The mechanical stop is outside the printed range during silence.
+        float angle=Double.isNaN(cents)?-76:(float)cents*DEGREES_PER_CENT;
+        int signal=Double.isNaN(cents)?brass:colors.needleColor(cents,tolerance);
+        c.save();c.translate(CX+1.6f,CY+2);c.rotate(angle);
+        solid(0x560d130e);c.drawPath(needle,p);c.restore();
+        c.save();c.translate(CX,CY);c.rotate(angle);
+        solid(0xff19241c);p.setStrokeWidth(1.25f);p.setStyle(Paint.Style.FILL_AND_STROKE);c.drawPath(needle,p);
+        solid(signal);c.drawPath(needle,p);c.restore();
+        solid(0xff15221a);c.drawCircle(CX,CY,8.2f,p);
+        material(cap);c.drawCircle(CX,CY-.5f,6.7f,p);
+        solid(0xffd0c29b);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.65f);
+        c.drawArc(CX-6.2f,CY-6.7f,CX+6.2f,CY+5.7f,194,105,false,p);
+        solid(0xff515344);p.setStrokeWidth(1.1f);c.drawLine(CX-2.7f,CY+.8f,CX+2.7f,CY-1.8f,p);
+        c.restoreToCount(save);
+    }
+}

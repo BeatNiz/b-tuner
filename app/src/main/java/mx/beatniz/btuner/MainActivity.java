@@ -139,14 +139,12 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     }
     private GradientDrawable background(int color, int radius) {
         GradientDrawable shape = new GradientDrawable();
-        if(palette.bosque){
-            shape.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
-            shape.setColors(new int[]{Appearance.mix(color,0xffffffff,.16),color,Appearance.mix(color,0xff000000,.23)});
-        }else shape.setColor(color);
+        shape.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
+        shape.setColors(new int[]{Appearance.mix(color,0xffffffff,.16),color,Appearance.mix(color,0xff000000,.23)});
         shape.setStroke(dp(1),color==palette.fill?accent:palette.border); shape.setCornerRadius(dp(design==null ? radius : Math.min(radius,design.radius))); return shape;
     }
-    private BosqueHardware hardware(BosqueHardware.Surface surface,int color,int radius){
-        return new BosqueHardware(surface,color,palette.border,radius,getResources().getDisplayMetrics().density);
+    private InstrumentHardware hardware(InstrumentHardware.Surface surface,int color,int radius){
+        return new InstrumentHardware(theme,surface,color,palette.border,design==null?radius:Math.min(radius,design.radius),getResources().getDisplayMetrics().density);
     }
     private TextView label(LinearLayout parent,String value,int sp,int color) {
         TextView text = new TextView(this);
@@ -159,7 +157,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private Button button(LinearLayout parent,String title,int color,int ink) {
         Button button = new Button(this);
         button.setAllCaps(false); button.setText(title); button.setTextColor(ink);
-        button.setBackground(palette.bosque?hardware(BosqueHardware.Surface.KEY,color,9):background(color,12));
+        button.setBackground(hardware(InstrumentHardware.Surface.KEY,color,9));
         button.setMinHeight(dp(48));
         parent.addView(button,-1,-2); return button;
     }
@@ -193,7 +191,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }
     }
     private void styleEmblem(ImageView mark){
-        mark.setImageResource(theme.emblem);
+        mark.setImageResource(theme.pickArt);
     }
     private void header(LinearLayout bar) {
         boolean wrap=getResources().getConfiguration().screenWidthDp<209+94*getResources().getConfiguration().fontScale;
@@ -262,8 +260,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true);
         int priorScroll=page!=null && page.getParent() instanceof ScrollView?((ScrollView)page.getParent()).getScrollY():0;
         LinearLayout screen=column();
-        if(palette.bosque)screen.setBackground(hardware(BosqueHardware.Surface.CASE,BG,0));
-        else screen.setBackgroundColor(BG);
+        screen.setBackground(hardware(InstrumentHardware.Surface.CASE,BG,0));
         screen.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         if(android.os.Build.VERSION.SDK_INT>=30){
             screen.setOnApplyWindowInsetsListener((v,insets)->{
@@ -286,13 +283,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             instrumentPane=column();weight(panes,instrumentPane);
         }
         LinearLayout face=card(meterPane);
-        if(design!=null){
-            pad(face,0,0);
-            face.setClipToOutline(true);
-        }
         LinearLayout top=row(face);
         top.setBaselineAligned(false);
-        if(design!=null)pad(top,14,8);
         status=meterLabel(top,12,accent,"●  ESCUCHANDO","○  EN PAUSA"); stretch(status);
         int faceWidth=dp(paneWidthDp())-face.getPaddingLeft()-face.getPaddingRight();
         int headerWidth=faceWidth-top.getPaddingLeft()-top.getPaddingRight();
@@ -306,32 +298,25 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         level.setWidth((int)Math.ceil(5*Math.max(level.getPaint().measureText("▅"),level.getPaint().measureText("·"))));
         float fontScale=getResources().getConfiguration().fontScale;
         FrameLayout dial=new FrameLayout(this);
-        int dialHeight=shortWindow()?152:Math.min(242,Math.max(168,Math.round(paneWidthDp()*.48f)));
-        boolean besideDial=palette.bosque && compactPortrait() && fontScale<=1.2f;
+        boolean besideDial=compactPortrait() && fontScale<=1.2f;
         LinearLayout display=besideDial?row(face):face;
         if(besideDial)display.addView(dial,new LinearLayout.LayoutParams(0,dp(82),1.55f));
-        else if(palette.bosque)face.addView(dial,-1,dp(Math.min(shortWindow()?110:160,Math.round((paneWidthDp()-24)*.45f))));
-        else face.addView(dial,-1,dp(dialHeight+Math.round(88*Math.max(0,fontScale-1))));
+        else face.addView(dial,-1,dp(Math.min(shortWindow()?110:160,Math.round((paneWidthDp()-24)*.45f))));
         meter=new Meter(this,palette,tolerance,design);dial.addView(meter,-1,-1);
         LinearLayout values=column();
-        values.setGravity(Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
-        values.setPadding(dp(6),0,dp(6),dp(10));
-        if(palette.bosque){
-            if(besideDial){
-                display.addView(new View(this),dp(3),1);
-                display.addView(values,new LinearLayout.LayoutParams(0,-2,1));
-            }else{
-                space(face,4);face.addView(values,-1,-2);
-            }
-            values.setBackground(hardware(BosqueHardware.Surface.WELL,palette.tile,7));
-            pad(values,besideDial?2:10,3);
-            values.setOrientation(LinearLayout.HORIZONTAL);
-            values.setGravity(Gravity.CENTER_VERTICAL);
-            values.setBaselineAligned(false);
-        }else dial.addView(values,-1,-1);
-        note=label(values,"—",besideDial?30:palette.bosque?42:62,palette.bosque?accent:INK);
-        note.setTypeface(palette.bosque?Typeface.create("sans-serif-condensed",Typeface.BOLD):
-            design==null?Typeface.DEFAULT_BOLD:design.title);
+        if(besideDial){
+            display.addView(new View(this),dp(3),1);
+            display.addView(values,new LinearLayout.LayoutParams(0,-2,1));
+        }else{
+            space(face,4);face.addView(values,-1,-2);
+        }
+        values.setBackground(hardware(InstrumentHardware.Surface.WELL,palette.tile,7));
+        pad(values,besideDial?2:10,3);
+        values.setOrientation(LinearLayout.HORIZONTAL);
+        values.setGravity(Gravity.CENTER_VERTICAL);
+        values.setBaselineAligned(false);
+        note=label(values,"—",besideDial?30:42,accent);
+        note.setTypeface(design!=null?design.title:Typeface.create(palette.bosque?"sans-serif-condensed":"monospace",Typeface.BOLD));
         note.setIncludeFontPadding(false);
         note.setGravity(Gravity.CENTER);
         note.setSingleLine(true);
@@ -345,11 +330,11 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         metricFont.setTypeface(Typeface.MONOSPACE);
         metricFont.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,16,getResources().getDisplayMetrics()));
         int metricWidth=Math.max(available/2,(int)Math.ceil(metricFont.measureText("−8888.8 cents"))+dp(12));
-        boolean splitReadout=palette.bosque && !besideDial && available-metricWidth>=dp(62);
+        boolean splitReadout=!besideDial && available-metricWidth>=dp(62);
         if(splitReadout){
             stretch(note);
             available-=metricWidth;
-        }else if(palette.bosque){
+        }else{
             values.setOrientation(LinearLayout.VERTICAL);
             note.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
         }
@@ -367,19 +352,15 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             metric.setFontFeatureSettings("tnum");
             metric.setSingleLine(true);
         }
-        if(palette.bosque){
-            if(splitReadout)metrics.setLayoutParams(new LinearLayout.LayoutParams(metricWidth,-2));
-            metrics.setOrientation(LinearLayout.VERTICAL);
-            reading.setTypeface(Typeface.MONOSPACE);detail.setTypeface(Typeface.MONOSPACE);
-        }else if(reading.getPaint().measureText("8888.88 Hz")+detail.getPaint().measureText("−8888.8 cents")+dp(24)>available)
-            metrics.setOrientation(LinearLayout.VERTICAL);
+        if(splitReadout)metrics.setLayoutParams(new LinearLayout.LayoutParams(metricWidth,-2));
+        metrics.setOrientation(LinearLayout.VERTICAL);
+        reading.setTypeface(Typeface.MONOSPACE);detail.setTypeface(Typeface.MONOSPACE);
         guidance=meterLabel(face,15,accent,"↑  AGUDO · Disminuye la tensión","Comprueba el micrófono y pulsa Activar",
             pair!=null?"Afina la primera cuerda · baja el tono":"",
             guidedListening?"Apaga la cuerda anterior y toca "+position(1)+" · Sol♯8":"");
         guidance.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL); pad(guidance,8,5);
         objective=meterLabel(face,13,MUTED,pair==null?"Objetivo  Sol♯8  ·  8888.88 Hz":"Orden 12 · 12 semitonos · Sol♯8 / Sol♯8");
         objective.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL);
-        if(design!=null)objective.setPadding(dp(8),0,dp(8),dp(9));
         space(meterPane,8);
         boolean inlineAudio=paneWidthDp()>=Math.max(255,175*fontScale);
         LinearLayout controls=inlineAudio?row(meterPane):meterPane;
@@ -551,7 +532,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private Headstock addHeadstock(LinearLayout bank,PegLayout pegs){
         Headstock view=new Headstock(this,palette,pegs,pegs.leftCounts[Math.max(1,headLayout)-1],leftHanded,
             instrument().name,instrument().variants[variant],profile().notes);
-        if(palette.bosque)view.setBackground(hardware(BosqueHardware.Surface.WELL,palette.tile,10));
+        view.setBackground(hardware(InstrumentHardware.Surface.WELL,palette.tile,10));
         if(view.harp()){
             HorizontalScrollView rail=new HorizontalScrollView(this);bank.addView(rail,-1,-2);rail.addView(view);
             if(leftHanded && target==0)rail.post(()->rail.fullScroll(View.FOCUS_RIGHT));
@@ -610,19 +591,14 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void bold(TextView t){t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);}
     private LinearLayout card(LinearLayout parent){
         LinearLayout c=column();pad(c,compactPortrait()?8:12,compactPortrait()?4:9);
-        c.setBackground(palette.bosque?hardware(BosqueHardware.Surface.PANEL,PANEL,12):background(PANEL,15));
+        c.setBackground(hardware(InstrumentHardware.Surface.PANEL,PANEL,12));
         parent.addView(c,-1,-2);return c;
     }
     private ImageButton icon(LinearLayout row,int resource,String description,Runnable click){
         ImageButton image=new ImageButton(this);
         image.setImageResource(resource);image.setColorFilter(accent);pad(image,12,12);
-        if(palette.bosque)image.setBackground(hardware(BosqueHardware.Surface.KEY,palette.tile,24));
-        else if(design==null) image.setBackground(background(PANEL,24));
-        else {
-            android.util.TypedValue ripple=new android.util.TypedValue();
-            getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless,ripple,true);
-            image.setBackgroundResource(ripple.resourceId);
-        }image.setContentDescription(description);
+        image.setBackground(hardware(InstrumentHardware.Surface.KEY,palette.tile,24));
+        image.setContentDescription(description);
         LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(48),dp(48));
         size.setMarginStart(dp(3));row.addView(image,size);
         image.setOnClickListener(v->click.run());
@@ -1066,7 +1042,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             LinearLayout control=new LinearLayout(MainActivity.this);
             weight(parent,control);control.setGravity(Gravity.CENTER_VERTICAL);
             control.setMinimumHeight(dp(54));control.setBackground(background(palette.tile,14));pad(control,8,3);
-            marker(control,themes?theme.emblem:0,palette.fill,26);
+            marker(control,themes?theme.pickArt:0,palette.fill,26);
             LinearLayout captions=column();weight(control,captions);pad(captions,6,0);
             String section=themes?"Tema":"Luz", value=themes?theme.label:light.label;
             label(captions,section,12,MUTED);bold(label(captions,value,15,INK));
@@ -1117,7 +1093,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 boolean selected=themes?skin==theme:bulb==light;
                 LinearLayout item=row(body);item.setMinimumHeight(dp(50));pad(item,8,2);
                 if(selected)item.setBackground(background(palette.tile,10));
-                marker(item,themes?skin.emblem:0,deep?bulb.deep:bulb.bright,themes?32:22);
+                marker(item,themes?skin.pickArt:0,deep?bulb.deep:bulb.bright,themes?32:22);
                 TextView text=label(item,name,16,INK);stretch(text);pad(text,10,0);
                 if(selected){bold(text);label(item,"✓",19,accent);}
                 item.setSelected(selected);item.setContentDescription(name);item.setFocusable(true);
@@ -1736,7 +1712,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         autoStrings.reset();
         round.interrupt();locked=false;lastGoal=-1;highlight(target-1,0);
         if(target==0){
-            note.setText("—");reading.setText(palette.bosque?"— Hz":"");detail.setText(palette.bosque?"— cents":"");
+            note.setText("—");reading.setText("— Hz");detail.setText("— cents");
         }else{
             int goal=profile().notes[target-1];
             note.setText(noteName(goal));

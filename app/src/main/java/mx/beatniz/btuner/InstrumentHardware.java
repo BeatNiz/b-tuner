@@ -14,11 +14,11 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 
-/** Powder-coated housing, raised keys and recessed windows for the Bosque enclosure. */
-final class BosqueHardware extends Drawable {
+/** Powder-coated housing, raised keys and recessed windows for the tuner enclosures. */
+final class InstrumentHardware extends Drawable {
     enum Surface { CASE, PANEL, KEY, WELL }
-    private static final Bitmap GRAIN=grainTile();
-    private final BitmapShader texture=new BitmapShader(GRAIN,Shader.TileMode.REPEAT,Shader.TileMode.REPEAT);
+    private static final Bitmap[] tiles=new Bitmap[Appearance.Theme.values().length];
+    private final BitmapShader texture;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF shell=new RectF(),inner=new RectF();
     private final int base,edge;
@@ -26,13 +26,28 @@ final class BosqueHardware extends Drawable {
     private final Surface surface;
     private Shader chrome,finish;
     private boolean pressed;
-    BosqueHardware(Surface surface,int base,int edge,float radius,float density){
+    InstrumentHardware(Appearance.Theme theme,Surface surface,int base,int edge,float radius,float density){
+        if(tiles[theme.ordinal()]==null)tiles[theme.ordinal()]=grainTile(theme);
+        texture=new BitmapShader(tiles[theme.ordinal()],Shader.TileMode.REPEAT,Shader.TileMode.REPEAT);
         this.surface=surface;this.base=base;this.edge=edge;this.radius=radius*density;this.density=density;
     }
-    private static Bitmap grainTile(){
+    private static Bitmap grainTile(Appearance.Theme theme){
         int[] pixels=new int[64*64];java.util.Random noise=new java.util.Random(39);
-        for(int i=0;i<pixels.length;i++)
-            pixels[i]=(noise.nextInt(16)<<24)|(noise.nextBoolean()?0xffffff:0);
+        for(int i=0;i<pixels.length;i++){
+            int x=i%64,y=i/64,alpha=noise.nextInt(16);
+            boolean highlight=noise.nextBoolean();
+            switch(theme){
+                case GRAFITO: case CENTAUROS_Y_CAUDILLOS:
+                    alpha+=(theme==Appearance.Theme.GRAFITO?y:x)%4==0?12:0;
+                    highlight=(theme==Appearance.Theme.GRAFITO?y:x)%4<2;break;
+                case EL_BOHEMIO: alpha/=3;break;
+                case LOCOMOTION_LADTH: alpha+=(x+y)%16==0?12:0;break;
+                case EL_CENTAURO: alpha+=(x-y)%8==0?10:0;break;
+                case DALLAS: alpha/=2;break;
+                default: break;
+            }
+            pixels[i]=(alpha<<24)|(highlight?0xffffff:0);
+        }
         return Bitmap.createBitmap(pixels,64,64,Bitmap.Config.ARGB_8888);
     }
     private int tint(int toward,float amount){return android.graphics.Color.rgb(
