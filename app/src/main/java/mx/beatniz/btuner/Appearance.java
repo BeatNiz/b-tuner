@@ -35,7 +35,7 @@ final class Appearance {
             R.drawable.dallas_favorite,R.drawable.dallas_reference,R.drawable.dallas_controls,
             0xff081626,0xff10253c,0xff19344e,0xff5e7892,
             0xffe7ecf1,0xfffcfdff,0xffdce5ed,0xff869cb0),
-        PINK_FLOYD("Pink Floyd",R.drawable.brand_pink_floyd,R.drawable.watermark_prism,R.mipmap.launcher_pink_floyd,R.style.Launch_pink_floyd,R.style.Launch_pink_floyd_day,
+        PINK_FLOYD("Pink Floyd",R.drawable.brand_pink_floyd,0,R.mipmap.launcher_pink_floyd,R.style.Launch_pink_floyd,R.style.Launch_pink_floyd_day,
             R.drawable.prism_favorite,R.drawable.prism_reference,R.drawable.prism_controls,
             0xff0b1011,0xff151e20,0xff243034,0xff606d6c,
             0xffeee9dc,0xfffbf7eb,0xffe8e4d7,0xff928b7b);

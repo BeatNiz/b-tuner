@@ -43,7 +43,7 @@ final class AnalogDial {
             case DALLAS: trim=0xffaebecb;break;
             default: trim=0xffbbaa83;
         }
-        watermark=new DialWatermark(context,colors,trim);
+        watermark=colors.theme.watermark==0?null:new DialWatermark(context,colors,trim);
         lightGuide=new DialLight(colors,R-18,50*DEGREES_PER_CENT);
         brass=colors.bosque?(day?0xff80602e:0xffc8ad75):Appearance.mix(trim,ink,.38);
         metal=colors.bosque?wash(0,144,0xffa5a698,0xff555c54,0xff303c34,0xff878c7c):
@@ -55,8 +55,17 @@ final class AnalogDial {
             wash(6,137,colors.tile,Appearance.mix(colors.panel,trim,day?.22:.33),colors.panel,colors.tile);
         if(design!=null){
             android.content.Context themed=new android.view.ContextThemeWrapper(context,day?design.dayStyle:design.nightStyle);
-            etching=themed.getDrawable(design.artwork).mutate();etching.setBounds(10,8,310,136);
-            etching.setAlpha(design==DialDesign.PRISM?184:62);
+            etching=themed.getDrawable(design.artwork).mutate();
+            if(design==DialDesign.PRISM){
+                int width=etching.getIntrinsicWidth(),height=etching.getIntrinsicHeight();
+                float scale=Math.min(234f/width,76f/height);
+                int halfWidth=Math.round(width*scale/2),halfHeight=Math.round(height*scale/2);
+                etching.setBounds(160-halfWidth,86-halfHeight,160+halfWidth,86+halfHeight);
+                etching.setAlpha(day?163:145);
+            }else{
+                etching.setBounds(10,8,310,136);
+                etching.setAlpha(62);
+            }
         }else etching=null;
         glassLight=wash(8,88,day?0x20ffffff:0x15ffffff,0x00ffffff);
         int backlight=(colors.accent&0xffffff)|(design==DialDesign.ORBIT?0x0e000000:0x30000000);
@@ -168,7 +177,7 @@ final class AnalogDial {
         if(etching!=null){
             c.save();c.clipRect(12,9,308,135);etching.draw(c);c.restore();
         }
-        watermark.draw(c);
+        if(watermark!=null)watermark.draw(c);
         material(lamp);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
         material(glassLight);c.drawPath(glass,p);
         solid(0x60515746);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.4f);

@@ -79,7 +79,7 @@ Los temas utilizan una aguja con pivote y una escala de −50 a +50 cents. Un ar
 | CyC | Metal estriado, remates dorados y chevrones que retoman el monograma. |
 | LLADTH | Bronce, volutas de nube y marcas oblicuas sobre la escala. |
 | Dallas | Azul marino y plata, con estrellas de cinco puntas grabadas a ambos lados. |
-| Pink Floyd | Prisma de vidrio grabado, espectro lateral y aguja facetada sobre carbón o marfil. |
+| Pink Floyd | Un haz blanco atraviesa un prisma de vidrio pulido y se abre en un espectro bajo la aguja facetada, sobre carbón o marfil. |
 
 Para ver las fotografías y dibujos de CyC o LLADTH, abre **Apariencia → Tema → Imágenes de referencia**.
 

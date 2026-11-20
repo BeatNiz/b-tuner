@@ -222,12 +222,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         android.text.SpannableString wordmark=new android.text.SpannableString("B-Tuner");
         wordmark.setSpan(new android.text.style.ForegroundColorSpan(accent),0,2,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         title.setText(wordmark);
-        if(design==DialDesign.PRISM){
-            title.setLetterSpacing(.065f);
-            View spectrum=new View(this);
-            spectrum.setBackgroundResource(R.drawable.prism_strip);
-            branding.addView(spectrum,dp(62),dp(2));
-        }
+        if(design==DialDesign.PRISM)title.setLetterSpacing(.065f);
         if(palette.bosque){
             title.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD_ITALIC));
             title.setLetterSpacing(.035f);
