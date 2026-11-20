@@ -107,6 +107,10 @@ final class Meter extends View {
             pointer.rewind();
             pointer.moveTo(0, -4);
             switch(design){
+                case GRIDIRON:
+                    pointer.cubicTo(8, 1, 8, 11, 0, 17);
+                    pointer.cubicTo(-8, 11, -8, 1, 0, -4);
+                    break;
                 case INK:
                     pointer.quadTo(9, 10, 1, 19); pointer.quadTo(-8, 14, 0, -4); break;
                 case CARMINE:
@@ -125,6 +129,10 @@ final class Meter extends View {
             paint.setStrokeWidth(1.25f);
             paint.setColor(palette.panel);
             canvas.drawPath(pointer, paint);
+            if (design == DialDesign.GRIDIRON) {
+                canvas.drawLine(0, 2, 0, 11, paint);
+                for (int y = 3; y <= 10; y += 3) canvas.drawLine(-1.6f, y, 1.6f, y, paint);
+            }
             paint.setStyle(Paint.Style.FILL);
         }
     }

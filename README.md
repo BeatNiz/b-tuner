@@ -35,12 +35,13 @@ Los perfiles regionales incluyen las cuerdas compañeras del bajo sexto, el tolo
 
 ## Apariencia y controles
 
-En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, BLSC, CyC o LLADTH, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Las muestras muestran el tono que aplicarás. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
+En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, BLSC, CyC, LLADTH o Dallas, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Las muestras muestran el tono que aplicarás. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
 
 Cada tema ilustrado tiene una escala propia de −50 a +50 cents. Las marcas y la aguja comparten la misma trayectoria. En pausa, el centro muestra el La de referencia o la nota objetivo elegida. Al detectar sonido muestra la nota medida, su frecuencia y la desviación.
 
 | Tema | Diseño del medidor |
 | --- | --- |
+| Dallas | Escala horizontal con marcas de yarda y una estrella en el centro. Un balón indica la desviación en cents sobre el azul marino y la plata del uniforme. |
 | CyC | Escala angular sobre una sierra de planos azul acero. Los filetes escalonados recogen la geometría del emblema. |
 | LLADTH | El lomo de un dragón de tinta forma la escala ondulante. Las marcas oblicuas recorren el cuerpo entre nubes trazadas a pluma. |
 | BLSC | Solapas azul eléctrico enmarcan el arco y un corazón señala el centro. La nota en cursiva retoma la rotulación del cartel. |

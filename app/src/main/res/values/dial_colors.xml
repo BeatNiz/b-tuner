@@ -74,4 +74,18 @@
         <item name="dialShadow">#26213F</item>
         <item name="dialLine">#C4B8EE</item>
     </style>
+    <style name="DialDallasNight">
+        <item name="dialField">#102B48</item>
+        <item name="dialPlane">#173A5D</item>
+        <item name="dialRelief">#7896B0</item>
+        <item name="dialShadow">#081C32</item>
+        <item name="dialLine">#DCE5EE</item>
+    </style>
+    <style name="DialDallasDay">
+        <item name="dialField">#EEF2F6</item>
+        <item name="dialPlane">#DDE6EE</item>
+        <item name="dialRelief">#7790A6</item>
+        <item name="dialShadow">#BBCAD7</item>
+        <item name="dialLine">#163A60</item>
+    </style>
 </resources>

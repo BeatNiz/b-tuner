@@ -109,6 +109,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }
         int favorite=R.drawable.ic_favorite, toneIcon=R.drawable.ic_fork, settingsIcon=R.drawable.ic_settings;
         switch(theme){
+            case DALLAS:
+                toneIcon=R.drawable.dallas_reference; break;
             case ASTRO_SKULL:
                 favorite=R.drawable.astro_star; toneIcon=R.drawable.astro_reference; settingsIcon=R.drawable.astro_settings; break;
             case EL_CENTAURO:

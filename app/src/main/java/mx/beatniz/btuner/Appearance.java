@@ -16,7 +16,9 @@ final class Appearance {
         CENTAUROS_Y_CAUDILLOS("CyC",0xff101820,0xff1b2938,0xff283a4e,0xff627589,
             0xffedf1f4,0xfffafbfc,0xffe0e7ee,0xff899bad),
         LOCOMOTION_LADTH("LLADTH",0xff161615,0xff232321,0xff30302e,0xff66645d,
-            0xfff3f1e9,0xfffffef9,0xffe8e6dd,0xff9d9a8d);
+            0xfff3f1e9,0xfffffef9,0xffe8e6dd,0xff9d9a8d),
+        DALLAS("Dallas",0xff081626,0xff10253c,0xff19344e,0xff5e7892,
+            0xffe7ecf1,0xfffcfdff,0xffdce5ed,0xff869cb0);
         final String label;
         final int background,panel,tile,border;
         final int dayBackground,dayPanel,dayTile,dayBorder;
@@ -50,7 +52,10 @@ final class Appearance {
         panel=day?theme.dayPanel:theme.panel;
         tile=day?theme.dayTile:theme.tile;
         border=day?theme.dayBorder:theme.border;
-        if(theme==Theme.LOCOMOTION_LADTH){
+        if(theme==Theme.DALLAS){
+            ink=day?0xff09223a:0xfff4f7fa;
+            muted=day?0xff3e5267:0xffc1cedb;
+        }else if(theme==Theme.LOCOMOTION_LADTH){
             ink=day?0xff242320:0xfff8f6ee;
             muted=day?0xff55534b:0xffc9c7bd;
         }else if(theme==Theme.CENTAUROS_Y_CAUDILLOS){
