@@ -34,7 +34,11 @@ final class Appearance {
         DALLAS("Dallas",R.drawable.brand_dallas,R.drawable.watermark_dallas,R.mipmap.launcher_dallas,R.style.Launch_dallas,R.style.Launch_dallas_day,
             R.drawable.dallas_favorite,R.drawable.dallas_reference,R.drawable.dallas_controls,
             0xff081626,0xff10253c,0xff19344e,0xff5e7892,
-            0xffe7ecf1,0xfffcfdff,0xffdce5ed,0xff869cb0);
+            0xffe7ecf1,0xfffcfdff,0xffdce5ed,0xff869cb0),
+        PINK_FLOYD("Pink Floyd",R.drawable.brand_pink_floyd,R.drawable.watermark_prism,R.mipmap.launcher_pink_floyd,R.style.Launch_pink_floyd,R.style.Launch_pink_floyd_day,
+            R.drawable.prism_favorite,R.drawable.prism_reference,R.drawable.prism_controls,
+            0xff0b1011,0xff151e20,0xff243034,0xff606d6c,
+            0xffeee9dc,0xfffbf7eb,0xffe8e4d7,0xff928b7b);
         final String label;
         final int pickArt, watermark, emblem, launchStyle, dayLaunchStyle;
         final int favoriteIcon, toneIcon, settingsIcon;
@@ -77,7 +81,10 @@ final class Appearance {
         panel=day?theme.dayPanel:theme.panel;
         tile=day?theme.dayTile:theme.tile;
         border=day?theme.dayBorder:theme.border;
-        if(theme==Theme.DALLAS){
+        if(theme==Theme.PINK_FLOYD){
+            ink=day?0xff252921:0xfff6f2de;
+            muted=day?0xff51574f:0xffbdc8c1;
+        }else if(theme==Theme.DALLAS){
             ink=day?0xff09223a:0xfff4f7fa;
             muted=day?0xff3e5267:0xffc1cedb;
         }else if(theme==Theme.LOCOMOTION_LADTH){
@@ -100,7 +107,7 @@ final class Appearance {
         // The emitter uses the chosen hue independently of the contrast-adjusted text ink.
         lampColor=mix(selectedLight,light.bright,deep?.46:0);
         lampPower=(astro?.63f:1f)*(day?.78f:1f)*(deep?.76f:1f);
-        fill=astro?mix(day?0xff202427:0xff3d4246,selectedLight,.14):selectedLight;
+        fill=(astro || theme==Theme.PINK_FLOYD)?mix(day?0xff202427:0xff3d4246,selectedLight,.14):selectedLight;
         onFill=contrast(fill,0xff000000)>contrast(fill,0xffffffff)?0xff000000:0xffffffff;
         int tint=selectedLight;
         while(contrast(tint,tile)<4.6 || contrast(tint,panel)<4.6)

@@ -88,4 +88,18 @@
         <item name="dialShadow">#BBCAD7</item>
         <item name="dialLine">#163A60</item>
     </style>
+    <style name="DialPrismDay">
+        <item name="dialField">#F0ECDE</item>
+        <item name="dialPlane">#DAD8CA</item>
+        <item name="dialRelief">#BDAC88</item>
+        <item name="dialShadow">#B3B5A7</item>
+        <item name="dialLine">#4C5D58</item>
+    </style>
+    <style name="DialPrismNight">
+        <item name="dialField">#192122</item>
+        <item name="dialPlane">#2E3B3A</item>
+        <item name="dialRelief">#899185</item>
+        <item name="dialShadow">#293433</item>
+        <item name="dialLine">#DFE3D5</item>
+    </style>
 </resources>

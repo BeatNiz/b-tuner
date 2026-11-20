@@ -65,9 +65,9 @@ La pantalla permanece encendida durante la escucha y la reproducción de tonos, 
 
 ## Apariencia y controles
 
-En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, BLSC, CyC, LLADTH o Dallas, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Elige **Tema** o **Luz** para abrir sus opciones. La vista previa se aplica al afinador completo. Puedes desplazarte para revisar el clavijero y los controles. Si el micrófono está en pausa, el medidor muestra una nota de ejemplo con tu referencia de afinación. **Aplicar** guarda la combinación y **Cancelar** conserva el aspecto anterior. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
+En **Apariencia** puedes combinar los temas Bosque, Grafito, Astro Skull, El Centauro, BLSC, CyC, LLADTH, Dallas o Pink Floyd, fondo claro u oscuro y 19 colores de luz. Cada luz tiene tonos claro y oscuro. Elige **Tema** o **Luz** para abrir sus opciones. La vista previa se aplica al afinador completo. Puedes desplazarte para revisar el clavijero y los controles. Si el micrófono está en pausa, el medidor muestra una nota de ejemplo con tu referencia de afinación. **Aplicar** guarda la combinación y **Cancelar** conserva el aspecto anterior. El texto y los trazos se ajustan para que sigan siendo legibles. El color de afinación conserva su significado al cambiar de luz. Las preferencias se guardan entre sesiones.
 
-Los ocho temas utilizan una aguja con pivote y una escala de −50 a +50 cents. Un arco de neón del color elegido sigue la aguja y gana brillo al acercarse a la afinación correcta. La clavija activa también se ilumina al tocar la cuerda o reproducir su tono de referencia. En pausa se muestra el La de referencia o la nota objetivo. Cada tema tiene una púa propia en el selector, la cabecera, el lanzador y la pantalla de inicio.
+Los temas utilizan una aguja con pivote y una escala de −50 a +50 cents. Un arco de neón del color elegido sigue la aguja y gana brillo al acercarse a la afinación correcta. La clavija activa también se ilumina al tocar la cuerda o reproducir su tono de referencia. En pausa se muestra el La de referencia o la nota objetivo. Cada tema tiene una púa propia en el selector, la cabecera, el lanzador y la pantalla de inicio.
 
 | Tema | Acabado del afinador |
 | --- | --- |
@@ -79,6 +79,7 @@ Los ocho temas utilizan una aguja con pivote y una escala de −50 a +50 cents. 
 | CyC | Metal estriado, remates dorados y chevrones que retoman el monograma. |
 | LLADTH | Bronce, volutas de nube y marcas oblicuas sobre la escala. |
 | Dallas | Azul marino y plata, con estrellas de cinco puntas grabadas a ambos lados. |
+| Pink Floyd | Prisma de vidrio grabado, espectro lateral y aguja facetada sobre carbón o marfil. |
 
 Para ver las fotografías y dibujos de CyC o LLADTH, abre **Apariencia → Tema → Imágenes de referencia**.
 

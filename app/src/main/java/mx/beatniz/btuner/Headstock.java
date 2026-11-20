@@ -61,6 +61,9 @@ final class Headstock extends ViewGroup {
         if(palette.theme==Appearance.Theme.ASTRO_SKULL){
             woodDark=lacquer?0xff141719:0xff242221;
             woodLight=lacquer?0xff63696b:0xff625e58;
+        }else if(palette.theme==Appearance.Theme.PINK_FLOYD){
+            woodDark=lacquer?0xff172424:0xff302d28;
+            woodLight=lacquer?0xff546c67:0xff766a54;
         }else{
             woodDark=Appearance.mix(palette.tile,palette.day?0xffa47851:0xff4a2c22,lacquer?.22:.68);
             woodLight=Appearance.mix(palette.border,palette.day?0xffe5c69a:0xffaa754d,lacquer?.24:.68);
@@ -364,6 +367,13 @@ final class Headstock extends ViewGroup {
         paint.setStyle(Paint.Style.FILL);paint.setColor(0xffffffff);paint.setShader(finish);
         c.drawPath(body,paint);paint.setShader(null);
         c.save();c.clipPath(body);
+        if(palette.theme==Appearance.Theme.PINK_FLOYD){
+            float x=w*.5f,y=nutY*.16f,size=Math.min(8*d,w*.044f);
+            path.rewind();path.moveTo(x,y-size);path.lineTo(x+size,y+size*.65f);
+            path.lineTo(x-size,y+size*.65f);path.close();
+            paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.1f*d);
+            paint.setColor(0xb3dfdbc4);c.drawPath(path,paint);
+        }
         if(palette.bosque){
             paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(.65f*d);
             paint.setColor(palette.day?0x38613720:0x47eab37a);c.drawPath(figure,paint);

@@ -39,6 +39,7 @@ final class AnalogDial {
             case EL_BOHEMIO: trim=0xff91aee0;break;
             case CENTAUROS_Y_CAUDILLOS: trim=0xffd5ad70;break;
             case LOCOMOTION_LADTH: trim=0xffb29860;break;
+            case PINK_FLOYD: trim=0xffb6b8a8;break;
             case DALLAS: trim=0xffaebecb;break;
             default: trim=0xffbbaa83;
         }
@@ -55,7 +56,7 @@ final class AnalogDial {
         if(design!=null){
             android.content.Context themed=new android.view.ContextThemeWrapper(context,day?design.dayStyle:design.nightStyle);
             etching=themed.getDrawable(design.artwork).mutate();etching.setBounds(10,8,310,136);
-            etching.setAlpha(62);
+            etching.setAlpha(design==DialDesign.PRISM?184:62);
         }else etching=null;
         glassLight=wash(8,88,day?0x20ffffff:0x15ffffff,0x00ffffff);
         int backlight=(colors.accent&0xffffff)|(design==DialDesign.ORBIT?0x0e000000:0x30000000);
@@ -99,6 +100,10 @@ final class AnalogDial {
                 collar.moveTo(-1,-30);collar.cubicTo(7,-27,6,-21,2,-19);collar.quadTo(-2,-17,0,-14);
                 collar.cubicTo(-6,-16,-5,-22,-1,-24);collar.quadTo(3,-26,-1,-30);collar.close();
                 incisions.moveTo(-2,-18);incisions.quadTo(-3,-21,1,-23);incisions.quadTo(4,-25,2,-27);break;
+            case PINK_FLOYD: // A faceted prism on the foot of the pointer.
+                collar.moveTo(0,-29);collar.lineTo(5,-17);collar.lineTo(-5,-17);collar.close();
+                incisions.moveTo(0,-26);incisions.lineTo(1,-20);incisions.lineTo(-3,-18);
+                incisions.moveTo(1,-20);incisions.lineTo(3,-18);break;
             case DALLAS: // A small five-point silver inlay.
                 for(int i=0;i<10;i++){
                     double angle=i*Math.PI/5;float radius=i%2==0?5.5f:2.5f;

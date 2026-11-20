@@ -58,4 +58,11 @@
     <style name="Launch_dallas_day" parent="Launch_dallas">
         <item name="android:windowSplashScreenBackground">#E7ECF1</item>
     </style>
+    <style name="Launch_pink_floyd" parent="AppLaunch">
+        <item name="android:windowSplashScreenBackground">#0B1011</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_pink_floyd</item>
+    </style>
+    <style name="Launch_pink_floyd_day" parent="Launch_pink_floyd">
+        <item name="android:windowSplashScreenBackground">#EEE9DC</item>
+    </style>
 </resources>

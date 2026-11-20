@@ -43,6 +43,7 @@ final class InstrumentHardware extends Drawable {
                 case EL_BOHEMIO: alpha/=3;break;
                 case LOCOMOTION_LADTH: alpha+=(x+y)%16==0?12:0;break;
                 case EL_CENTAURO: alpha+=(x-y)%8==0?10:0;break;
+                case PINK_FLOYD: alpha=alpha/3+(y%8==0?4:0);break;
                 case DALLAS: alpha/=2;break;
                 default: break;
             }
