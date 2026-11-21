@@ -10,8 +10,8 @@ android {
         applicationId 'mx.beatniz.btuner'
         minSdk 23
         targetSdk 36
-        versionCode 86
-        versionName '1.75.0'
+        versionCode 89
+        versionName '1.78.0'
     }
     if (System.getenv('BTUNER_KEYSTORE')) {
         signingConfigs {
@@ -26,5 +26,9 @@ android {
         buildTypes.release.signingConfig = signingConfigs.release
     }
 }
-dependencies { testImplementation 'junit:junit:4.13.2' }
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    // Android's JSON implementation is a stub in local JVM tests.
+    testImplementation 'org.json:json:20240303'
+}
 apply from: 'ediciones.gradle'

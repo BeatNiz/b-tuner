@@ -25,6 +25,7 @@ final class AnalogDial {
     private final android.graphics.drawable.Drawable illustration;
     private final android.graphics.drawable.Drawable moon;
     private final DialWatermark watermark;
+    private final android.graphics.drawable.Drawable scorpion;
     private final DialLight lightGuide;
     private final OpticalReadout optics;
     private final Path engraving=new Path();
@@ -49,6 +50,9 @@ final class AnalogDial {
             default: trim=0xffbbaa83;
         }
         watermark=colors.theme.watermark==0?null:new DialWatermark(context,colors,trim);
+        scorpion=colors.theme==Appearance.Theme.EL_CENTAURO?AnalogAsset.glyph(context,R.drawable.centauro_scorpion,colors,day?0xff6b4234:0xffc58968):null;
+        if(scorpion!=null){scorpion.setBounds(261,100,300,128);scorpion.setAlpha(colors.day?155:183);}
+
         lightGuide=new DialLight(colors,SCALE_RADIUS-18,50*DEGREES_PER_CENT);
         brass=colors.bosque?(day?0xff80602e:0xffc8ad75):Appearance.mix(trim,ink,.38);
         hardwareEdge=Appearance.mix(trim,Color.WHITE,.42);
@@ -227,12 +231,13 @@ final class AnalogDial {
         if(moon!=null)moon.draw(c);
         illustration.draw(c);c.restore();
         if(watermark!=null)watermark.draw(c);
+        if(scorpion!=null)scorpion.draw(c);
         material(lamp);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
         if(effects && pitchBlack){
             solid(colors.day?colors.tile:Color.BLACK);p.setAlpha(104);
             c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
         }
-        if(effects && (pitchBlack || !astro()))optics.lamps(c,phase);
+        // The two optical apertures belong exclusively to PitchBlackDial.
         material(glassLight);c.drawPath(glass,p);
         solid(0x60515746);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.4f);
         c.drawRoundRect(9.7f,7.7f,310.3f,136,6,6,p);

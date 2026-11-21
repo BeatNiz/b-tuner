@@ -10,11 +10,12 @@ final class Catalog {
         final String name;
         final int[] notes;
         final String letters,solfege;
+        final boolean literal;
         Profile(String name,int... notes){
             this(name,false,notes);
         }
         Profile(String name,boolean literal,int... notes){
-            this.name=name;this.notes=notes;
+            this.name=name;this.notes=notes;this.literal=literal;
             letters=literal?name:displayName(name,false);
             solfege=literal?name:displayName(name,true);
         }
@@ -26,7 +27,7 @@ final class Catalog {
             }
             return latin?text.replace("DADGAD","Re–La–Re–Sol–La–Re"):text;
         }
-        String title(boolean latin){return latin?solfege:letters;}
+        String title(boolean latin){return literal?name:displayName(I18n.t(name),latin);}
     }
     final String name;
     final String[] variants;

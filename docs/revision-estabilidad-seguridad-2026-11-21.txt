@@ -1,0 +1,29 @@
+B-Tuner — revisión de estabilidad y seguridad
+21 de noviembre de 2026 · Completa 1.78.0 (89)
+
+ALCANCE
+Revisión de código, manifiesto, dependencias de ejecución, firma APK, pruebas JVM y pruebas funcionales en Samsung SM-A165M, Android 16. No se modificaron las APK publicadas de las ediciones. No es una certificación ni una prueba de penetración exhaustiva; no se evaluaron dispositivos rooteados, todas las versiones de Android, sesiones de varias horas ni toda la historia de Git.
+
+PROBLEMAS CORREGIDOS
+1. MainActivity estaba exportada y aceptaba un Bundle de restauración interno. Se hizo privada: solo los alias del lanzador constituyen la entrada pública y no trasladan extras externos. Una apertura directa mediante ADB desde UID externo ahora devuelve Permission Denial. El lanzador normal sigue abriendo la aplicación.
+2. JSON inválido de favoritos o afinaciones podía abortar el inicio. Ahora se recuperan las filas utilizables y se validan referencias, cantidad de cuerdas y rango MIDI 21–108. Una afinación inválida conserva su posición con un perfil de recuperación para no cambiar los IDs negativos usados por los favoritos. Los datos originales no se sobrescriben al leerlos. Los antiguos perfiles de tres toms siguen migrando a cinco tambores.
+3. Se añadieron límites a calibración, tolerancia, sensibilidad y suavizado, una luz predeterminada para valores desconocidos, comprobaciones de estado restaurado y prevención de arranque del micrófono con la actividad no visible.
+4. Las muestras de platillos abandonadas por un cierre inesperado se limpian al abrir la app. La limpieza solo afecta a archivos platillo-*.m4a en su caché privada, sin borrar archivos ajenos ni directorios. También se cancelan callbacks de audio al destruir la actividad.
+
+RESULTADOS
+- 29 pruebas JVM: 0 fallos y 0 errores. Incluyen JSON roto, notas fuera de rango, favoritos inválidos, preservación de IDs, migración de toms y limpieza selectiva de archivos.
+- Android Lint: sin errores bloqueantes. Persisten advertencias de mantenimiento, accesibilidad de vistas personalizadas, asignaciones durante dibujo y recursos; no se interpretan como una garantía de ausencia de riesgos.
+- APK firmada: verificadas firmas v1, v2 y v3 con el certificado de lanzamiento existente. No es depurable; run-as fue rechazado por Android.
+- Único permiso declarado en el APK: RECORD_AUDIO. Sin permiso INTERNET ni acceso general al almacenamiento. Sin dependencias de terceros de ejecución; org.json y JUnit se usan solo en pruebas.
+- Audio de afinación procesado en memoria. La comparación de platillos usa archivos temporales internos que se eliminan al cerrar y también al reabrir tras un cierre anormal.
+- No se encontraron WebView, carga dinámica de código, ejecución de comandos ni clientes de red en el código de la app. No hay archivos de clave de firma rastreados por Git; el script de firma lee la contraseña protegida por DPAPI fuera del repositorio.
+- Samsung: 12 cambios de micrófono, 18 deslizamientos de Pitch Black y 3 ciclos de Inicio/reapertura completados. AppOps dejó de indicar grabación en 0.86, 0.91 y 0.75 s desde Inicio, incluyendo transición y sondeo ADB.
+- Permiso denegado: aviso visible, sin grabación ni cierre. Se restauró el permiso y sus flags originales y se comprobó de nuevo el audio. La app quedó pausada.
+- Sin cierres ni eventos ANR de B-Tuner en el intervalo observado. PSS orientativa: 164949 KB antes y 139428 KB después; no hubo crecimiento en esta muestra, pero estas dos mediciones no descartan fugas en sesiones largas.
+
+ENTREGA
+Versión completa 1.78.0 firmada instalada en el Samsung. Cambios sin commit/push en esta revisión.
+
+REFERENCIAS TÉCNICAS
+Android: componentes exportados — https://developer.android.com/privacy-and-security/risks/android-exported
+Android: AudioRecord — https://developer.android.com/reference/android/media/AudioRecord

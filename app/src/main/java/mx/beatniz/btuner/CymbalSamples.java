@@ -17,9 +17,14 @@ final class CymbalSamples {
     private File pending;
     private MediaRecorder recorder;
     private MediaPlayer player;
-    String status="Listo para grabar";
+    String status=I18n.t("Listo para grabar");
     CymbalSamples(File directory,Runnable refresh){this.directory=directory;this.refresh=refresh;}
+    static void clearAbandoned(File directory){
+        File[] old=directory.listFiles((dir,name)->name.startsWith("platillo-") && name.endsWith(".m4a"));
+        if(old!=null)for(File file:old)if(file.isFile())file.delete();
+    }
     void record(int slot){
+        if(slot<0 || slot>=takes.length || recording>=0)return;
         stopPlayback();
         try{
             pending=File.createTempFile("platillo-", ".m4a",directory);
@@ -31,10 +36,10 @@ final class CymbalSamples {
             recorder.setAudioSamplingRate(44100);
             recorder.setOutputFile(pending.getPath());
             recorder.prepare();recorder.start();recording=slot;
-            status="Grabando "+letter(slot)+" · golpea y deja resonar";
+            status=I18n.t("Grabando ")+letter(slot)+I18n.t(" · golpea y deja resonar");
             timer.postDelayed(this::finish,8000);
         }catch(IOException | RuntimeException error){
-            releaseRecorder();status="No se pudo iniciar la grabación. Vuelve a intentarlo.";
+            releaseRecorder();status=I18n.t("No se pudo iniciar la grabación. Vuelve a intentarlo.");
         }
         refresh.run();
     }
@@ -45,8 +50,8 @@ final class CymbalSamples {
             recorder.stop();
             if(takes[recording]!=null)takes[recording].delete();
             takes[recording]=pending;pending=null;
-            status="Muestra "+letter(recording)+" lista";
-        }catch(RuntimeException shortTake){status="Muestra incompleta. Graba otro golpe.";}
+            status=I18n.t("Muestra ")+letter(recording)+I18n.t(" lista");
+        }catch(RuntimeException shortTake){status=I18n.t("Muestra incompleta. Graba otro golpe.");}
         releaseRecorder();refresh.run();
     }
     private void releaseRecorder(){
@@ -56,13 +61,14 @@ final class CymbalSamples {
         recording=-1;
     }
     void play(int slot){
+        if(slot<0 || slot>=takes.length || takes[slot]==null || recording>=0)return;
         stopPlayback();
         try{
             player=new MediaPlayer();player.setDataSource(takes[slot].getPath());
-            player.setOnCompletionListener(p->{stopPlayback();status="Escucha finalizada";refresh.run();});
-            player.setOnErrorListener((p,w,e)->{stopPlayback();status="No se pudo reproducir la muestra";refresh.run();return true;});
-            player.prepare();player.start();playing=slot;status="Escuchando "+letter(slot);
-        }catch(IOException | RuntimeException error){stopPlayback();status="No se pudo reproducir la muestra";}
+            player.setOnCompletionListener(p->{stopPlayback();status=I18n.t("Escucha finalizada");refresh.run();});
+            player.setOnErrorListener((p,w,e)->{stopPlayback();status=I18n.t("No se pudo reproducir la muestra");refresh.run();return true;});
+            player.prepare();player.start();playing=slot;status=I18n.t("Escuchando ")+letter(slot);
+        }catch(IOException | RuntimeException error){stopPlayback();status=I18n.t("No se pudo reproducir la muestra");}
         refresh.run();
     }
     void stopPlayback(){if(player!=null){player.release();player=null;}playing=-1;}

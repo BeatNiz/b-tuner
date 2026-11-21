@@ -4,11 +4,18 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.graphics.LinearGradient;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
 
 /** Floating optical meter with its own black glass and typography. */
 final class PitchBlackDial {
     private final OpticalReadout optics;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Shader pivotRim=new LinearGradient(153,124,166,138,
+            new int[]{0xffeff5fa,0xff65727e,0xff151d24,0xffaebcc8},null,Shader.TileMode.CLAMP);
+    private final Shader pivotGlass=new RadialGradient(158,128,9,
+            new int[]{0xff546575,0xff18232e,0xff03080d},null,Shader.TileMode.CLAMP);
     private final int tolerance;
     private String note="—",frequency="— Hz";
     private final Typeface digits=Typeface.create("sans-serif-thin",Typeface.NORMAL);
@@ -56,6 +63,7 @@ final class PitchBlackDial {
                     131-(float)Math.cos(angle)*123+3,paint);
         }
         optics.pointer(canvas,live?(float)cents*1.39f:0,live,effects,signal(cents));
+        pivot(canvas,signal(cents),live,effects);
         paint.setTypeface(digits);paint.setColor(0xfff2f5f7);paint.setTextSize(43);
         // Reduce only long solfege names, retaining the same baseline.
         float textWidth=paint.measureText(note);
@@ -63,9 +71,25 @@ final class PitchBlackDial {
         canvas.drawText(note,160,179,paint);
         paint.setTextSize(20);paint.setColor(0xffc4ccd3);canvas.drawText(frequency,160,207,paint);
         paint.setTypeface(scaleFont);paint.setTextSize(13);paint.setColor(live?signal(cents):0xff929aa1);
-        String status=!live?"Toca una nota":Math.abs(cents)<=tolerance?"Afinado":
-                cents<0?"Sube el tono":"Baja el tono";
+        String status=!live?I18n.t("Toca una nota"):Math.abs(cents)<=tolerance?I18n.t("Afinado"):
+                cents<0?I18n.t("Sube el tono"):I18n.t("Baja el tono");
         canvas.drawText(status,160,234,paint);
         canvas.restoreToCount(save);
+    }
+    private void pivot(Canvas canvas,int light,boolean live,boolean effects){
+        paint.setStyle(Paint.Style.FILL);paint.setShader(null);
+        paint.setColor(0xb0000000);canvas.drawCircle(160,132.5f,9.4f,paint);
+        if(effects){
+            paint.setColor(light);paint.setAlpha(live?26:12);canvas.drawCircle(160,131,12,paint);
+            paint.setAlpha(live?42:20);canvas.drawCircle(160,131,9.8f,paint);
+        }
+        paint.setAlpha(255);paint.setShader(pivotRim);canvas.drawCircle(160,131,8,paint);
+        paint.setShader(pivotGlass);canvas.drawCircle(160,131,6.5f,paint);paint.setShader(null);
+        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(.85f);paint.setColor(light);
+        paint.setAlpha(live?230:100);canvas.drawCircle(160,131,5.5f,paint);
+        paint.setColor(0xffecf6ff);paint.setAlpha(125);paint.setStrokeWidth(.65f);
+        canvas.drawArc(154,125,166,137,205,90,false,paint);
+        paint.setStyle(Paint.Style.FILL);paint.setColor(light);paint.setAlpha(live?255:140);
+        canvas.drawCircle(160,131,1.45f,paint);paint.setAlpha(255);
     }
 }

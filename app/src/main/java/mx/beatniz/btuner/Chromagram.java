@@ -28,7 +28,7 @@ final class Chromagram extends View {
             float[] hsv={(base[0]+(i-9)*29+360)%360,palette.day?.70f:.52f,palette.day?.56f:.98f};
             colors[i]=Appearance.mix(Color.HSVToColor(hsv),palette.accent,.24);
         }
-        setContentDescription("Vista cromática, doce líneas de "+names[11]+" a "+names[0]);
+        setContentDescription(I18n.t("Vista cromática, doce líneas de ")+names[11]+I18n.t(" a ")+names[0]);
     }
     void push(float[] energy){
         for(int i=0;i<12;i++)history[i][next]=energy[i];

@@ -1,0 +1,351 @@
+# Spanish source|en-GB|ja|ru
+Afinador de instrumentos|Instrument tuner|楽器チューナー|Тюнер инструментов
+Favorito|Favourite|お気に入り|Избранное
+Favorito activo · |Active favourite · |使用中のお気に入り · |Активное избранное · 
+Tocar nota de referencia|Play reference tone|基準音を再生|Воспроизвести эталонный тон
+Ajustes de apariencia|Appearance settings|外観設定|Настройки оформления
+Retrato del grupo|Band portrait|バンドのポートレート|Портрет группы
+Portada azul|Blue cover|青いジャケット|Синяя обложка
+Fotografía del grupo|Band photo|バンド写真|Фото группы
+Dragón y nubes|Dragon and clouds|龍と雲|Дракон и облака
+Imágenes de referencia|Reference images|参考画像|Исходные изображения
+Cerrar|Close|閉じる|Закрыть
+●  ESCUCHANDO|●  LISTENING|●  検出中|●  СЛУШАЮ
+○  EN PAUSA|○  PAUSED|○  一時停止|○  ПАУЗА
+Entre dos cuerdas|Between two strings|2本の弦の間で変動|Между двумя струнами
+↑  AGUDO · Disminuye la tensión|↑  SHARP · Loosen the string|↑  高い · 弦を緩める|↑  ВЫШЕ · Ослабьте струну
+Comprueba el micrófono y pulsa Activar|Check the microphone and tap Activate|マイクを確認して「開始」をタップ|Проверьте микрофон и нажмите «Включить»
+Afina la primera cuerda · baja el tono|Tune the first string · lower the pitch|1本目の弦を調弦 · 音を下げる|Настройте первую струну · понизьте тон
+Apaga la cuerda anterior y toca |Mute the previous string and play |前の弦をミュートして弾く：|Заглушите предыдущую струну и сыграйте 
+De oído|By ear|耳で合わせる|На слух
+Afinar de oído|Tune by ear|耳でチューニング|Настройка на слух
+Volver a medir|Measure again|再測定|Измерить снова
+Finalizar|Finish|完了|Завершить
+Siguiente par|Next pair|次のペア|Следующая пара
+Medición de pares finalizada|Pair measurement complete|ペア測定完了|Измерение пар завершено
+Reiniciar|Reset|リセット|Сбросить
+Golpea un solo parche a la vez. Las notas del perfil sirven de referencia. En batería electrónica, usa el altavoz del módulo.|Strike one drumhead at a time. Profile notes are a guide. For electronic drums, use the module speaker.|一度に1枚のヘッドを叩いてください。設定の音は目安です。電子ドラムはモジュールのスピーカーを使用してください。|Ударяйте по одному пластику. Ноты профиля служат ориентиром. Для электронных барабанов используйте динамик модуля.
+Muestra de afinación|Tuning preview|チューニングのプレビュー|Пример настройки
+Cambiar instrumento|Change instrument|楽器を変更|Сменить инструмент
+Perfil de afinación|Tuning profile|チューニング設定|Профиль настройки
+Afinación propia|Custom tuning|カスタムチューニング|Своя настройка
+Listo|Done|完了|Готово
+Cambiar|Change|変更|Изменить
+Listo, cerrar configuración|Done, close configuration|完了、設定を閉じる|Готово, закрыть настройки
+Cambiar · |Change · |変更 · |Изменить · 
+ · Afinación propia| · Custom tuning| · カスタムチューニング| · Своя настройка
+Instrumento|Instrument|楽器|Инструмент
+Variante|Variant|種類|Вариант
+Afinación|Tuning|チューニング|Строй
+Tecla |Key |鍵盤 |Клавиша 
+ · Verificada| · Verified| · 確認済み| · Проверено
+Cuerda |String |弦 |Струна 
+Orden |Course |コース |Хор 
+Par |Pair |ペア |Пара 
+ · cuerda | · string | · 弦 | · струна 
+Tom de piso|Floor tom|フロアタム|Напольный том
+Tom medio|Mid tom|ミドルタム|Средний том
+Tom agudo|High tom|ハイタム|Высокий том
+Tarola|Snare|スネア|Малый барабан
+Bombo|Bass drum|バスドラム|Бас-барабан
+Nota |Note |音 |Нота 
+Auto|Auto|自動|Авто
+Modo automático|Automatic mode|自動モード|Автоматический режим
+Manual|Manual|手動|Вручную
+Modo manual|Manual mode|手動モード|Ручной режим
+Pares|Pairs|ペア|Пары
+Afinar por pares|Tune in pairs|ペアで調弦|Настройка парами
+Recorrido|Sequence|順番に調弦|По порядку
+Escuchar y avanzar|Listen and advance|検出して次へ|Слушать и переходить
+Modo de afinación · |Tuning mode · |チューニングモード · |Режим настройки · 
+Salir del recorrido|Exit sequence|順番モードを終了|Завершить обход
+Modo de afinación|Tuning mode|チューニングモード|Режим настройки
+Nombre de la afinación|Tuning name|チューニング名|Название строя
+Ej. |e.g. |例：|Напр. 
+ en directo| live| ライブ用| на концерте
+ · Cambiar nota| · Change note| · 音を変更| · Изменить ноту
+Editar afinación|Edit tuning|チューニングを編集|Изменить строй
+Crear afinación|Create tuning|チューニングを作成|Создать строй
+Guardar|Save|保存|Сохранить
+Cancelar|Cancel|キャンセル|Отмена
+Escribe un nombre|Enter a name|名前を入力してください|Введите название
+Ya existe una afinación con ese nombre|A tuning with that name already exists|同じ名前のチューニングが存在します|Строй с таким названием уже есть
+Bajar octava|Octave down|1オクターブ下げる|На октаву ниже
+Subir octava|Octave up|1オクターブ上げる|На октаву выше
+Octava |Octave |オクターブ |Октава 
+Aplicar|Apply|適用|Применить
+ · Selección activa| · Selected| · 選択中| · Выбрано
+Mis afinaciones|My tunings|自分のチューニング|Мои строи
+De catálogo|Built-in|プリセット|Встроенные
+Crear|Create|作成|Создать
+Editar|Edit|編集|Изменить
+Vista previa|Preview|プレビュー|Предпросмотр
+Tema|Theme|テーマ|Тема
+Luz|Light|ライト|Подсветка
+Modo de pantalla|Display mode|表示モード|Режим экрана
+Intensidad de luz|Light intensity|光の強さ|Яркость подсветки
+Claro|Light|ライト|Светлый
+Oscuro|Dark|ダーク|Тёмный
+Clara|Bright|明るい|Яркая
+Oscura|Dim|暗い|Приглушённая
+Favoritos|Favourites|お気に入り|Избранное
+Guardar perfil actual|Save current profile|現在の設定を保存|Сохранить текущий профиль
+Guarda el perfil que estás usando para volver a él desde la estrella.|Save your current profile to recall it from the star button.|現在の設定を保存すると、星ボタンから呼び出せます。|Сохраните текущий профиль, чтобы открыть его кнопкой со звездой.
+✓ Activo|✓ Active|✓ 使用中|✓ Активен
+Activar|Activate|開始|Включить
+Activar |Activate |有効にする：|Включить 
+Editar |Edit |編集：|Изменить 
+Nombre del favorito|Favourite name|お気に入りの名前|Название избранного
+Ej. Ensayo|e.g. Rehearsal|例：リハーサル|Напр. Репетиция
+Reemplazar con el perfil en uso|Replace with current profile|現在の設定で置き換える|Заменить текущим профилем
+Nuevo favorito|New favourite|新しいお気に入り|Новое избранное
+Editar favorito|Edit favourite|お気に入りを編集|Изменить избранное
+Ya existe un favorito con ese nombre|A favourite with that name already exists|同じ名前のお気に入りが存在します|Избранное с таким названием уже есть
+Graba dos platillos a la misma distancia y con golpes parecidos. Compara el ataque, cuánto dura la resonancia y si oyes zumbidos. Decide cuál prefieres.|Record two cymbals at the same distance with similar strikes. Compare the attack, sustain and any buzzing. Decide which you prefer.|同じ距離と叩き方で2枚のシンバルを録音してください。アタック、余韻、異音を聴き比べ、好みで判断してください。|Запишите две тарелки с одинакового расстояния и похожими ударами. Сравните атаку, длительность звука и дребезг. Выберите то, что нравится вам.
+Cada muestra dura hasta 8 s y se borra al cerrar.|Each sample lasts up to 8 s and is deleted on closing.|各サンプルは最大8秒です。閉じると削除されます。|Каждый образец длится до 8 с и удаляется при закрытии.
+Terminar |Finish |終了：|Завершить 
+Grabar |Record |録音：|Записать 
+Regrabar |Re-record |再録音：|Перезаписать 
+Parar |Stop |停止：|Остановить 
+Escuchar |Listen to |再生：|Прослушать 
+En pausa|Paused|一時停止中|На паузе
+Comparar platillos|Compare cymbals|シンバルを比較|Сравнение тарелок
+Activar micrófono|Activate microphone|マイクを開始|Включить микрофон
+Volver a B-Tuner|Back to B-Tuner|B-Tunerに戻る|Вернуться в B-Tuner
+Cromática|Chromatic|クロマチック|Хроматический
+Aguja|Needle|針|Стрелка
+Teclas|Keys|鍵盤|Клавиши
+Notas|Notes|音|Ноты
+Cuerdas|Strings|弦|Струны
+ · Desliza a los lados para cambiar de vista| · Swipe sideways to change view| · 左右にスワイプして表示を変更| · Проведите в сторону для смены вида
+Desliza el teclado para explorar\nDesliza fuera de él para cambiar de vista|Swipe the keyboard to explore\nSwipe outside it to change view|鍵盤をスワイプして移動\n鍵盤の外でスワイプすると表示が変わります|Листайте клавиатуру для просмотра\nПроведите вне её для смены вида
+Escuchando…|Listening…|検出中…|Слушаю…
+Micrófono en pausa|Microphone paused|マイク一時停止中|Микрофон на паузе
+Objetivo · |Target · |目標 · |Цель · 
+Selección automática|Automatic selection|自動選択|Автоматический выбор
+ · Toca de nuevo para volver a automático| · Tap again to return to automatic| · もう一度タップして自動に戻る| · Нажмите ещё раз для автовыбора
+ · Afinada| · In tune| · 調弦済み| · Настроена
+ · Seleccionada; toca de nuevo para automático| · Selected; tap again for automatic| · 選択中。再タップで自動に戻る| · Выбрана; повторное нажатие — автовыбор
+Pausar micrófono|Pause microphone|マイクを一時停止|Приостановить микрофон
+Sin permiso|No permission|権限がありません|Нет разрешения
+Habilita el micrófono en Ajustes|Enable the microphone in Settings|設定でマイクを許可してください|Разрешите микрофон в настройках
+Sin entrada|No input|入力なし|Нет сигнала
+Ajustes avanzados|Advanced settings|詳細設定|Расширенные настройки
+Contraer|Collapse|折りたたむ|Свернуть
+Abrir|Open|開く|Открыть
+ ajustes avanzados| advanced settings| 詳細設定| расширенные настройки
+Modo escenario|Stage mode|ステージモード|Сценический режим
+Comparar platillos de oído|Compare cymbals by ear|耳でシンバルを比較|Сравнить тарелки на слух
+Referencia |Reference |基準 |Эталон 
+Tolerancia|Tolerance|許容誤差|Допуск
+Margen para marcar afinado|Margin for confirming tuning|調弦完了とする誤差範囲|Допуск для подтверждения настройки
+Sensibilidad|Sensitivity|感度|Чувствительность
+Suavizado|Smoothing|平滑化|Сглаживание
+Estela y efectos de luz|Needle trail and light effects|針の残像と光の効果|След стрелки и световые эффекты
+Vista de guitarra|Guitar view|ギター表示|Вид гитары
+Clavijero|Headstock|ヘッド|Головка грифа
+Orientación|Orientation|向き|Ориентация
+Zurda|Left-handed|左利き|Для левши
+Diestra|Right-handed|右利き|Для правши
+Orientación del set|Kit orientation|ドラムセットの向き|Ориентация установки
+Notación de notas|Note notation|音名表記|Обозначение нот
+Vibración al afinar|Vibrate when in tune|調弦完了時に振動|Вибрация при настройке
+Sonido de referencia|Reference tone|基準音|Эталонный тон
+Sonido al confirmar afinación|Tuning confirmation sound|調弦完了音|Звук подтверждения настройки
+ · Cambiar| · Change| · 変更| · Изменить
+Bajar un hercio|Decrease by one hertz|1 Hz下げる|Уменьшить на один герц
+Subir un hercio|Increase by one hertz|1 Hz上げる|Увеличить на один герц
+Referencia en hercios|Reference in hertz|基準周波数（Hz）|Эталон в герцах
+Restablecer 440 Hz|Reset to 440 Hz|440 Hzに戻す|Вернуть 440 Гц
+Más sensibilidad detecta sonidos más suaves.|Higher sensitivity detects quieter sounds.|感度を上げると小さな音を検出できます。|Высокая чувствительность позволяет распознавать тихие звуки.
+Más suavizado estabiliza la aguja y retrasa su respuesta.|More smoothing steadies the needle but slows its response.|平滑化を強くすると針は安定しますが、反応が遅くなります。|Сильное сглаживание стабилизирует стрелку, но замедляет отклик.
+No se pudo reproducir el tono|Could not play the tone|音を再生できませんでした|Не удалось воспроизвести тон
+Anterior|Previous|前へ|Назад
+Siguiente|Next|次へ|Далее
+Acortar pausa|Shorten pause|間隔を短くする|Уменьшить паузу
+Alargar pausa|Lengthen pause|間隔を長くする|Увеличить паузу
+Nota|Note|音|Нота
+Audio no disponible|Audio unavailable|音声を使用できません|Аудио недоступно
+Repetir tambor|Repeat drum|ドラム音を繰り返す|Повторять барабан
+Repetir cuerda|Repeat string|弦の音を繰り返す|Повторять струну
+Parar repetición|Stop repeat|繰り返しを停止|Остановить повтор
+Recorrer tambores|Cycle through drums|ドラムを順番に再生|Обходить барабаны
+Recorrer cuerdas|Cycle through strings|弦を順番に再生|Обходить струны
+Parar recorrido|Stop sequence|順番再生を停止|Остановить обход
+Pausa: |Pause: |間隔：|Пауза: 
+Referencia|Reference|基準|Эталон
+●  SONANDO|●  PLAYING|●  再生中|●  ЗВУЧИТ
+○  DE OÍDO|○  BY EAR|○  耳で合わせる|○  НА СЛУХ
+●  Sonando|●  Playing|●  再生中|●  Звучит
+Pausa · toca y compara|Pause · play and compare|待機 · 弾いて聴き比べる|Пауза · сыграйте и сравните
+En espera|Waiting|待機中|Ожидание
+Cambiar a tono libre|Switch to free tone|自由な音に切り替える|Свободный выбор тона
+Volver a las cuerdas|Back to strings|弦に戻る|Вернуться к струнам
+Volver al clavijero|Back to headstock|ヘッドに戻る|Вернуться к головке грифа
+Volver al set|Back to kit|セットに戻る|Вернуться к установке
+Recorrer afinación|Cycle through tuning|音を順番に再生|Обходить строй
+Tocar esta nota|Play this note|この音を再生|Сыграть эту ноту
+Detener tono|Stop tone|音を停止|Остановить тон
+Reproducir tono|Play tone|音を再生|Воспроизвести тон
+Objetivo  %s  ·  %.2f Hz|Target  %s  ·  %.2f Hz|目標  %s  ·  %.2f Hz|Цель  %s  ·  %.2f Hz
+Ronda completa|Round complete|全音の確認完了|Круг завершён
+ de | of | / | из 
+ verificadas| verified| 確認済み| проверено
+ · Unísonos detectados: | · Unisons detected: | · 検出したユニゾン：| · Унисонов обнаружено: 
+ · Unísono detectado| · Unison detected| · ユニゾンを検出| · Обнаружен унисон
+ · Grave| · Flat| · 低い| · Ниже
+ · Afinado| · In tune| · 合っています| · Настроено
+ · Agudo| · Sharp| · 高い| · Выше
+Pausar|Pause|一時停止|Пауза
+Nota objetivo|Target note|目標の音|Целевая нота
+Esperando señal|Waiting for signal|入力待ち|Ожидание сигнала
+Toca |Play |弾く：|Сыграйте 
+Toca una sola nota|Play a single note|1音だけ鳴らしてください|Сыграйте одну ноту
+Objetivo automático|Automatic target|自動で音を選択|Автоматическая цель
+Unísono|Unison|ユニゾン|Унисон
+Octava|Octave|オクターブ|Октава
+ semitonos| semitones| 半音| полутонов
+Última lectura|Last reading|前回の測定値|Последнее измерение
+Primera cuerda medida · silénciala|First string measured · mute it|1本目を測定済み · ミュートしてください|Первая струна измерена · заглушите её
+Toca solo la primera cuerda|Play only the first string|1本目の弦だけ弾いてください|Сыграйте только первую струну
+Mantén la primera cuerda|Keep the first string ringing|1本目の弦を響かせたままにする|Дайте первой струне звучать
+Afina la primera cuerda · |Tune the first string · |1本目の弦を調弦 · |Настройте первую струну · 
+sube el tono|raise the pitch|音を上げる|повысьте тон
+baja el tono|lower the pitch|音を下げる|понизьте тон
+Toca solo la segunda cuerda|Play only the second string|2本目の弦だけ弾いてください|Сыграйте только вторую струну
+✓ Par a intervalo|✓ Pair at target interval|✓ ペアの音程が合いました|✓ Интервал пары настроен
+Segunda cuerda |Second string |2本目の弦 |Вторая струна 
+grave · sube el tono|flat · raise the pitch|低い · 音を上げる|ниже · повысьте тон
+aguda · baja el tono|sharp · lower the pitch|高い · 音を下げる|выше · понизьте тон
+Nivel de entrada |Input level |入力レベル |Уровень сигнала 
+ de 5| of 5| / 5| из 5
+Toca en el set el tambor que vas a afinar|Tap the drum you want to tune in the kit|セットで調整するドラムをタップ|Нажмите на барабан для настройки
+Elige la nota que vas a afinar|Choose the note to tune|合わせる音を選んでください|Выберите ноту для настройки
+Elige la cuerda en el clavijero|Choose a string on the headstock|ヘッドで弦を選んでください|Выберите струну на головке грифа
+Escuchando la nota…|Listening to the note…|音を検出中…|Слушаю ноту…
+Detectando|Detecting|検出中|Распознавание
+✓ Ronda completa|✓ Round complete|✓ 全音の確認完了|✓ Круг завершён
+✓  AFINADO|✓  IN TUNE|✓  合っています|✓  НАСТРОЕНО
+↓  GRAVE · Aumenta la tensión|↓  FLAT · Tighten the string|↓  低い · 弦を張る|↓  НИЖЕ · Натяните струну
+↓  GRAVE · Sube el tono|↓  FLAT · Raise the pitch|↓  低い · 音を上げる|↓  НИЖЕ · Повысьте тон
+↑  AGUDO · Baja el tono|↑  SHARP · Lower the pitch|↑  高い · 音を下げる|↑  ВЫШЕ · Понизьте тон
+Se necesita el micrófono para comparar platillos|Microphone access is required to compare cymbals|シンバルの比較にはマイクの許可が必要です|Для сравнения тарелок нужен доступ к микрофону
+Salir del escenario|Exit stage mode|ステージモードを終了|Выйти из сценического режима
+Ocultar controles|Hide controls|操作ボタンを隠す|Скрыть управление
+Mostrar controles|Show controls|操作ボタンを表示|Показать управление
+Toca una nota|Play a note|音を鳴らしてください|Сыграйте ноту
+Afinado|In tune|合っています|Настроено
+Sube el tono|Raise the pitch|音を上げる|Повысьте тон
+Baja el tono|Lower the pitch|音を下げる|Понизьте тон
+ · Unísono, selecciona para verificar| · Unison, select to verify| · ユニゾン、選択して確認| · Унисон, выберите для проверки
+ · Seleccionada| · Selected| · 選択中| · Выбрана
+Vista cromática, doce líneas de |Chromatic view, twelve lines from |クロマチック表示、12本の線：|Хроматический вид, двенадцать линий от 
+ a | to | 〜 | до 
+Fila de notas|Note row|音の列|Ряд нот
+Consola de arpa|Harp console|ハープ表示|Консоль арфы
+2+2 y quinta lateral|2+2 and side fifth|2+2と側面の第5弦|2+2 и боковая пятая
+ en línea| in line| 連| в ряд
+Idioma|Language|言語|Язык
+Guitarra|Guitar|ギター|Гитара
+Bajo|Bass|ベース|Бас
+Banjo|Banjo|バンジョー|Банджо
+Batería|Drums|ドラム|Барабаны
+Mandolina|Mandolin|マンドリン|Мандолина
+Ukelele (ukulele)|Ukulele|ウクレレ|Укулеле
+Violín|Violin|ヴァイオリン|Скрипка
+Violonchelo (celo / violoncelo)|Cello|チェロ|Виолончель
+Piano|Piano|ピアノ|Пианино
+Bajo sexto|Bajo sexto|バホ・セクスト|Бахо-сексто
+Tololoche|Tololoche|トロロチェ|Тололоче
+Requinto|Requinto|レキント|Рекинто
+Viola|Viola|ヴィオラ|Альт
+Contrabajo|Double bass|コントラバス|Контрабас
+Bajo quinto|Bajo quinto|バホ・キント|Бахо-кинто
+Cromático|Chromatic|クロマチック|Хроматический
+Guitalele|Guitalele|ギタレレ|Гиталеле
+Charango|Charango|チャランゴ|Чаранго
+Cuatro venezolano|Venezuelan cuatro|ベネズエラのクアトロ|Венесуэльский куатро
+Arpa|Harp|ハープ|Арфа
+Acústico|Acoustic|アコースティック|Акустический
+Acústica|Acoustic|アコースティック|Акустический
+Eléctrico|Electric|エレクトリック|Электрический
+Eléctrica|Electric|エレクトリック|Электрический
+Electroacústico|Electro-acoustic|エレアコ|Электроакустический
+Electroacústica|Electro-acoustic|エレアコ|Электроакустический
+Electrónica|Electronic|電子|Электронный
+Digital|Digital|デジタル|Цифровой
+Universal|Universal|共通|Универсальный
+Diatónica|Diatonic|ダイアトニック|Диатоническая
+Estándar · 6 cuerdas|Standard · 6 strings|標準 · 6弦|Стандартный · 6 струн
+Estándar · 7 cuerdas|Standard · 7 strings|標準 · 7弦|Стандартный · 7 струн
+Estándar · 12 cuerdas|Standard · 12 strings|標準 · 12弦|Стандартный · 12 струн
+Medio tono abajo|Half a step down|半音下げ|На полтона ниже
+Personalizada|Custom|カスタム|Пользовательский
+Un tono abajo · 6 cuerdas|Whole step down · 6 strings|全音下げ · 6弦|На тон ниже · 6 струн
+Drop A · 7 cuerdas|Drop A · 7 strings|ドロップA · 7弦|Drop A · 7 струн
+Estándar · 4 cuerdas|Standard · 4 strings|標準 · 4弦|Стандартный · 4 струны
+Estándar · 5 cuerdas|Standard · 5 strings|標準 · 5弦|Стандартный · 5 струн
+Medio tono abajo · 4 cuerdas|Half step down · 4 strings|半音下げ · 4弦|На полтона ниже · 4 струны
+Drop C · 4 cuerdas|Drop C · 4 strings|ドロップC · 4弦|Drop C · 4 струны
+Drop A · 5 cuerdas|Drop A · 5 strings|ドロップA · 5弦|Drop A · 5 струн
+Sol abierto · 5 cuerdas|Open G · 5 strings|オープンG · 5弦|Открытый G · 5 струн
+Doble Do · 5 cuerdas|Double C · 5 strings|ダブルC · 5弦|Двойной C · 5 струн
+Tenor · quintas|Tenor · fifths|テナー · 5度|Тенор · квинты
+Tenor irlandés|Irish tenor|アイリッシュテナー|Ирландский тенор
+Sawmill · 5 cuerdas|Sawmill · 5 strings|ソーミル · 5弦|Sawmill · 5 струн
+Re abierto · 5 cuerdas|Open D · 5 strings|オープンD · 5弦|Открытый D · 5 струн
+Set · referencia grave|Kit · low reference|セット · 低音の目安|Установка · низкий ориентир
+Set · referencia media|Kit · mid reference|セット · 中音の目安|Установка · средний ориентир
+Estándar · órdenes al unísono|Standard · unison courses|標準 · 同音の複弦|Стандартный · унисонные хоры
+Sol abierto|Open G|オープンG|Открытый G
+GDGD · órdenes al unísono|GDGD · unison courses|GDGD · 同音の複弦|GDGD · унисонные хоры
+Sol agudo|High G|ハイG|Высокая G
+Sol grave|Low G|ローG|Низкая G
+Barítono|Baritone|バリトン|Баритон
+Slack key · Do abierto|Slack key · open C|スラックキー · オープンC|Slack key · открытый C
+Re · tradicional|D · traditional|D · 伝統的|D · традиционный
+Estándar|Standard|標準|Стандартный
+Scordatura · La a Sol|Scordatura · A to G|スコルダトゥーラ · AをGに|Скордатура · A в G
+Temperamento igual · 88 teclas|Equal temperament · 88 keys|平均律 · 88鍵|Равномерная темперация · 88 клавиш
+Estándar · 6 pares|Standard · 6 pairs|標準 · 6組|Стандартный · 6 пар
+Medio tono abajo · desde Mi–La–Re–Sol|Half step down · from E–A–D–G|半音下げ · E–A–D–G基準|На полтона ниже · от E–A–D–G
+Romántico · 6 cuerdas|Romantic · 6 strings|ロマンティック · 6弦|Романтический · 6 струн
+Orquesta|Orchestral|オーケストラ|Оркестровый
+Solista|Solo|ソロ|Сольный
+Estándar · 5 pares|Standard · 5 pairs|標準 · 5組|Стандартный · 5 пар
+Doce semitonos · A0–C8|Twelve semitones · A0–C8|12半音 · A0–C8|Двенадцать полутонов · A0–C8
+Estándar en La|Standard in A|Aの標準調弦|Стандартный в A
+Temple natural · 5 pares|Natural tuning · 5 pairs|ナチュラル調弦 · 5組|Натуральный строй · 5 пар
+Tradicional · Si reentrante|Traditional · re-entrant B|伝統的 · リエントラントB|Традиционный · возвратная B
+Do mayor · 26 cuerdas (C3–G6)|C major · 26 strings (C3–G6)|ハ長調 · 26弦 (C3–G6)|До мажор · 26 струн (C3–G6)
+Sol mayor · 26 cuerdas|G major · 26 strings|ト長調 · 26弦|Соль мажор · 26 струн
+Menta|Mint|ミント|Мятный
+Cielo|Sky|スカイ|Небесный
+Lila|Lilac|ライラック|Сиреневый
+Ámbar|Amber|アンバー|Янтарный
+Rosa|Pink|ピンク|Розовый
+Rojo|Red|レッド|Красный
+Naranja|Orange|オレンジ|Оранжевый
+Amarillo|Yellow|イエロー|Жёлтый
+Verde|Green|グリーン|Зелёный
+Cian|Cyan|シアン|Бирюзовый
+Azul|Blue|ブルー|Синий
+Violeta|Violet|バイオレット|Фиолетовый
+Magenta|Magenta|マゼンタ|Маджента
+Marrón|Brown|ブラウン|Коричневый
+Blanco|White|ホワイト|Белый
+Gris|Grey|グレー|Серый
+Negro|Black|ブラック|Чёрный
+Azul eléctrico|Electric blue|エレクトリックブルー|Электрик
+Lima|Lime|ライム|Лаймовый
+Listo para grabar|Ready to record|録音準備完了|Готово к записи
+Grabando |Recording |録音中：|Запись 
+ · golpea y deja resonar| · strike and let it ring| · 叩いて響かせてください| · ударьте и дайте прозвучать
+No se pudo iniciar la grabación. Vuelve a intentarlo.|Could not start recording. Try again.|録音を開始できませんでした。もう一度お試しください。|Не удалось начать запись. Попробуйте снова.
+Muestra |Sample |サンプル |Образец 
+Muestra incompleta. Graba otro golpe.|Incomplete sample. Record another strike.|サンプルが不完全です。もう一度録音してください。|Неполный образец. Запишите ещё один удар.
+Escucha finalizada|Playback finished|再生終了|Прослушивание завершено
+No se pudo reproducir la muestra|Could not play the sample|サンプルを再生できませんでした|Не удалось воспроизвести образец
+Escuchando |Listening to |再生中：|Прослушивание 
+ lista| ready| 準備完了| готов
+Afinación recuperada|Recovered tuning|復元したチューニング|Восстановленный строй

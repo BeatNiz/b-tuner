@@ -29,12 +29,12 @@ final class PegLayout {
     }
     String[] choices(){
         String[] values=new String[leftCounts.length+1];
-        values[0]="Fila de notas";
+        values[0]=I18n.t("Fila de notas");
         for(int i=0;i<leftCounts.length;i++){
             int left=leftCounts[i];
-            if(form==Form.HARP)values[i+1]="Consola de arpa";
-            else if(form==Form.SHORT_FIFTH)values[i+1]="2+2 y quinta lateral";
-            else values[i+1]=left==strings?strings+" en línea":left+"+"+(strings-left);
+            if(form==Form.HARP)values[i+1]=I18n.t("Consola de arpa");
+            else if(form==Form.SHORT_FIFTH)values[i+1]=I18n.t("2+2 y quinta lateral");
+            else values[i+1]=left==strings?strings+I18n.t(" en línea"):left+"+"+(strings-left);
         }
         return values;
     }

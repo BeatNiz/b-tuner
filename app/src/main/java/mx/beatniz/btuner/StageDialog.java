@@ -44,8 +44,8 @@ final class StageDialog extends Dialog {
         offset.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         controls=new LinearLayout(getContext());
         body.addView(controls,-1,-2);
-        mic=button("Activar micrófono");mic.setOnClickListener(v->toggleMic.run());
-        button("Salir del escenario").setOnClickListener(v->dismiss());
+        mic=button(I18n.t("Activar micrófono"));mic.setOnClickListener(v->toggleMic.run());
+        button(I18n.t("Salir del escenario")).setOnClickListener(v->dismiss());
         body.setFocusable(true);showControls(true);
         body.setOnClickListener(v->showControls(!chrome));
         setContentView(body);
@@ -57,7 +57,7 @@ final class StageDialog extends Dialog {
     boolean controlsVisible(){return chrome;}
     void showControls(boolean show){
         chrome=show;controls.setVisibility(show?View.VISIBLE:View.GONE);
-        body.setContentDescription(show?"Ocultar controles":"Mostrar controles");
+        body.setContentDescription(show?I18n.t("Ocultar controles"):I18n.t("Mostrar controles"));
     }
     private int dp(int size){return Math.round(size*getContext().getResources().getDisplayMetrics().density);}
     private TextView text(LinearLayout parent,int sp,int color){
@@ -81,7 +81,7 @@ final class StageDialog extends Dialog {
         set(signal,stable && listening?guidance:status);
         int color=stable && inTune?0xff98efbe:0xfff2f4f8;
         if(offset.getCurrentTextColor()!=color)offset.setTextColor(color);
-        set(mic,listening?"Pausar micrófono":"Activar micrófono");
+        set(mic,listening?I18n.t("Pausar micrófono"):I18n.t("Activar micrófono"));
         int flag=WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
         if(((getWindow().getAttributes().flags & flag)!=0)!=listening)
             getWindow().setFlags(listening?flag:0,flag);

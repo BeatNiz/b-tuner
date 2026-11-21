@@ -16,17 +16,23 @@ final class NamedTunings {
             try{
                 JSONArray records=new JSONArray(prefs.getString("tunings/"+family,"[]"));
                 for(int i=0;i<records.length();i++){
-                    JSONArray row=records.getJSONArray(i);
-                    int[] notes=new int[row.length()-1];
-                    for(int j=0;j<notes.length;j++)notes[j]=row.getInt(j+1);
-                    if(Catalog.ALL[family].name.equals("Batería") && notes.length==3){
-                        int[] full=Catalog.ALL[family].profiles[0].notes.clone();
-                        System.arraycopy(notes,0,full,0,notes.length);
-                        notes=full;
+                    try{
+                        JSONArray row=records.getJSONArray(i);
+                        if(row.length()<2 || row.length()>89)throw new JSONException("Invalid string count");
+                        int[] notes=new int[row.length()-1];
+                        for(int j=0;j<notes.length;j++)notes[j]=row.getInt(j+1);
+                        if(Catalog.ALL[family].name.equals("Batería") && notes.length==3){
+                            int[] full=Catalog.ALL[family].profiles[0].notes.clone();
+                            System.arraycopy(notes,0,full,0,notes.length);notes=full;
+                        }
+                        if(!StoredState.notes(family,notes))throw new JSONException("Invalid note");
+                        list.add(new Catalog.Profile(row.getString(0),true,notes));
+                    }catch(JSONException invalidRow){
+                        // Retain this slot: negative tuning IDs in favourites must not move.
+                        list.add(new Catalog.Profile(I18n.t("Afinación recuperada"),true,Catalog.ALL[family].profiles[0].notes.clone()));
                     }
-                    list.add(new Catalog.Profile(row.getString(0),true,notes));
                 }
-            }catch(JSONException invalid){throw new IllegalStateException("Afinaciones ilegibles",invalid);}
+            }catch(JSONException invalid){/* Keep persisted text untouched and let the user open the factory catalogue. */}
         }
         // Guitar index 7 was the single editable slot before named tunings.
         if(!prefs.getBoolean("namedTuningsMigrated",false)){
@@ -35,7 +41,7 @@ final class NamedTunings {
             boolean favorite=prefs.getInt("favFamily",-1)==0 && prefs.getInt("favTuning",0)==7;
             if(selected || favorite || prefs.contains("customNote0")){
                 int[] notes=Catalog.ALL[0].profiles[7].notes.clone();
-                for(int i=0;i<notes.length;i++)notes[i]=prefs.getInt("customNote"+i,notes[i]);
+                for(int i=0;i<notes.length;i++)notes[i]=StoredState.clamp(prefs.getInt("customNote"+i,notes[i]),21,108);
                 int id=store(edit,0,0,"Personalizada",notes);
                 if(selected)edit.putInt("tuning",id);
                 if(favorite)edit.putInt("favTuning",id);

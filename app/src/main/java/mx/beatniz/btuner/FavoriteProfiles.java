@@ -32,14 +32,16 @@ final class FavoriteProfiles {
         try{
             JSONArray rows=new JSONArray(saved);
             for(int i=0;i<rows.length();i++){
-                JSONArray row=rows.getJSONArray(i);
-                entries.add(new Entry(row.getString(0),row.getInt(1),row.getInt(2),row.getInt(3)));
+                try{
+                    JSONArray row=rows.getJSONArray(i);
+                    int f=row.getInt(1),v=row.getInt(2),t=row.getInt(3);
+                    if(valid(named,f,v,t))entries.add(new Entry(row.getString(0),f,v,t));
+                }catch(JSONException invalidRow){/* Keep the other favourites usable. */}
             }
-        }catch(JSONException invalid){throw new IllegalStateException("Favoritos ilegibles",invalid);}
+        }catch(JSONException invalid){/* Leave the original data untouched; an invalid list must not block launch. */}
     }
     private boolean valid(NamedTunings named,int f,int v,int t){
-        return f>=0 && f<Catalog.ALL.length && v>=0 && v<Catalog.ALL[f].variants.length &&
-            t>=-named.list(f).size() && t<Catalog.ALL[f].profiles.length;
+        return StoredState.favorite(f,v,t,f>=0 && f<Catalog.ALL.length?named.list(f).size():0);
     }
     int active(int f,int v,int t){
         int preferred=prefs.getInt("preferredFavorite",-1);

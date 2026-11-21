@@ -71,7 +71,7 @@ final class PitchBlackNotes extends ScrollView {
             text.setSpan(new android.text.style.RelativeSizeSpan(.65f),title.length()+1,text.length(),0);
             key.setText(text);
             key.setSelected(chosen);key.setActivated(done||lit);
-            key.setContentDescription(positions[i]+" · "+notes[i]+(done?" · Afinada":unison?" · Unísono, selecciona para verificar":"")+(chosen?" · Seleccionada":""));
+            key.setContentDescription(positions[i]+" · "+notes[i]+(done?I18n.t(" · Afinada"):unison?I18n.t(" · Unísono, selecciona para verificar"):"")+(chosen?I18n.t(" · Seleccionada"):""));
         }
         int focus=signal>=0?signal:selected;
         if(focus>=0 && focus!=active){active=focus;post(()->{

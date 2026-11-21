@@ -59,7 +59,7 @@ final class Meter extends View {
         boolean lit=animated && effects;
         cents=animated?approach(cents,targetCents,elapsed,58):targetCents;
         trail=lit?approach(trail,cents,elapsed,135):cents;
-        boolean drifting=lit && (pitchBlack || !face.astro()) && Math.abs(targetCents)>tolerance;
+        boolean drifting=lit && pitchBlack && Math.abs(targetCents)>tolerance;
         if(drifting){
             double speed=Math.copySign(Math.min(24,2+.5*(Math.abs(targetCents)-tolerance)),targetCents);
             bandPhase=(float)((bandPhase+speed*elapsed/1000+12)%12);

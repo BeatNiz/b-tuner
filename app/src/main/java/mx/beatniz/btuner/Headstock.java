@@ -43,6 +43,12 @@ final class Headstock extends ViewGroup {
     private final Path body=new Path();
     private final Path slotCutouts=new Path();
     private int selected=-1;
+    private final java.util.BitSet confirmed=new java.util.BitSet();
+    boolean confirmed(int index){return confirmed.get(index);}
+    boolean setConfirmed(java.util.BitSet marks){
+        if(confirmed.equals(marks))return false;
+        confirmed.clear();confirmed.or(marks);invalidate();return true;
+    }
     private long pluckStart;
     private int pluckDuration;
     // Audio normally arrives every ~93 ms. Let a late frame arrive before fading out.
@@ -641,14 +647,15 @@ final class Headstock extends ViewGroup {
         for(int i=0;i<count;i++){
             float y=stringY(i);
             boolean active=i==selected;
+            boolean ready=confirmed.get(i),lit=active || ready;
             float bend=active?(tuningState==1?rowHeight()*.29f:tuningState==3?-rowHeight()*.29f:0)+offset:0;
             path.rewind();path.moveTo(start,y);
             path.quadTo((start+end)*.5f,y+2*bend,end,y);
             float gauge=gauges[i]*d;
-            paint.setColor(active?stringLights[i]:palette.muted);
+            paint.setColor(lit?stringLights[i]:palette.muted);
             for(int halo=2;halo>=0;halo--){
-                paint.setAlpha(halo==0?(active?255:170):halo==1?48:18);
-                paint.setStrokeWidth(gauge+(active?1:0)*d+halo*(active?3:2)*d);
+                paint.setAlpha(halo==0?(active?255:ready?225:110):halo==1?(lit?58:20):(lit?24:8));
+                paint.setStrokeWidth(gauge+(active?1:ready?.6f:0)*d+halo*(lit?3:2)*d);
                 c.drawPath(path,paint);
             }
         }
