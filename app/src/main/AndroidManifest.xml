@@ -3,6 +3,16 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application android:label="${appLabel}" android:icon="${appIcon}" android:theme="@style/AppLaunch" android:allowBackup="false">
         <activity android:name="mx.beatniz.btuner.MainActivity" android:exported="true" android:resizeableActivity="true"/>
+        <activity-alias android:name="${applicationId}.Task_BOSQUE" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_bosque"/>
+        <activity-alias android:name="${applicationId}.Task_GRAFITO" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_grafito"/>
+        <activity-alias android:name="${applicationId}.Task_ASTRO_SKULL" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_astro_skull"/>
+        <activity-alias android:name="${applicationId}.Task_EL_CENTAURO" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_el_centauro"/>
+        <activity-alias android:name="${applicationId}.Task_EL_BOHEMIO" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_el_bohemio"/>
+        <activity-alias android:name="${applicationId}.Task_CENTAUROS_Y_CAUDILLOS" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_centauros_y_caudillos"/>
+        <activity-alias android:name="${applicationId}.Task_LOCOMOTION_LADTH" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_locomotion_ladth"/>
+        <activity-alias android:name="${applicationId}.Task_DALLAS" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_dallas"/>
+        <activity-alias android:name="${applicationId}.Task_PINK_FLOYD" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_pink_floyd"/>
+        <activity-alias android:name="${applicationId}.Task_PUEBLA" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_puebla"/>
         <activity android:name="mx.beatniz.btuner.LauncherActivity" android:exported="false"
             android:taskAffinity="${applicationId}.launcher" android:excludeFromRecents="true"
             android:noHistory="true"/>

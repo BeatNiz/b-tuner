@@ -16,6 +16,8 @@ import android.view.ViewGroup;
 final class Headstock extends ViewGroup {
     private final Appearance palette;
     private final boolean inline, leftHanded;
+    final boolean stringsView;
+    private final int[] stringLights;
     private final PegLayout layout;
     private final int left, count;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -49,9 +51,17 @@ final class Headstock extends ViewGroup {
     private float fromLevel, targetLevel;
     private final GestureDetector stringTaps;
 
-    Headstock(Context context,Appearance palette,PegLayout layout,int left,boolean leftHanded,String instrument,String variant,int[] notes){
+    Headstock(Context context,Appearance palette,PegLayout layout,int left,boolean leftHanded,boolean stringsView,String instrument,String variant,int[] notes){
         super(context);
-        this.palette=palette;this.layout=layout;this.count=layout.strings;this.left=left;this.inline=left==count;this.leftHanded=leftHanded;
+        stringLights=new int[layout.strings];
+        float[] hsv=new float[3];
+        android.graphics.Color.colorToHSV(OpticalReadout.emitter(palette),hsv);
+        for(int i=0;i<stringLights.length;i++){
+            float hue=(hsv[0]+i*137.508f)%360;
+            int color=android.graphics.Color.HSVToColor(new float[]{hue,palette.day?.78f:.62f,palette.day?.53f:.98f});
+            stringLights[i]=Appearance.mix(color,palette.accent,.13);
+        }
+        this.stringsView=stringsView;this.palette=palette;this.layout=layout;this.count=layout.strings;this.left=left;this.inline=left==count;this.leftHanded=leftHanded;
         int hue=palette.lampColor & 0x00ffffff;
         pinLight.setShader(new android.graphics.RadialGradient(0,0,1,
             new int[]{0xff000000|hue,0xc0000000|hue,hue},new float[]{0,.36f,1},Shader.TileMode.CLAMP));
@@ -94,7 +104,10 @@ final class Headstock extends ViewGroup {
                 stringColors[i]=wound?(bassKeys?0xffb5b5b1:0xffd3b38a):(nylon?0xece8dfce:0xffd9dce1);
             }
         }
-        metal=new LinearGradient(-.35f,-1,.28f,1,new int[]{0xff626570,0xffe6e7e3,0xffb1b1ac,0xff676870,0xffa9abb0},
+        int hardware=InstrumentHardware.metal(palette.theme);
+        metal=new LinearGradient(-.35f,-1,.28f,1,new int[]{Appearance.mix(hardware,0xff34383e,.65),
+            Appearance.mix(hardware,0xfffafafa,.72),hardware,Appearance.mix(hardware,0xff26292e,.65),
+            Appearance.mix(hardware,0xffdadddf,.35)},
             new float[]{0,.22f,.5f,.79f,1},Shader.TileMode.CLAMP);
         grip=new LinearGradient(-.7f,-1,.5f,1,new int[]{0xff42352e,0xff756355,0xff302c2c,0xff211f22},
             new float[]{0,.3f,.72f,1},Shader.TileMode.CLAMP);
@@ -211,6 +224,23 @@ final class Headstock extends ViewGroup {
     @Override public boolean onTouchEvent(MotionEvent event){return stringTaps.onTouchEvent(event);}
     private boolean banjo(){return layout.form==PegLayout.Form.SHORT_FIFTH;}
     boolean harp(){return layout.form==PegLayout.Form.HARP;}
+    boolean usesRail(){return !stringsView && harp();}
+    private int tuningState;
+    private float ringSpeed,ringAngle;
+    private long ringFrame;
+    void deviation(double cents,int tolerance){
+        if(!stringsView)return;
+        float speed=Double.isNaN(cents) || Math.abs(cents)<=tolerance?0:
+                (float)Math.copySign(Math.min(60,Math.abs(cents)-tolerance+4),cents);
+        if(ringSpeed==speed)return;
+        ringSpeed=speed;ringFrame=SystemClock.uptimeMillis();invalidate();
+    }
+    private final Paint ringText=new Paint(Paint.ANTI_ALIAS_FLAG);
+    void stringState(int state){
+        if(stringsView && state!=tuningState){tuningState=state;invalidate();}
+    }
+    private int rowHeight(){return Math.round(pitch*.83f);}
+    private float stringY(int i){return inset*1.65f+(i+.5f)*rowHeight();}
     private int rows(){return banjo()?3:Math.max(left,count-left);}
     private boolean bassSide(int i){return i<left+(banjo()?1:0);}
     private int rowOf(int i){
@@ -230,20 +260,20 @@ final class Headstock extends ViewGroup {
         return faceLeft+faceWidth*(.5f+(bassSide(i)?-spread:spread));
     }
     @Override protected void onMeasure(int widthSpec,int heightSpec){
-        int width=harp()?count*pitch:MeasureSpec.getSize(widthSpec);
-        int w=MeasureSpec.makeMeasureSpec(harp()?pitch-2:Math.min(pitch*3/2,Math.round(width*.23f)),MeasureSpec.EXACTLY);
-        int h=MeasureSpec.makeMeasureSpec(pitch,MeasureSpec.EXACTLY);
+        int width=usesRail()?Math.max(count*pitch,MeasureSpec.getSize(widthSpec)):MeasureSpec.getSize(widthSpec);
+        int w=MeasureSpec.makeMeasureSpec(stringsView?Math.min(width/3,Math.round(pitch*1.55f)):usesRail()?pitch-2:Math.min(pitch*3/2,Math.round(width*.23f)),MeasureSpec.EXACTLY);
+        int h=MeasureSpec.makeMeasureSpec(stringsView?rowHeight():pitch,MeasureSpec.EXACTLY);
         for(int i=0;i<getChildCount();i++)getChildAt(i).measure(w,h);
-        setMeasuredDimension(width,harp()?3*pitch:rows()*pitch+2*inset);
+        setMeasuredDimension(width,stringsView?count*rowHeight()+4*inset:harp()?3*pitch:rows()*pitch+2*inset);
     }
     @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
         for(int i=0;i<getChildCount();i++){
             View v=getChildAt(i);
             float half=v.getMeasuredWidth()/2f;
-            float labelX=harp()?(i+.5f)*pitch:keyX[i]+(bassSide(i)?-1:1)*(half+inset*.84f);
+            float labelX=stringsView?half:harp()?(i+.5f)*pitch:keyX[i]+(bassSide(i)?-1:1)*(half+inset*.84f);
             labelX=Math.max(half,Math.min(getWidth()-half,labelX));
             int x=Math.round(reflected(labelX)-half);
-            int y=harp()?0:Math.round(postY(i)-v.getMeasuredHeight()/2f);
+            int y=stringsView?Math.round(stringY(i)-v.getMeasuredHeight()/2f):usesRail()?0:Math.round(postY(i)-v.getMeasuredHeight()/2f);
             v.layout(x,y,x+v.getMeasuredWidth(),y+v.getMeasuredHeight());
         }
     }
@@ -299,15 +329,15 @@ final class Headstock extends ViewGroup {
     }
     @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){
         super.onSizeChanged(w,h,oldW,oldH);
-        if(w==0 || h==0)return;
+        if(w==0 || h==0 || stringsView)return;
         faceWidth=Math.min(w,nutY()*(scrollBox?1.65f:1.48f));
         faceLeft=(w-faceWidth)*.5f;
-        float woodWidth=harp()?w:faceWidth;
+        float woodWidth=usesRail()?w:faceWidth;
         finish=new LinearGradient(woodWidth*.3f,0,woodWidth*.69f,woodWidth*.03f,
             new int[]{woodDark,woodLight,Appearance.mix(woodLight,woodDark,.55),woodDark},
             new float[]{0,.24f,.72f,1},Shader.TileMode.CLAMP);
         materials.size(harp()?pitch:faceWidth*.42f,getResources().getDisplayMetrics().density);
-        if(harp())return;
+        if(usesRail())return;
         buildBody(faceWidth,h,nutY());
         // Mount each key on the actual edge of its plate, including the short banjo peg.
         android.graphics.Region outline=new android.graphics.Region();
@@ -460,6 +490,10 @@ final class Headstock extends ViewGroup {
     private float harpFootY(int i){return getHeight()-inset-i*pitch*.027f;}
     private int stringAt(MotionEvent event){
         float x=reflected(event.getX()),y=event.getY();
+        if(stringsView){
+            float row=(y-inset*1.65f)/rowHeight();
+            return row>=0 && row<count?(int)row:-1;
+        }
         float nearest=8*getResources().getDisplayMetrics().density;
         int hit=-1;
         for(int i=0;i<count;i++){
@@ -525,6 +559,10 @@ final class Headstock extends ViewGroup {
         float offset=displacement(d,now,amplitude);
         c.save();
         if(leftHanded){c.translate(w,0);c.scale(-1,1);}
+        if(stringsView){
+            drawStringScope(c,w,h,d,offset);
+            c.restore();return;
+        }
         if(harp()){
             float first=pitch*.5f,last=w-first,pillar=first-pitch*.3f;
             float foot=h-inset,tip=foot-(count-1)*pitch*.027f;
@@ -579,6 +617,50 @@ final class Headstock extends ViewGroup {
             }else drawPost(c,x,y,(friction?3.5f:5f)*d,i==selected);
         }
         c.restore();
+    }
+    int stringColor(int index){return stringLights[index];}
+    private void drawStringScope(Canvas c,float w,float h,float d,float offset){
+        float cx=w*.53f,cy=h*.5f,r=Math.min(w*.40f,h*.435f);
+        paint.setShader(null);paint.setStyle(Paint.Style.STROKE);
+        paint.setColor(palette.muted);paint.setAlpha(35);paint.setStrokeWidth(14*d);
+        c.drawCircle(cx,cy,r,paint);
+        paint.setStrokeWidth(d);paint.setAlpha(140);
+        c.drawCircle(cx,cy,r+7*d,paint);c.drawCircle(cx,cy,r-7*d,paint);
+        if(ringSpeed!=0 && motionEnabled()){
+            long now=SystemClock.uptimeMillis();
+            ringAngle=(ringAngle+ringSpeed*Math.min(now-ringFrame,80)/1000f)%360;
+            ringFrame=now;postInvalidateOnAnimation();
+        }
+        c.save();c.rotate(leftHanded?-ringAngle:ringAngle,cx,cy);
+        for(int i=0;i<48;i++){
+            paint.setStrokeWidth(i%4==0?1.6f*d:d);paint.setAlpha(i%4==0?165:85);
+            c.drawLine(cx,cy-r-2*d,cx,cy-r+(i%4==0?3:1)*d,paint);c.rotate(7.5f,cx,cy);
+        }
+        c.restore();
+        float start=getChildCount()==0?pitch:getChildAt(0).getWidth(),end=w-6*d;
+        for(int i=0;i<count;i++){
+            float y=stringY(i);
+            boolean active=i==selected;
+            float bend=active?(tuningState==1?rowHeight()*.29f:tuningState==3?-rowHeight()*.29f:0)+offset:0;
+            path.rewind();path.moveTo(start,y);
+            path.quadTo((start+end)*.5f,y+2*bend,end,y);
+            float gauge=gauges[i]*d;
+            paint.setColor(active?stringLights[i]:palette.muted);
+            for(int halo=2;halo>=0;halo--){
+                paint.setAlpha(halo==0?(active?255:170):halo==1?48:18);
+                paint.setStrokeWidth(gauge+(active?1:0)*d+halo*(active?3:2)*d);
+                c.drawPath(path,paint);
+            }
+        }
+        paint.setStyle(Paint.Style.FILL);
+        if(tuningState!=0 && selected>=0){
+            String cue=tuningState==1?"SUBE":tuningState==3?"BAJA":"AFINADA";
+            ringText.setTextAlign(Paint.Align.CENTER);ringText.setTextSize(12*d);ringText.setColor(stringLights[selected]);
+            c.save();
+            // Mirror the instrument, but always read the guidance from left to right.
+            if(leftHanded)c.scale(-1,1,cx,0);
+            c.drawText(cue,cx,h-inset*.58f,ringText);c.restore();
+        }
     }
     private void drawPinLight(Canvas c,float x,float y,float density,float amplitude){
         if(amplitude<=0)return;

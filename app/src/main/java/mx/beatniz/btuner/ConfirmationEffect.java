@@ -18,7 +18,7 @@ final class ConfirmationEffect {
 
     ConfirmationEffect(Context context,Appearance palette,Runnable repaint){
         this.palette=palette;
-        icon=context.getDrawable(TuningBadge.resource(palette.theme)).mutate();
+        icon=AnalogAsset.artwork(context,TuningBadge.resource(palette.theme),palette);
         icon.setBounds(-36,-36,36,36);
         clock.setDuration(1500);
         clock.setInterpolator(new LinearInterpolator());

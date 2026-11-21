@@ -9,14 +9,19 @@ import android.graphics.drawable.LayerDrawable;
 final class TuningBadge {
     private TuningBadge(){}
     static Drawable create(Context context,Appearance palette,int pixels){
-        GradientDrawable rim=new GradientDrawable();
+        int metal=InstrumentHardware.metal(palette.theme);
+        GradientDrawable rim=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{Appearance.mix(metal,0xffffffff,.40),metal,Appearance.mix(metal,0xff111419,.66),metal});
         rim.setShape(GradientDrawable.OVAL);
-        rim.setColor(0xff26303b);
         int stroke=Math.max(1,Math.round(pixels/16f));
         rim.setStroke(stroke,Appearance.mix(palette.lampColor,0xffe2e6ea,.53));
-        Drawable motif=context.getDrawable(resource(palette.theme)).mutate();
-        LayerDrawable seal=new LayerDrawable(new Drawable[]{rim,motif});
+        GradientDrawable inset=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Appearance.mix(palette.panel,0xff000000,.25),palette.tile});
+        inset.setShape(GradientDrawable.OVAL);
+        Drawable motif=AnalogAsset.artwork(context,resource(palette.theme),palette);
+        LayerDrawable seal=new LayerDrawable(new Drawable[]{rim,inset,motif});
         seal.setLayerInset(1,stroke,stroke,stroke,stroke);
+        seal.setLayerInset(2,stroke*2,stroke*2,stroke*2,stroke*2);
         seal.setBounds(0,0,pixels,pixels);
         return seal;
     }

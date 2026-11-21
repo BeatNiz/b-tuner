@@ -11,6 +11,7 @@ import android.graphics.Typeface;
 
 /** Moving-coil meter. All positions, including the live pointer, share one pivot and scale. */
 final class AnalogDial {
+    private static final String[] OPTICAL_LABELS={"−50","−40","−30","−20","−10","0","+10","+20","+30","+40","+50"};
     private static final int[] MARKS={-50,-25,-10,0,10,25,50};
     private static final String[] LABELS={"−50","−25","−10","0","+10","+25","+50"};
     private static final float CX=160,CY=131,SCALE_RADIUS=104,DEGREES_PER_CENT=1.39f;
@@ -25,9 +26,11 @@ final class AnalogDial {
     private final android.graphics.drawable.Drawable moon;
     private final DialWatermark watermark;
     private final DialLight lightGuide;
+    private final OpticalReadout optics;
     private final Path engraving=new Path();
     private final int corner;
     AnalogDial(android.content.Context context,Appearance colors,int tolerance,DialDesign design){
+        optics=new OpticalReadout(colors);
         this.colors=colors;this.tolerance=tolerance;
         boolean day=colors.day;
         corner=design==null?(colors.bosque?11:4):Math.min(18,design.radius);
@@ -62,7 +65,7 @@ final class AnalogDial {
             moon.setBounds(195,69,223,97);
             moon.setAlpha(day?85:104);
         }else moon=null;
-        illustration=colors.theme.dial.print(context,day);
+        illustration=colors.theme.dial.print(context,colors);
         glassLight=wash(8,88,day?0x20ffffff:0x15ffffff,0x00ffffff);
         int backlight=(colors.accent&0xffffff)|(design==DialDesign.ORBIT?0x0e000000:0x30000000);
         lamp=new RadialGradient(CX,27,158,colors.bosque?(day?0x46fff5cb:0x308fa782):backlight,0,Shader.TileMode.CLAMP);
@@ -195,7 +198,24 @@ final class AnalogDial {
         solid(0xffa3a294);c.drawCircle(x,y,2.65f,p);
         solid(0xff474b40);p.setStrokeWidth(.95f);c.drawLine(x-1.55f,y+.9f,x+1.55f,y-.9f,p);
     }
-    void draw(Canvas c,int width,int height,double cents,boolean small){
+    private int astroSignal(double cents){
+        if(Double.isNaN(cents))return hardwareEdge;
+        double error=Math.abs(cents);
+        if(error<=tolerance)return colors.good;
+        if(error<=tolerance+6)return Appearance.mix(colors.good,OpticalReadout.emitter(colors),(error-tolerance)/6);
+        if(error<=25)return Appearance.mix(OpticalReadout.emitter(colors),colors.warn,(error-tolerance-6)/(25-tolerance-6));
+        return Appearance.mix(colors.warn,colors.bad,Math.min(1,(error-25)/15));
+    }
+    private void drawAstroPivot(Canvas c,int emitter){
+        solid(hardwareShadow);c.drawCircle(CX,CY+1,7.6f,p);
+        material(cap);c.drawCircle(CX,CY,7,p);
+        solid(0xff181c21);c.drawCircle(CX,CY,5.3f,p);
+        solid(hardwareEdge);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.8f);
+        c.drawArc(CX-4.6f,CY-4.6f,CX+4.6f,CY+4.6f,190,130,false,p);
+        solid(emitter);c.drawCircle(CX,CY,2.1f,p);
+    }
+    boolean astro(){return colors.theme==Appearance.Theme.ASTRO_SKULL;}
+    void draw(Canvas c,int width,int height,double cents,boolean small,boolean effects,float phase,double trail,boolean pitchBlack){
         int save=c.save();
         float scale=Math.min(width/320f,height/144f);
         c.translate((width-320*scale)/2,(height-144*scale)/2);c.scale(scale,scale);
@@ -208,6 +228,11 @@ final class AnalogDial {
         illustration.draw(c);c.restore();
         if(watermark!=null)watermark.draw(c);
         material(lamp);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
+        if(effects && pitchBlack){
+            solid(colors.day?colors.tile:Color.BLACK);p.setAlpha(104);
+            c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
+        }
+        if(effects && (pitchBlack || !astro()))optics.lamps(c,phase);
         material(glassLight);c.drawPath(glass,p);
         solid(0x60515746);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.4f);
         c.drawRoundRect(9.7f,7.7f,310.3f,136,6,6,p);
@@ -228,11 +253,28 @@ final class AnalogDial {
 
         // The mechanical stop is outside the printed range during silence.
         float angle=Double.isNaN(cents)?-76:(float)cents*DEGREES_PER_CENT;
-        lightGuide.draw(c,CX,CY,angle,cents,tolerance);
+        boolean astro=colors.theme==Appearance.Theme.ASTRO_SKULL;
+        if(!pitchBlack)lightGuide.draw(c,CX,CY,angle,cents,tolerance);
         solid(ink);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.85f);
         c.drawArc(CX-SCALE_RADIUS,CY-SCALE_RADIUS,CX+SCALE_RADIUS,CY+SCALE_RADIUS,270-50*DEGREES_PER_CENT,100*DEGREES_PER_CENT,false,p);
         solid(brass);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.6f);
         c.drawArc(CX-SCALE_RADIUS+5,CY-SCALE_RADIUS+5,CX+SCALE_RADIUS-5,CY+SCALE_RADIUS-5,270-tolerance*DEGREES_PER_CENT,2*tolerance*DEGREES_PER_CENT,false,p);
+        if(pitchBlack){
+            for(int t=-50;t<=50;t+=5){
+                c.save();c.rotate(t*DEGREES_PER_CENT,CX,CY);solid(ink);
+                p.setStrokeWidth(3.4f);p.setAlpha(46);
+                c.drawLine(CX,CY-SCALE_RADIUS,CX,CY-SCALE_RADIUS+6,p);
+                p.setStrokeWidth(t==0?1.9f:1.3f);p.setAlpha(225);
+                c.drawLine(CX,CY-SCALE_RADIUS,CX,CY-SCALE_RADIUS+(t==0?10:6),p);
+                c.restore();
+            }
+            p.setTextSize(small?13:10);solid(ink);
+            for(int i=-5;i<=5;i++){
+                if(small && i%2!=0 && Math.abs(i)!=5)continue;
+                double a=Math.toRadians(i*10*DEGREES_PER_CENT);
+                c.drawText(OPTICAL_LABELS[i+5],CX+(float)Math.sin(a)*120,CY-(float)Math.cos(a)*120+4,p);
+            }
+        }else{
         for(int t=-50;t<=50;t++){
             if(t%2!=0 && t%5!=0)continue;
             c.save();c.rotate(t*DEGREES_PER_CENT,CX,CY);
@@ -248,13 +290,31 @@ final class AnalogDial {
             double labelAngle=Math.toRadians(MARKS[i]*DEGREES_PER_CENT);
             c.drawText(LABELS[i],CX+(float)Math.sin(labelAngle)*(SCALE_RADIUS+13),CY-(float)Math.cos(labelAngle)*(SCALE_RADIUS+13)+3,p);
         }
+        }
         p.setTextSize(small?13:9);c.drawText("CENTS",59,121,p);
         int signal=Double.isNaN(cents)?brass:colors.needleColor(cents,tolerance);
+        if(effects && Math.abs(cents-trail)>.5){
+            c.save();c.translate(CX,CY);
+            for(int i=1;i<=4;i++){
+                c.save();c.rotate((float)(cents+(trail-cents)*i/4)*DEGREES_PER_CENT);
+                solid(signal);p.setAlpha(47-i*8);c.drawPath(needle,p);c.restore();
+            }
+            c.restore();
+        }
+        if(astro || pitchBlack){
+            int emitter=pitchBlack?OpticalReadout.emitter(colors):astroSignal(cents);
+            optics.pointer(c,angle,!Double.isNaN(cents),effects,emitter);
+            if(astro && !pitchBlack)drawAstroPivot(c,emitter);
+        }else{
         c.save();c.translate(CX+1.6f,CY+2);c.rotate(angle);
         solid(0x560d130e);c.drawPath(needle,p);c.drawPath(collar,p);c.restore();
         c.save();c.translate(CX,CY);c.rotate(angle);
         solid(0xff19241c);p.setStrokeWidth(1.25f);p.setStyle(Paint.Style.FILL_AND_STROKE);c.drawPath(needle,p);
         solid(signal);c.drawPath(needle,p);
+        if(effects){
+            c.restore();optics.pointer(c,angle,true,true,OpticalReadout.emitter(colors));
+            c.save();c.translate(CX,CY);c.rotate(angle);
+        }
         solid(0xff252728);p.setStyle(Paint.Style.FILL_AND_STROKE);p.setStrokeWidth(1);c.drawPath(collar,p);
         solid(brass);c.drawPath(collar,p);
         solid(colors.day?0xaff5f0e6:0xc3262829);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1);c.drawPath(incisions,p);
@@ -264,6 +324,7 @@ final class AnalogDial {
         solid(colors.theme==Appearance.Theme.ASTRO_SKULL?0xffc9ced0:0xffd0c29b);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.65f);
         c.drawArc(CX-6.2f,CY-6.7f,CX+6.2f,CY+5.7f,194,105,false,p);
         solid(0xff515344);p.setStrokeWidth(1.1f);c.drawLine(CX-2.7f,CY+.8f,CX+2.7f,CY-1.8f,p);
+        }
         c.restoreToCount(save);
     }
 }

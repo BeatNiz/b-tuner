@@ -28,14 +28,14 @@ enum DialArtwork {
         this.nightAlpha=nightAlpha;
     }
 
-    Drawable print(Context context, boolean day) {
-        Drawable image=context.getDrawable(resource).mutate();
+    Drawable print(Context context, Appearance palette) {
+        Drawable image=AnalogAsset.artwork(context,resource,palette);
         int sourceWidth=image.getIntrinsicWidth(), sourceHeight=image.getIntrinsicHeight();
         float scale=Math.min((float)width/sourceWidth, (float)height/sourceHeight);
         int w=Math.round(sourceWidth*scale), h=Math.round(sourceHeight*scale);
         int left=centerX-w/2, top=centerY-h/2;
         image.setBounds(left, top, left+w, top+h);
-        image.setAlpha(day?dayAlpha:nightAlpha);
+        image.setAlpha(palette.day?dayAlpha:nightAlpha);
         return image;
     }
 }

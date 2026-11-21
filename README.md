@@ -26,6 +26,8 @@ Todas incluyen Bosque, Grafito y Astro Skull. CyC, BLSC, Dallas, Pink Floyd y Pu
 
 ## Afinar
 
+En **Ajustes avanzados → Modo escenario** puedes leer la nota, los Hz y la desviación en cents sobre fondo negro. Toca el fondo para ocultar o recuperar los controles del micrófono y de salida.
+
 1. Pulsa **Cambiar** en la tarjeta superior, selecciona instrumento, variante y afinación y toca **Listo**. Las variantes que usan el mismo encordado comparten las notas de referencia.
 2. Selecciona **Automático** para seguir la nota más cercana del perfil, o fija un objetivo para trabajar una cuerda, tecla o tom.
 3. Pulsa **Activar micrófono**, concede el permiso y toca una nota a la vez. Con instrumentos eléctricos o digitales, usa un sonido limpio y coloca el teléfono cerca del altavoz.
@@ -94,3 +96,12 @@ El acabado del tema se extiende al clavijero, a los controles de «Afinar de oí
 Para ver las fotografías y dibujos de CyC o LLADTH, abre **Apariencia → Tema → Imágenes de referencia**.
 
 Toca una cuerda para fijarla o pulsa **Auto** para seguir el perfil. Abre la estrella y pulsa **Guardar perfil actual** para crear un favorito con nombre. Toca una tarjeta para activar su instrumento, variante y afinación. La marca **✓ Activo** identifica el favorito en uso. **Editar** permite cambiar su nombre o reemplazar su perfil. El control de tono reproduce el objetivo. Los ajustes avanzados permiten cambiar la sensibilidad, el suavizado, la vibración y la reproducción de referencia al seleccionar una cuerda.
+
+El botón **PB**, a la izquierda de la estrella, abre **Pitch black** con el tema, la luz, la notación y la referencia de La4 actuales. **Cromática** muestra el historial de energía del micrófono en doce líneas, de Si arriba a Do abajo. **Aguja** sigue las notas de la afinación elegida y muestra debajo botones para cada cuerda, tecla o tambor. Toca uno para fijar el objetivo o vuelve a **Selección automática**. Cada botón tiene su color de luz; una nota estable dentro de la tolerancia queda iluminada y marcada. El silencio y los ataques breves conservan la confirmación; una desviación sostenida la retira. Los unísonos se indican con ≈ hasta seleccionar y verificar cada cuerda por separado. **Cuerdas** usa las notas del instrumento seleccionado y permite tocar una línea para fijar el objetivo o volver al seguimiento automático. **Volver a B-Tuner** regresa al afinador principal. En Astro Skull la aguja óptica cambia de color al acercarse al centro del medidor analógico.
+
+En **Pitch black**, desliza a la izquierda o derecha sobre el afinador para alternar entre Cromática, Aguja y Cuerdas. El recorrido es circular. La tercera vista se adapta al instrumento: **Cuerdas**, **Teclas** para piano, **Batería** con su set o **Notas** para el perfil cromático. Los toques fijan el objetivo y el desplazamiento vertical permite recorrer listas grandes. En piano, desliza sobre el teclado para recorrer sus 88 teclas; desliza fuera de él para cambiar de vista. La transición sigue el dedo y vuelve suavemente si el gesto es corto. Las confirmaciones se comparten con el afinador principal durante la ronda.
+
+
+Los iconos, emblemas, sellos y adornos usan el material del tema, con biseles suaves y reflejos contenidos. Los acabados se calculan al preparar cada asset y se reutilizan durante la afinación: latón y esmalte de campo (Bosque), metal fresado (Grafito), titanio mate (Astro Skull), cobre y laca carmín (El Centauro), porcelana y plata (BLSC), acero y latón (CyC), bronce (LLADTH), esmalte azul marino y plata (Dallas), vidrio ahumado (Pink Floyd) y esmalte blanco/azul (Puebla FC). La luz elegida sigue coloreando los controles.
+
+La vista de líneas **Cuerdas** es exclusiva de **Pitch black**. En el afinador principal y en «Afinar de oído» se mantienen la fila de notas y los clavijeros físicos, con sus distribuciones y orientación zurda. Las preferencias antiguas que abrían las líneas se migran al clavijero predeterminado.

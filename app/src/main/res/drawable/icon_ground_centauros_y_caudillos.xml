@@ -1,4 +1,16 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="12dp"/>
-    <gradient android:angle="315" android:startColor="#405A75" android:centerColor="#263C55" android:endColor="#162739"/>
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- A cast rim and recessed enamel preserve the theme's original palette. -->
+    <item><shape android:shape="rectangle">
+        <corners android:radius="14dp"/>
+        <gradient android:angle="315" android:startColor="#BC9B68" android:centerColor="#162739" android:endColor="#BC9B68"/>
+    </shape></item>
+    <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="2dp"><shape android:shape="rectangle">
+        <corners android:radius="13dp"/>
+        <gradient android:angle="315" android:startColor="#405A75" android:centerColor="#263C55" android:endColor="#162739"/>
+        <stroke android:width="0.5dp" android:color="#30BC9B68"/>
+    </shape></item>
+    <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="54dp"><shape android:shape="rectangle">
+        <corners android:radius="11dp"/>
+        <gradient android:angle="270" android:startColor="#16FFFFFF" android:endColor="#00FFFFFF"/>
+    </shape></item>
+</layer-list>

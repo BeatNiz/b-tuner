@@ -38,4 +38,5 @@ final class PegLayout {
         }
         return values;
     }
+    int restoredChoice(int stored){return stored>=0 && stored<=leftCounts.length?stored:1;}
 }

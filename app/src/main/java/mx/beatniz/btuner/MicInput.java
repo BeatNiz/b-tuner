@@ -11,6 +11,7 @@ import java.util.concurrent.Executors;
 final class MicInput {
     interface Listener {
         void pitch(double hz,double rms);
+        void spectrum(float[] energy);
         void failed();
     }
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -18,6 +19,8 @@ final class MicInput {
     private volatile int generation;
     private volatile double minimumRms=35;
     private volatile double targetHz;
+    private volatile int spectrumReference;
+    void setSpectrumReference(int reference){spectrumReference=reference;}
     void setTarget(double hz){targetHz=hz;}
     void setSensitivity(int value) {
         minimumRms=35*Math.pow(20,(100-value)/100.0);
@@ -57,6 +60,7 @@ final class MicInput {
                 throw new IllegalStateException("Micrófono ocupado");
             short[] samples = new short[PitchDetector.FRAME];
             PitchDetector detector = new PitchDetector();
+            ChromaAnalyzer analyzer=null;
             while (generation == id) {
                 int filled = 0;
                 while (filled < samples.length && generation == id) {
@@ -70,6 +74,12 @@ final class MicInput {
                 double rms=Math.sqrt(energy/samples.length);
                 double expected=targetHz;
                 double hz=rms>=minimumRms?detector.frequency(samples,expected):0;
+                int calibration=spectrumReference;
+                if(calibration>0){
+                    if(analyzer==null)analyzer=new ChromaAnalyzer();
+                    float[] levels=analyzer.analyze(samples,calibration,minimumRms,hz);
+                    ui.post(()->{if(generation==id && spectrumReference==calibration)listener.spectrum(levels);});
+                }else analyzer=null;
                 ui.post(() -> { if (generation == id && expected==targetHz) listener.pitch(hz,rms); });
             }
 
