@@ -139,3 +139,7 @@ El tema usa obsidiana y marfil, herrajes dorados, una púa con el retrato de Alb
 ### 1.82.0
 
 Los ajustes avanzados se abren desde Settings, junto al acceso a apariencia, sin ocupar espacio en el afinador. Pitch Black conserva su última vista (cromática, aguja o cuerdas/teclas) al volver a abrirse. La prueba aislada del dispositivo verifica los tres reinicios y el acceso a ajustes avanzados.
+
+### 1.83.0
+
+El afinador principal aprovecha la altura disponible tras medir los controles y los márgenes del sistema. El selector y el modo se compactan en una fila; se mantiene desplazamiento de respaldo para accesibilidad y configuraciones extensas, sin reducir las áreas táctiles.

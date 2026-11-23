@@ -370,7 +370,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         getWindow().getDecorView().setSystemUiVisibility(systemUi);
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(day && android.os.Build.VERSION.SDK_INT<26?0xff111111:BG);
-        ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true);
+        TunerViewport scroll=new TunerViewport(this); scroll.setFillViewport(true);
         int priorScroll=page!=null && page.getParent() instanceof ScrollView?((ScrollView)page.getParent()).getScrollY():0;
         LinearLayout screen=column();
         screen.setBackground(hardware(InstrumentHardware.Surface.CASE,BG,0));
@@ -425,6 +425,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }
         else if(besideDial)display.addView(dial,new LinearLayout.LayoutParams(0,dp(82),1.55f));
         else face.addView(dial,-1,dp(Math.min(shortWindow()?110:160,Math.round((paneWidthDp()-24)*.45f))));
+        if(upper==null && !twoPanes() && !besideDial && appearancePanel==null && !editingProfile)
+            scroll.fitDial(dial,dp(110),dp(Math.min(250,Math.round((paneWidthDp()-24)*.55f))));
         meter=new Meter(this,palette,tolerance,design);meter.setEffects(dialEffects());dial.addView(meter,-1,-1);
         LinearLayout values=column();
         if(besideDial){
@@ -438,7 +440,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         values.setOrientation(LinearLayout.HORIZONTAL);
         values.setGravity(Gravity.CENTER_VERTICAL);
         values.setBaselineAligned(false);
-        note=label(values,"—",besideDial?30:42,accent);
+        note=label(values,"—",besideDial?30:56,accent);
         note.setTypeface(design!=null?design.title:Typeface.create(palette.bosque?"sans-serif-condensed":"monospace",Typeface.BOLD));
         note.setIncludeFontPadding(false);
         note.setGravity(Gravity.CENTER);
@@ -510,7 +512,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         LinearLayout bank=card(instrumentPane);
         int count=profile().notes.length;
         PegLayout pegs=PegLayout.forInstrument(instrument().name,count,instrument().variants[variant].equals("Eléctrico"));
-        boolean compactSelector=compactPortrait() && !editingProfile;
+        boolean compactSelector=!editingProfile && !twoPanes() && fontScale<=1.2f;
         LinearLayout profileBar=compactSelector?row(bank):bank;
         LinearLayout profile=bank;
         if(compactSelector){profile=column();weight(profileBar,profile);}

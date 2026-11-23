@@ -31,6 +31,15 @@ public final class AlbedoAnimationProbe extends Instrumentation {
             activity=(MainActivity)startActivitySync(MainActivity.themedTaskIntent(getTargetContext()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             waitForIdleSync();
             runOnMainSync(()->{
+                android.view.View page=(android.view.View)field(activity,"page");
+                android.widget.ScrollView viewport=(android.widget.ScrollView)page.getParent();
+                if(page.getHeight()>viewport.getHeight()+1)throw new AssertionError("Main guitar screen requires scrolling");
+                android.view.View meter=(android.view.View)field(activity,"meter");
+                if(meter.getHeight()<160*activity.getResources().getDisplayMetrics().density)throw new AssertionError("Dial did not use available height");
+            });
+            Bitmap home=getUiAutomation().takeScreenshot();
+            try(FileOutputStream out=new FileOutputStream(new File(getTargetContext().getExternalFilesDir(null),"home-viewport.png"))){home.compress(Bitmap.CompressFormat.PNG,100,out);}finally{home.recycle();}
+            runOnMainSync(()->{
                 call(activity,"openAdvanced",new Class<?>[]{});
                 if(field(activity,"advancedWindow")==null)throw new AssertionError("Missing advanced settings");
                 call(activity,"render",new Class<?>[]{});

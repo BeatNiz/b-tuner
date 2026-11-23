@@ -233,7 +233,8 @@ final class AnalogDial {
     void draw(Canvas c,int width,int height,double cents,boolean small,boolean effects,float phase,double trail,boolean pitchBlack){
         int save=c.save();
         float scale=Math.min(width/320f,height/144f);
-        c.translate((width-320*scale)/2,(height-144*scale)/2);c.scale(scale,scale);
+        float scaleY=Math.min(height/144f,scale*1.22f);
+        c.translate((width-320*scale)/2,(height-144*scaleY)/2);c.scale(scale,scaleY);
         material(metal);c.drawRoundRect(0,0,320,144,corner,corner,p);
         material(enamel);c.drawRoundRect(1.4f,1.4f,318.6f,142.6f,corner-1,corner-1,p);
         solid(0xff121b16);c.drawRoundRect(7,5,313,139,8,8,p);
