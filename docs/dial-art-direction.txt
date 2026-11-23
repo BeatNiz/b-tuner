@@ -1,0 +1,13 @@
+1.84.0 — Dial compositions
+All print placements use the 320 x 144 logical plate coordinates.
+The needle, markings and numeric readout remain foreground elements.
+Center axis 160 aligns all new main emblems, except the intentionally retained Centauro composition.
+BLSC and CyC signatures are aligned vertically with their figures; separate Astro moon removed.
+Shared pigment matrix reduces saturation and blends the panel tone into the print, independently of chosen light.
+Day/night print opacity is individually tuned. Centauro unchanged.
+New generated transparent PNG assets:
+- dial_bohemio.png: reference-based masculine masked singer, visible eyes, heart forehead, blue military coat and microphone; no veil/hood.
+- dial_astro.png: centered frontal skull in graphite astronaut helmet, empty eye sockets, no glowing eyes, neutral monochrome.
+- brand_bosque.png: existing pick/gauge/pine composition edited to sage foliage #8fa782, forest enamel #293c32, aged brass #bbaa83.
+Generated with built-in imagegen, 2026-11-23. Original outputs retained under Codex generated_images.
+QA: Android-rendered contact sheet dial-catalog.png in isolated instrumentation files, 11 themes x light/dark. Needle at zero with amber selected light.

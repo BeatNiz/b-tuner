@@ -61,6 +61,23 @@ public final class AlbedoAnimationProbe extends Instrumentation {
                 });
             }
             runOnMainSync(()->((Dialog)field(field(activity,"pb"),"window")).dismiss());
+            Bitmap catalog=Bitmap.createBitmap(1280,Appearance.Theme.values().length*320,Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas art=new android.graphics.Canvas(catalog);
+            int row=0;
+            for(Appearance.Theme theme:Appearance.Theme.values()){
+                for(boolean light:new boolean[]{false,true}){
+                    Appearance palette=new Appearance(theme,Appearance.Light.AMBAR,light,false);
+                    int x=light?640:0,y=row*320;
+                    art.save();art.translate(x,y);art.clipRect(0,0,640,320);art.drawColor(palette.background);
+                    android.graphics.Paint title=new android.graphics.Paint(3);title.setColor(palette.ink);title.setTextSize(22);
+                    art.drawText(theme.name()+(light?" / LIGHT":" / DARK"),14,27,title);
+                    art.translate(0,32);
+                    new AnalogDial(getTargetContext(),palette,3,DialDesign.forTheme(theme)).draw(art,640,288,0,false,false,0,0,false);
+                    art.restore();
+                }
+                row++;
+            }
+            try(FileOutputStream out=new FileOutputStream(new File(getTargetContext().getExternalFilesDir(null),"dial-catalog.png"))){catalog.compress(Bitmap.CompressFormat.PNG,100,out);}finally{catalog.recycle();}
             for(boolean day:new boolean[]{false,true})for(int mode=0;mode<4;mode++){
                 final int view=mode==3?2:mode;
                 final boolean piano=mode==2;

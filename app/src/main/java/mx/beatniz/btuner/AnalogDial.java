@@ -23,7 +23,6 @@ final class AnalogDial {
     private final Shader enamel,metal,paper,glassLight,cap,lamp;
 
     private final android.graphics.drawable.Drawable illustration;
-    private final android.graphics.drawable.Drawable moon;
     private final DialWatermark watermark;
     private final android.graphics.drawable.Drawable scorpion;
     private final DialLight lightGuide;
@@ -65,11 +64,6 @@ final class AnalogDial {
         paper=colors.bosque?(day?wash(6,137,0xffb9b69e,0xffede7ce,0xffe4dfc6,0xffd1cbb0)
             :wash(6,137,0xff283a31,0xff44574b,0xff394b40,0xff293c32)):
             wash(6,137,colors.tile,Appearance.mix(colors.panel,trim,day?.22:.33),colors.panel,colors.tile);
-        if(design==DialDesign.ORBIT){
-            moon=context.getDrawable(R.drawable.astro_moon).mutate();
-            moon.setBounds(195,69,223,97);
-            moon.setAlpha(day?85:104);
-        }else moon=null;
         illustration=colors.theme.dial.print(context,colors);
         glassLight=wash(8,88,day?0x20ffffff:0x15ffffff,0x00ffffff);
         int backlight=(colors.accent&0xffffff)|(design==DialDesign.ORBIT?0x0e000000:0x30000000);
@@ -230,6 +224,38 @@ final class AnalogDial {
         solid(emitter);c.drawCircle(CX,CY,2.1f,p);
     }
     boolean astro(){return colors.theme==Appearance.Theme.ASTRO_SKULL;}
+    private void drawUnderprint(Canvas c){
+        if(colors.theme==Appearance.Theme.EL_CENTAURO)return;
+        // Fine guilloche cut into the same faceplate, concentric with the calibrated scale.
+        solid(Appearance.mix(colors.border,colors.ink,.22));
+        p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(.35f);p.setAlpha(colors.day?30:24);
+        c.drawArc(78,49,242,213,200,140,false,p);
+        c.drawArc(81,52,239,210,200,140,false,p);
+        // Quiet flanking engravings connect the artwork to the instrument's axis.
+        for(int side=-1;side<=1;side+=2){
+            c.save();c.translate(CX,0);c.scale(side,1);
+            switch(colors.theme){
+                case GRAFITO:
+                    for(int i=0;i<3;i++)c.drawArc(49+i*5,79-i*4,69+i*5,112+i*4,-65,130,false,p);
+                    break;
+                case ASTRO_SKULL:
+                    c.drawLine(53,91,75,91,p);c.drawLine(69,87,69,95,p);
+                    c.drawArc(-65,61,65,121,-18,36,false,p);
+                    break;
+                case DALLAS: case PUEBLA:
+                    c.drawLine(42,100,77,100,p);c.drawLine(47,103,73,103,p);
+                    break;
+                case EL_BOHEMIO: case ALBEDO:
+                    c.drawArc(43,86,79,117,5,145,false,p);
+                    c.drawArc(47,91,73,115,5,145,false,p);
+                    break;
+                default:
+                    c.drawLine(68,114,87,114,p);c.drawLine(73,117,87,117,p);
+            }
+            c.restore();
+        }
+        p.setAlpha(255);p.setStyle(Paint.Style.FILL);
+    }
     void draw(Canvas c,int width,int height,double cents,boolean small,boolean effects,float phase,double trail,boolean pitchBlack){
         int save=c.save();
         float scale=Math.min(width/320f,height/144f);
@@ -240,7 +266,7 @@ final class AnalogDial {
         solid(0xff121b16);c.drawRoundRect(7,5,313,139,8,8,p);
         material(paper);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
         c.save();c.clipRect(12,9,308,135);
-        if(moon!=null)moon.draw(c);
+        drawUnderprint(c);
         illustration.draw(c);c.restore();
         if(watermark!=null)watermark.draw(c);
         if(scorpion!=null)scorpion.draw(c);

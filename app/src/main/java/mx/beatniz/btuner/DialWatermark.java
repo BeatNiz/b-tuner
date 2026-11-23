@@ -30,8 +30,10 @@ final class DialWatermark {
         float halfHeight = mask.getHeight() / (2f * SAMPLES_PER_UNIT);
         // A small maker's signature opposite the illustration, below the scale.
         boolean centauro=colors.theme==Appearance.Theme.EL_CENTAURO;
-        float scale=Math.min((centauro?75f:64f)/(2*halfWidth),(centauro?64f:32f)/(2*halfHeight));
-        bounds.set(204-halfWidth*scale,95-halfHeight*scale,204+halfWidth*scale,95+halfHeight*scale);
+        boolean cyc=colors.theme==Appearance.Theme.CENTAUROS_Y_CAUDILLOS;
+        float scale=Math.min((centauro?75f:cyc?44f:72f)/(2*halfWidth),(centauro?64f:cyc?40f:13f)/(2*halfHeight));
+        float x=centauro?204:160,y=centauro?95:cyc?76:119;
+        bounds.set(x-halfWidth*scale,y-halfHeight*scale,x+halfWidth*scale,y+halfHeight*scale);
         int pigment = Appearance.mix(trim, colors.ink, colors.day ? .73 : .56);
         ink.setColor(Appearance.mix(pigment, colors.accent, .12));
         ink.setAlpha(centauro?(colors.day?155:174):(colors.day?100:119));

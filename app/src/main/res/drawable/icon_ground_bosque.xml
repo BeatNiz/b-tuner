@@ -2,11 +2,11 @@
     <!-- A cast rim and recessed enamel preserve the theme's original palette. -->
     <item><shape android:shape="rectangle">
         <corners android:radius="14dp"/>
-        <gradient android:angle="315" android:startColor="#BAA06A" android:centerColor="#0B221D" android:endColor="#BAA06A"/>
+        <gradient android:angle="315" android:startColor="#BAA06A" android:centerColor="#182A23" android:endColor="#BAA06A"/>
     </shape></item>
     <item android:left="1dp" android:top="1dp" android:right="1dp" android:bottom="2dp"><shape android:shape="rectangle">
         <corners android:radius="13dp"/>
-        <gradient android:angle="315" android:startColor="#215D47" android:centerColor="#10392E" android:endColor="#0B221D"/>
+        <gradient android:angle="315" android:startColor="#44574B" android:centerColor="#293C32" android:endColor="#182A23"/>
         <stroke android:width="0.5dp" android:color="#30BAA06A"/>
     </shape></item>
     <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="54dp"><shape android:shape="rectangle">
