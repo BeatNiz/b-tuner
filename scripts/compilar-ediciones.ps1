@@ -18,7 +18,8 @@ $editions = @(
     @{ Key='dallas'; Folder='Dallas'; Label='Dallas' },
     @{ Key='pinkfloyd'; Folder='Pink Floyd'; Label='Pink-Floyd' },
     @{ Key='puebla'; Folder='Puebla FC'; Label='Puebla-FC' },
-    @{ Key='rgds'; Folder='RG DS'; Label='RG-DS' }
+    @{ Key='rgds'; Folder='RG DS'; Label='RG-DS' },
+    @{ Key='albedo'; Folder='Albedo'; Label='Albedo' }
 )
 $built = @()
 $version = $null
@@ -51,7 +52,7 @@ foreach ($edition in $editions) {
     Write-Host "Verificada: $name ($expectedPackage)"
 }
 
-# Publish only once all eight editions have compiled and passed signature verification.
+# Publish only once all editions have compiled and passed signature verification.
 foreach ($apk in $built) {
     New-Item -ItemType Directory -Path $apk.Folder -Force | Out-Null
     $target = Join-Path $apk.Folder $apk.Name

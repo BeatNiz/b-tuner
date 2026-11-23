@@ -4,6 +4,38 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class ChromaAnalyzerTest {
+    @Test public void detailedSpectrumSeparatesOctavesAndKeepsFoldedView(){
+        ChromaAnalyzer analyzer=new ChromaAnalyzer();
+        float[] result=null;
+        for(int frame=0;frame<8;frame++){
+            short[] pcm=new short[PitchDetector.FRAME];
+            for(int i=0;i<pcm.length;i++){
+                double t=(frame*pcm.length+i)/(double)PitchDetector.RATE;
+                pcm[i]=(short)(4500*Math.sin(2*Math.PI*110*t)+4500*Math.sin(2*Math.PI*440*t));
+            }
+            result=analyzer.analyzeDetailed(pcm,440,100,0);
+        }
+        assertEquals(100,result.length);
+        assertTrue(result[12+45-21]>.65f); // A2
+        assertTrue(result[12+69-21]>.65f); // A4
+        assertTrue(result[12+57-21]<.20f); // No invented A3
+        assertTrue(result[9]>.65f);
+        for(int frame=0;frame<8;frame++)result=analyzer.analyzeDetailed(new short[PitchDetector.FRAME],440,100,0);
+        for(float value:result)assertEquals(0f,value,0f);
+    }
+    @Test public void octaveHarmonicDoesNotOutshineKnownFundamental(){
+        ChromaAnalyzer analyzer=new ChromaAnalyzer();
+        float[] result=null;
+        for(int frame=0;frame<8;frame++){
+            short[] pcm=new short[PitchDetector.FRAME];
+            for(int i=0;i<pcm.length;i++){
+                double t=(frame*pcm.length+i)/(double)PitchDetector.RATE;
+                pcm[i]=(short)(900*Math.sin(2*Math.PI*110*t)+6000*Math.sin(2*Math.PI*220*t));
+            }
+            result=analyzer.analyzeDetailed(pcm,440,100,110);
+        }
+        assertTrue(result[12+45-21]>2*result[12+57-21]);
+    }
     private static float[] observe(ChromaAnalyzer analyzer,int reference,double... tones){
         float[] levels=null;
         for(int frame=0;frame<5;frame++){

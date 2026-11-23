@@ -1,0 +1,34 @@
+B-Tuner — Albedo / Overlord
+2026-11-22
+
+Edición: mx.beatniz.btuner.albedo; Albedo predeterminado, LLADTH, Bosque, Grafito y Astro Skull.
+Dirección artística: obsidiana, marfil, oro envejecido, plumas oscuras y ojos ámbar. Aparato analógico con luz elegible, sin fotografías pegadas detrás de los indicadores.
+Referencia de personaje: https://overlord-anime.com/_season1/character.html
+
+Emblema generado con la herramienta integrada image_gen (no CLI). Se conserva el PNG transparente original en app/src/main/res/drawable-nodpi/albedo_enamel.png.
+Prompt:
+Create a single production app icon asset, transparent background PNG, square composition. A premium realistic sculpted enamel guitar pick medallion inspired by Albedo from Overlord. Front-facing bust portrait recognizable as adult Albedo: serene pale porcelain face, long glossy jet-black hair, elegant curved ivory horns sweeping sideways from temples and tapering upward, golden amber eyes, closed modest white costume neckline with fine gold lattice detailing. Behind her shoulders small layered raven-black feather wings curve along the sides within the pick silhouette. Entire emblem contained in a broad rounded triangular GUITAR PICK pointing down, top wide, beautifully machined antique-gold double rim, black obsidian inner enamel, delicate engraved feather lines and ivory details. Serious elegant gothic luxury musical instrument hardware, meticulous crafted relief and specular edge highlights, not toy, not chibi, no sexualization, no text, no letters, no UI, no background rectangle, no external shadow. Strong clean silhouette legible at 48px with recognizable horns, pale face and dark wings. Icon occupies 85 percent square canvas with generous transparent margin. Keep subtle muted gold, ivory, black, amber eyes only, avoid purple or rainbow lighting. High quality rendered 3D craftsmanship.
+
+Assets nativos adicionales (VectorDrawable y Canvas):
+- dial_albedo y albedo_dial_day: alas de plumas superpuestas, cuernos de marfil y joya central con gradientes de metal.
+- albedo_favorite, albedo_reference, albedo_controls: pluma, diapasón con cuernos y ajustes con joyas geométricas.
+- albedo_confirmation: pluma dorada; animación de ascenso y giro y sello persistente.
+- brand_albedo_mono: emblema monocromático para iconos temáticos Android.
+- launcher_albedo e icon_ground_albedo: lanzador adaptable y fondo de esmalte.
+- Inscripción serif, botones con borde de púa, grabados de plumas y aguja con pequeña pluma junto al pivote, implementados en las clases de tema compartidas.
+
+El arte se adapta a modo claro/oscuro y a la luz seleccionada. La aguja conserva la escala y los colores de desviación; las ilustraciones quedan debajo de la escala, sin reemplazar los indicadores.
+
+1.81.0 — Confirmaciones de Albedo en Pitch Black
+Asset: app/src/main/res/drawable-nodpi/albedo_pb_guide.png
+Generado con image_gen integrado, PNG transparente; no se usó CLI.
+Prompt final:
+Create a polished transparent PNG character asset for an Android musical tuner confirmation animation. Subject: Albedo from Overlord, recognizable elegant adult anime woman, long jet-black hair, symmetrical ivory swept horns, golden eyes, white and gold high-neck ceremonial gown, black feathered wings. Waist-up portrait, centered, entire horns and wing edges inside generous transparent margins. Gentle proud approving smile, subtle gracious bow, one open palm presenting toward viewer's LEFT where the app will display the tuned note; no objects or text in that space. Tasteful restrained premium anime game illustration with clean silhouette, ivory satin, subtle gold metal detail, rich dark feathers, soft neutral rim lighting visible on both light and dark backgrounds. Modest fully covered chest, no cleavage, no sexualization. Asset-only, genuine transparent background, no plaque, no lettering, no logo, no border, no scenery, no particle backdrop. Square 1024px composition; face and gesture clearly readable at 120dp on phone. Not chibi. Keep the expression dignified and friendly. This image will gently float/fade and accompany a software-rendered note confirmation badge.
+
+Canvas/animación: AlbedoPitchCelebration. Onda que se nivela en cromático, arco de luz en aguja y plumas que ascienden en cuerdas/teclas. Cada confirmación muestra la nota y, cuando existe un objetivo individual, su número de cuerda/tecla. Entrada suave, leve reverencia y salida en 2.3 segundos; estado estático temporal si Android tiene las animaciones desactivadas. No intercepta los toques, no cambia el tamaño del afinador y se cancela al pausar, cambiar de vista o cerrar.
+Activación: siempre en Pitch Black de la edición Albedo; en la completa solo con tema Albedo activo. Nunca en el afinador principal ni en las otras ediciones.
+La cromática usa permanencia de 400 ms y liberación por desviación sostenida de 700 ms, igual que TuningRound. Los unísonos ambiguos del modo automático no anuncian falsamente una cuerda individual.
+Pruebas: AlbedoPitchConfirmationTest y prueba Android aislada AlbedoAnimationProbe. Se inyectan lecturas E4 después del detector para validar el evento y la interfaz; no constituye una medición acústica de precisión. Compilar :app:assembleDebug :app:assembleDebugAndroidTest -PanimationQa y ejecutar el runner en el paquete temporal mx.beatniz.btuner.animationqa. La aplicación de uso diario y sus preferencias no se modifican.
+
+1.81.1 — Movimiento interno del personaje
+Se conserva la ilustración transparente original. AlbedoPortraitMotion aplica una malla continua de 24 × 24 celdas: apertura leve de alas, gesto de la mano, oscilación del cabello y respiración. El rostro y los cuernos quedan inmóviles en la malla; el pie de la ilustración se ancla para no descubrir cortes. La imagen se decodifica a media resolución y se reutiliza junto con la malla sin asignaciones por fotograma. Se mantiene la duración de 2.3 segundos y el estado estático cuando Android reduce las animaciones. AlbedoPortraitMotionTest verifica movimiento acotado, protección de la cara, ausencia de pliegues/inversión de triángulos y desactivación completa de la deformación en movimiento reducido.

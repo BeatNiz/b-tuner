@@ -351,4 +351,9 @@
     <string name="ui_4f6082016037" formatted="false">"再生中："</string>
     <string name="ui_d0ecff34c7e2" formatted="false">" 準備完了"</string>
     <string name="ui_f80a234a7e9c" formatted="false">"復元したチューニング"</string>
+    <string name="ui_adccf660f92d" formatted="false">"弦をスワイプして移動\n表示の切り替えは弦の外側をスワイプ"</string>
+    <string name="ui_4356a7b4f376" formatted="false">"12音 · タップしてオクターブ表示"</string>
+    <string name="ui_ba511ebc0979" formatted="false">"オクターブ別 · 上下にスワイプ"</string>
+    <string name="ui_5fc09d3d988b" formatted="false">"タップして12音表示"</string>
+    <string name="ui_4f2debbbf4fa" formatted="false">"設定"</string>
 </resources>

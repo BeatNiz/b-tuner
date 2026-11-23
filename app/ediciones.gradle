@@ -5,7 +5,8 @@ def editions = [
     blsc:       ['BLSC', 'EL_BOHEMIO', '#070E28'],
     dallas:     ['Dallas', 'DALLAS', '#081626'],
     pinkfloyd:  ['Pink Floyd', 'PINK_FLOYD', '#101018'],
-    puebla:     ['Puebla FC', 'PUEBLA', '#091D30']
+    puebla:     ['Puebla FC', 'PUEBLA', '#091D30'],
+    albedo:     ['Albedo', 'ALBEDO', '#101013', 'LOCOMOTION_LADTH']
 ]
 def key = providers.gradleProperty('btunerEdition').orNull
 def dualScreen = key == 'rgds'
@@ -17,11 +18,13 @@ def initial = edition ? edition[1] : 'BOSQUE'
 def themePrefixes = [
     EL_CENTAURO: ['centauro'], EL_BOHEMIO: ['bohemio', 'blsc'],
     CENTAUROS_Y_CAUDILLOS: ['cyc'], LOCOMOTION_LADTH: ['ladth'],
-    DALLAS: ['dallas'], PINK_FLOYD: ['prism'], PUEBLA: ['puebla']
+    DALLAS: ['dallas'], PINK_FLOYD: ['prism'], PUEBLA: ['puebla'], ALBEDO: ['albedo']
 ]
 android.defaultConfig {
     if (edition || dualScreen) applicationIdSuffix ".${key}"
     resValue 'bool', 'rgds_dual_screen', dualScreen.toString()
+    resValue 'bool', 'albedo_pb_confirmations', (key == 'albedo').toString()
+    resValue 'bool', 'albedo_pb_theme_confirmations', (key == null).toString()
     resValue 'string', 'available_themes', edition ? allowed.join(',') : '*'
     resValue 'color', 'initial_panel', edition ? edition[2] : '#0B1511'
     manifestPlaceholders.appLabel = edition ? "B-Tuner · ${edition[0]}" : (dualScreen ? 'B-Tuner · RG DS' : 'B-Tuner')

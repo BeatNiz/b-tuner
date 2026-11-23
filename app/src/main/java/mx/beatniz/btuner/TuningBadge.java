@@ -27,6 +27,7 @@ final class TuningBadge {
     }
     static int resource(Appearance.Theme theme){
         switch(theme){
+            case ALBEDO:return R.drawable.albedo_confirmation;
             case BOSQUE:return R.drawable.bosque_confirmation;
             case GRAFITO:return R.drawable.grafito_confirmation;
             case ASTRO_SKULL:return R.drawable.astro_confirmation;

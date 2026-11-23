@@ -354,5 +354,10 @@ final class UiStrings {
         IDS.put("Escuchando ",R.string.ui_4f6082016037);
         IDS.put(" lista",R.string.ui_d0ecff34c7e2);
         IDS.put("Afinación recuperada",R.string.ui_f80a234a7e9c);
+        IDS.put("Desliza las cuerdas para explorar\nDesliza fuera de ellas para cambiar de vista",R.string.ui_adccf660f92d);
+        IDS.put("12 notas · Toca para ver octavas",R.string.ui_4356a7b4f376);
+        IDS.put("Por octavas · Desliza arriba o abajo",R.string.ui_ba511ebc0979);
+        IDS.put("Toca para ver 12 notas",R.string.ui_5fc09d3d988b);
+        IDS.put("Ajustes",R.string.ui_4f2debbbf4fa);
     }
 }

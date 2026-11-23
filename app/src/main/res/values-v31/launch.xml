@@ -72,4 +72,11 @@
     <style name="Launch_puebla_day" parent="Launch_puebla">
         <item name="android:windowSplashScreenBackground">#E7F0F6</item>
     </style>
+    <style name="Launch_albedo" parent="AppLaunch">
+        <item name="android:windowSplashScreenBackground">#101013</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_albedo</item>
+    </style>
+    <style name="Launch_albedo_day" parent="Launch_albedo">
+        <item name="android:windowSplashScreenBackground">#EEE9DF</item>
+    </style>
 </resources>

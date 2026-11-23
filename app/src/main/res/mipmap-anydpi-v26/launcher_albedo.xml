@@ -1,0 +1,5 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/icon_ground_albedo"/>
+    <foreground><inset android:inset="21%" android:drawable="@drawable/brand_albedo"/></foreground>
+    <monochrome><inset android:inset="21%" android:drawable="@drawable/brand_albedo_mono"/></monochrome>
+</adaptive-icon>

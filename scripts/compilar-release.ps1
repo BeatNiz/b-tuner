@@ -1,6 +1,6 @@
 param(
     [string]$SigningDirectory = (Join-Path $env:LOCALAPPDATA 'BeatNiz\B-Tuner\signing'),
-    [ValidateSet('cyc','elcentauro','blsc','dallas','pinkfloyd','puebla','rgds')][string]$Edition
+    [ValidateSet('cyc','elcentauro','blsc','dallas','pinkfloyd','puebla','rgds','albedo')][string]$Edition
 )
 
 $ErrorActionPreference = 'Stop'

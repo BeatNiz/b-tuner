@@ -42,7 +42,11 @@ final class Appearance {
         PUEBLA("Puebla FC",R.drawable.brand_puebla,DialArtwork.FRANJA,0,R.mipmap.launcher_puebla,R.style.Launch_puebla,R.style.Launch_puebla_day,
             R.drawable.puebla_favorite,R.drawable.puebla_reference,R.drawable.puebla_controls,
             0xff091d30,0xff102e48,0xff19435e,0xff5287a4,
-            0xffe7f0f6,0xfffafcfe,0xffdfedf5,0xff7396ab);
+            0xffe7f0f6,0xfffafcfe,0xffdfedf5,0xff7396ab),
+        ALBEDO("Albedo",R.drawable.brand_albedo,DialArtwork.RAVEN,0,R.mipmap.launcher_albedo,R.style.Launch_albedo,R.style.Launch_albedo_day,
+            R.drawable.albedo_favorite,R.drawable.albedo_reference,R.drawable.albedo_controls,
+            0xff101013,0xff1d1c20,0xff2b292e,0xff8e7954,
+            0xffeee9df,0xfffffbf2,0xffe7dfcf,0xff9b855c);
         final String label;
         final DialArtwork dial;
         final int pickArt, watermark, emblem, launchStyle, dayLaunchStyle;
@@ -86,7 +90,10 @@ final class Appearance {
         panel=day?theme.dayPanel:theme.panel;
         tile=day?theme.dayTile:theme.tile;
         border=day?theme.dayBorder:theme.border;
-        if(theme==Theme.PINK_FLOYD){
+        if(theme==Theme.ALBEDO){
+            ink=day?0xff29241e:0xfff4eddf;
+            muted=day?0xff655747:0xffc9bda6;
+        }else if(theme==Theme.PINK_FLOYD){
             ink=day?0xff252921:0xfff6f2de;
             muted=day?0xff51574f:0xffbdc8c1;
         }else if(theme==Theme.DALLAS || theme==Theme.PUEBLA){
@@ -112,7 +119,7 @@ final class Appearance {
         // The emitter uses the chosen hue independently of the contrast-adjusted text ink.
         lampColor=mix(selectedLight,light.bright,deep?.46:0);
         lampPower=(astro?.63f:1f)*(day?.78f:1f)*(deep?.76f:1f);
-        fill=(astro || theme==Theme.PINK_FLOYD)?mix(day?0xff202427:0xff3d4246,selectedLight,.14):selectedLight;
+        fill=(astro || theme==Theme.PINK_FLOYD || theme==Theme.ALBEDO)?mix(day?0xff202427:0xff3d4246,selectedLight,.14):selectedLight;
         onFill=contrast(fill,0xff000000)>contrast(fill,0xffffffff)?0xff000000:0xffffffff;
         int tint=selectedLight;
         while(contrast(tint,tile)<4.6 || contrast(tint,panel)<4.6)

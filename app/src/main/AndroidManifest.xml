@@ -13,6 +13,7 @@
         <activity-alias android:name="${applicationId}.Task_DALLAS" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_dallas"/>
         <activity-alias android:name="${applicationId}.Task_PINK_FLOYD" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_pink_floyd"/>
         <activity-alias android:name="${applicationId}.Task_PUEBLA" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_puebla"/>
+        <activity-alias android:name="${applicationId}.Task_ALBEDO" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_albedo"/>
         <activity android:name="mx.beatniz.btuner.LauncherActivity" android:exported="false"
             android:taskAffinity="${applicationId}.launcher" android:excludeFromRecents="true"
             android:noHistory="true"/>
@@ -81,6 +82,13 @@
         </activity-alias>
         <activity-alias android:name="${applicationId}.Launcher_PUEBLA" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
             android:enabled="${initial_PUEBLA}" android:exported="${public_PUEBLA}" android:icon="@mipmap/launcher_puebla">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="${applicationId}.Launcher_ALBEDO" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
+            android:enabled="${initial_ALBEDO}" android:exported="${public_ALBEDO}" android:icon="@mipmap/launcher_albedo">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

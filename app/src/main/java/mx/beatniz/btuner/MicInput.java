@@ -77,7 +77,7 @@ final class MicInput {
                 int calibration=spectrumReference;
                 if(calibration>0){
                     if(analyzer==null)analyzer=new ChromaAnalyzer();
-                    float[] levels=analyzer.analyze(samples,calibration,minimumRms,hz);
+                    float[] levels=analyzer.analyzeDetailed(samples,calibration,minimumRms,hz);
                     ui.post(()->{if(generation==id && spectrumReference==calibration)listener.spectrum(levels);});
                 }else analyzer=null;
                 ui.post(() -> { if (generation == id && expected==targetHz) listener.pitch(hz,rms); });

@@ -18,6 +18,7 @@ final class PitchBlackNotes extends ScrollView {
     private final String[] notes,positions;
     private final int[] colors,states;
     private int gridWidth,active=-1;
+    private boolean consoleLayout;
     private final float density;
 
     PitchBlackNotes(Context context,Appearance palette,String[] notes,String[] positions,Selection touch){
@@ -37,6 +38,11 @@ final class PitchBlackNotes extends ScrollView {
         }
         update(-1,-1,new BitSet(),new BitSet(),new int[notes.length]);
     }
+    void useConsoleLayout(){
+        consoleLayout=true;gridWidth=0;
+        for(TextView key:keys)key.setTextSize(23);
+        requestLayout();
+    }
     @Override protected void onMeasure(int widthSpec,int heightSpec){
         int w=MeasureSpec.getSize(widthSpec);
         if(w!=gridWidth && w>0)arrange(w);
@@ -44,12 +50,13 @@ final class PitchBlackNotes extends ScrollView {
     }
     private void arrange(int w){
         int capacity=Math.max(2,Math.min(8,(int)(w/(76*density))));
+        if(consoleLayout)capacity=Math.min(4,Math.max(2,(int)(w/(175*density))));
         int rows=(keys.length+capacity-1)/capacity;
         int count=(keys.length+rows-1)/rows;
         gridWidth=w;grid.removeAllViews();grid.setColumnCount(count);
         for(int i=0;i<keys.length;i++){
             GridLayout.LayoutParams lp=new GridLayout.LayoutParams(GridLayout.spec(i/count),GridLayout.spec(i%count));
-            lp.width=Math.max(1,(w-8)/count-(int)(8*density));lp.height=(int)(62*density);
+            lp.width=Math.max(1,(w-8)/count-(int)(8*density));lp.height=(int)((consoleLayout?86:62)*density);
             lp.setMargins((int)(4*density),(int)(4*density),(int)(4*density),(int)(4*density));grid.addView(keys[i],lp);
         }
     }

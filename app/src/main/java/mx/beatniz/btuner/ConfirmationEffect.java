@@ -46,6 +46,11 @@ final class ConfirmationEffect {
         c.drawCircle(0,0,34*size,paint);
         burst(c,t,alpha);
         switch(palette.theme){
+            case ALBEDO:
+                c.translate(-10*(1-t),-22*arc);c.rotate(-25+50*t);
+                stroke(palette.lampColor,(int)(alpha*.6f),1.5f);
+                for(int side=-1;side<=1;side+=2)c.drawArc(side*17-12,-16,side*17+12,18,side<0?110:-110,150,false,paint);
+                break;
             case PUEBLA:
                 float bounce=Math.abs((float)Math.sin(2*Math.PI*t));
                 c.translate(-14*(1-t),6-27*bounce*(1-.45f*t));

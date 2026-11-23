@@ -32,7 +32,8 @@ final class InstrumentHardware extends Drawable {
         BRONZE(0xffb59965,.22f,.50f,Mount.STUD),
         ENAMEL(0xff9fc8dc,.44f,.64f,Mount.INLAY),
         NAVY(0xffb9c7d0,.35f,.20f,Mount.INLAY),
-        SMOKE(0xffa8b5b1,.30f,.92f,Mount.INLAY);
+        SMOKE(0xffa8b5b1,.30f,.92f,Mount.INLAY),
+        GILDED(0xffc7ad74,.34f,.65f,Mount.INLAY);
 
         final int metal;
         final float gloss, direction;
@@ -42,6 +43,7 @@ final class InstrumentHardware extends Drawable {
         }
         static Finish forTheme(Appearance.Theme theme){
             switch(theme){
+                case ALBEDO:return GILDED;
                 case BOSQUE:return FIELD;
                 case GRAFITO:return MILLED;
                 case ASTRO_SKULL:return TITANIUM;
@@ -82,6 +84,9 @@ final class InstrumentHardware extends Drawable {
     }
     private void engrave(){
         switch(material){
+            case GILDED:
+                engraving.moveTo(-4,3);engraving.quadTo(-1,-4,4,-3);engraving.quadTo(4,2,-4,3);
+                engraving.moveTo(-3,2);engraving.lineTo(3,-2);break;
             case FIELD:
                 engraving.moveTo(-4,2);engraving.quadTo(-1,-3,4,-2);engraving.quadTo(2,3,-4,2);
                 engraving.moveTo(-4,2);engraving.lineTo(3,-1);break;

@@ -20,7 +20,9 @@ Para generar otra versión de publicación en el equipo de firma de Windows, eje
 
 ### Ediciones firmadas por tema
 
-Para compilar y actualizar las ocho APK de distribución, ejecutar `scripts/compilar-ediciones.ps1` con `JAVA_HOME` y `ANDROID_HOME` configurados. Conserva cada resultado antes de cambiar de edición, verifica su identificador, versión y certificado de firma, y después publica en `../APK's/B-Tuner` (o en `-Destination`). Solo retira las APK antiguas de B-Tuner de cada carpeta después de verificar las ocho copias nuevas. También actualiza `apk/B-Tuner-release.apk`.
+Para compilar y actualizar las nueve APK de distribución, ejecutar `scripts/compilar-ediciones.ps1` con `JAVA_HOME` y `ANDROID_HOME` configurados. Conserva cada resultado antes de cambiar de edición, verifica su identificador, versión y certificado de firma, y después publica en `../APK's/B-Tuner` (o en `-Destination`). Solo retira las APK antiguas de B-Tuner de cada carpeta después de verificar las nueve copias nuevas. También actualiza `apk/B-Tuner-release.apk`.
+
+En RG DS, Pitch Black también aprovecha las dos pantallas: cromática o aguja arriba, con lectura, botones de notas ampliados o instrumento táctil abajo según la vista. Los deslizamientos se realizan en la pantalla inferior. Seleccionar una cuerda, tecla o tambor actualiza el objetivo superior; al volver se restaura el afinador del tema. Ambas pantallas permanecen encendidas durante la escucha o la reproducción. Sin pantalla secundaria, se conserva la distribución habitual.
 
 El parámetro `-Edition` de `scripts/compilar-release.ps1` admite `cyc`, `elcentauro`, `blsc`, `dallas`, `pinkfloyd` y `puebla`. Cada edición genera su APK en `app/build/ediciones/<edición>/outputs/apk/release/app-release.apk`, con identificador, icono inicial y preferencias independientes. Se pueden instalar las seis en el mismo dispositivo.
 
@@ -108,7 +110,13 @@ Los iconos, emblemas, sellos y adornos usan el material del tema, con biseles su
 
 La vista de líneas **Cuerdas** es exclusiva de **Pitch black**. En el afinador principal y en «Afinar de oído» se mantienen la fila de notas y los clavijeros físicos, con sus distribuciones y orientación zurda. Las preferencias antiguas que abrían las líneas se migran al clavijero predeterminado.
 
-Pitch black presenta las tres interfaces sin cabecera y mantiene solo los botones inferiores de micrófono y regreso. La aguja incorpora un pivote de metal y vidrio oscuro cuyo aro acompaña el color de precisión. En Cuerdas, las líneas verificadas conservan su propio color al cambiar de objetivo, pausar o recorrer las vistas; solo una desafinación sostenida retira la confirmación. Tocar otra vez la cuerda o tecla fijada devuelve el seguimiento automático.
+En la versión 1.80.0, las cuerdas de Pitch Black distinguen las familias: arpa vertical con longitudes progresivas y desplazamiento horizontal, instrumentos de arco verticales con puente y cintura, banjo con membrana y quinta corta cuando corresponde, bajo con puente y pastilla, y demás instrumentos pulsados con cuerdas horizontales. El anillo giratorio queda reservado a la guitarra. Las cuerdas dobles se agrupan por pares sin mezclar sus notas ni sus controles. La selección detectada se mantiene visible al recorrer instrumentos grandes. La orientación zurda, los colores individuales y las confirmaciones persistentes se conservan. Piano y batería mantienen teclado y set, respectivamente.
+
+Pitch black presenta las tres interfaces sin cabecera y mantiene tres controles inferiores: micrófono, regreso a B-Tuner e instrumento. Cambiar de instrumento conserva la modalidad y actualiza notas, distribución y objetivo. La aguja incorpora un pivote de metal y vidrio oscuro cuyo aro acompaña el color de precisión. En Cuerdas, las líneas verificadas conservan su propio color al cambiar de objetivo, pausar o recorrer las vistas; solo una desafinación sostenida retira la confirmación. Tocar otra vez la cuerda o tecla fijada devuelve el seguimiento automático.
+
+La cromática permite separar **88 notas (A0–C8)** por octava y muestra hasta 24 filas a la vez, según el alto de pantalla. Deslizar verticalmente recorre el registro; tocar la cabecera interna alterna con las doce clases de nota originales. El registro sigue la señal hasta que se desplaza manualmente. Las bandas por octava proceden del análisis espectral, no de duplicar las doce líneas. Los armónicos de la fundamental detectada reciben menor intensidad. Las vistas de cuerdas y piano aprovechan el alto libre y conservan desplazamiento cuando hace falta. Al volver a abrir la app se recupera B-Tuner o Pitch Black y su última vista; un arranque nuevo recupera la pantalla con el micrófono pausado.
+
+Desde 1.81.0, Pitch Black muestra a Albedo confirmando la nota afinada en la edición Albedo y, en la completa, únicamente con el tema Albedo activo. La onda cromática, el arco del medidor y las plumas de cuerdas/teclas acompañan una tarjeta breve con la nota y su posición. No se repite por lecturas consecutivas ni por silencio; una desafinación sostenida permite una nueva confirmación. Respeta la luz, el modo claro/oscuro y la preferencia de movimiento reducido de Android. El afinador principal y las otras ediciones no incorporan esta animación. Arte, prompt y procedimiento de prueba: `docs/albedo-assets.txt`.
 
 
 ### Identidad por tema e idiomas
@@ -120,3 +128,14 @@ En Ajustes → Idioma / Language se puede elegir Español (México), English (UK
 Las traducciones se mantienen en `tools/ui-translations.tsv`. Ejecutar `python tools/generate_locales.py` valida las claves y los marcadores de formato y regenera los recursos nativos Android de los cuatro idiomas. Usar `I18n.t(...)` en el punto de presentación; no traducir identificadores guardados ni entradas del usuario.
 
 Las dos bandas luminosas ópticas pertenecen exclusivamente al modo Aguja de Pitch Black. El afinador principal, las vistas previas y el modo escenario conservan sus fondos ilustrados, luz ambiental y estela, sin superponer esas bandas.
+
+
+### Edición Albedo
+
+`scripts/compilar-release.ps1 -Edition albedo` genera `mx.beatniz.btuner.albedo`, independiente de la completa y de las otras ediciones. Incluye únicamente Albedo (predeterminado), Bosque, Grafito, Astro Skull y LLADTH. En una instalación nueva arranca en modo oscuro y luz ámbar; las preferencias del usuario se conservan al actualizar.
+
+El tema usa obsidiana y marfil, herrajes dorados, una púa con el retrato de Albedo, alas grabadas en el fondo del medidor, aguja con pluma y un sello de pluma animado al afinar. Tiene versiones clara y oscura y admite todos los colores de luz. El nombre, los controles, diálogos, clavijeros y pantalla de inicio siguen el acabado del tema. Arte y procedencia: `docs/albedo-assets.txt`.
+
+### 1.82.0
+
+Los ajustes avanzados se abren desde Settings, junto al acceso a apariencia, sin ocupar espacio en el afinador. Pitch Black conserva su última vista (cromática, aguja o cuerdas/teclas) al volver a abrirse. La prueba aislada del dispositivo verifica los tres reinicios y el acceso a ajustes avanzados.

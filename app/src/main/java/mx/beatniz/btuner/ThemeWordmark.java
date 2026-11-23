@@ -19,6 +19,7 @@ final class ThemeWordmark extends View {
         String family="sans-serif-condensed";int style=Typeface.BOLD;
         float skew=0,spacing=.015f;
         switch(colors.theme){
+            case ALBEDO:family="serif";style=Typeface.BOLD;spacing=.035f;break;
             case BOSQUE:style=Typeface.BOLD_ITALIC;break;
             case GRAFITO:family="monospace";spacing=-.045f;break;
             case ASTRO_SKULL:family="sans-serif-medium";spacing=.025f;break;

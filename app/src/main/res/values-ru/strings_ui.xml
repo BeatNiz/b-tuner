@@ -351,4 +351,9 @@
     <string name="ui_4f6082016037" formatted="false">"Прослушивание "</string>
     <string name="ui_d0ecff34c7e2" formatted="false">" готов"</string>
     <string name="ui_f80a234a7e9c" formatted="false">"Восстановленный строй"</string>
+    <string name="ui_adccf660f92d" formatted="false">"Проводите по струнам для прокрутки\nПроводите вне струн для смены вида"</string>
+    <string name="ui_4356a7b4f376" formatted="false">"12 нот · Нажмите для октав"</string>
+    <string name="ui_ba511ebc0979" formatted="false">"По октавам · Проводите вверх или вниз"</string>
+    <string name="ui_5fc09d3d988b" formatted="false">"Нажмите для 12 нот"</string>
+    <string name="ui_4f2debbbf4fa" formatted="false">"Настройки"</string>
 </resources>

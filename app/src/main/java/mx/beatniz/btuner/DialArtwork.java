@@ -14,7 +14,8 @@ enum DialArtwork {
     DRAGON(R.drawable.dial_ladth, 156, 92, 159, 58, 165, 181),
     STAR(R.drawable.dial_dallas, 134, 87, 72, 67, 153, 175),
     FRANJA(R.drawable.dial_puebla, 153, 92, 152, 61, 140, 155),
-    PRISM(R.drawable.dial_prism, 160, 86, 234, 76, 163, 145);
+    PRISM(R.drawable.dial_prism, 160, 86, 234, 76, 163, 145),
+    RAVEN(R.drawable.dial_albedo, 160, 91, 170, 66, 155, 170);
 
     private final int resource, centerX, centerY, width, height, dayAlpha, nightAlpha;
 
@@ -29,7 +30,7 @@ enum DialArtwork {
     }
 
     Drawable print(Context context, Appearance palette) {
-        Drawable image=AnalogAsset.artwork(context,resource,palette);
+        Drawable image=AnalogAsset.artwork(context,this==RAVEN && palette.day?R.drawable.albedo_dial_day:resource,palette);
         int sourceWidth=image.getIntrinsicWidth(), sourceHeight=image.getIntrinsicHeight();
         float scale=Math.min((float)width/sourceWidth, (float)height/sourceHeight);
         int w=Math.round(sourceWidth*scale), h=Math.round(sourceHeight*scale);

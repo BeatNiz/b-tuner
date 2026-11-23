@@ -15,6 +15,10 @@ final class ThemeButtonFace extends Drawable {
         Rect b=getBounds();int save=c.save();c.translate(b.left,b.top);c.scale(b.width()/40f,b.height()/40f);
         outline.rewind();
         switch(palette.theme){
+            case ALBEDO:
+                outline.moveTo(20,1);outline.cubicTo(30,1,39,4,39,12);outline.lineTo(37,29);
+                outline.quadTo(29,37,20,39);outline.quadTo(11,37,3,29);outline.lineTo(1,12);
+                outline.cubicTo(1,4,10,1,20,1);outline.close();break;
             case GRAFITO:case ASTRO_SKULL:case CENTAUROS_Y_CAUDILLOS:
                 outline.moveTo(7,1);outline.lineTo(33,1);outline.lineTo(39,7);outline.lineTo(39,33);
                 outline.lineTo(33,39);outline.lineTo(7,39);outline.lineTo(1,33);outline.lineTo(1,7);outline.close();break;
@@ -39,7 +43,8 @@ final class ThemeButtonFace extends Drawable {
         p.setStrokeWidth(.35f);p.setColor(palette.day?0x14000000:0x14ffffff);
         for(int y=6;y<36;y+=3)c.drawLine(3,y,37,y+InstrumentHardware.brushing(palette.theme)*2,p);
         p.setColor(light);p.setAlpha(active?255:155);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(active?1.5f:.8f);
-        if(palette.theme==Appearance.Theme.ASTRO_SKULL){c.drawLine(5,8,9,4,p);c.drawLine(31,36,35,32,p);}
+        if(palette.theme==Appearance.Theme.ALBEDO){c.drawArc(5,26,19,36,15,130,false,p);c.drawArc(21,26,35,36,35,130,false,p);}
+        else if(palette.theme==Appearance.Theme.ASTRO_SKULL){c.drawLine(5,8,9,4,p);c.drawLine(31,36,35,32,p);}
         else if(palette.theme==Appearance.Theme.EL_CENTAURO){c.drawArc(6,26,34,37,20,140,false,p);}
         else if(palette.theme==Appearance.Theme.EL_BOHEMIO){c.drawArc(5,25,35,38,20,140,false,p);}
         else if(palette.theme==Appearance.Theme.PUEBLA){c.drawLine(29,4,35,10,p);c.drawLine(5,30,11,36,p);}

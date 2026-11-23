@@ -351,4 +351,9 @@
     <string name="ui_4f6082016037" formatted="false">"Escuchando "</string>
     <string name="ui_d0ecff34c7e2" formatted="false">" lista"</string>
     <string name="ui_f80a234a7e9c" formatted="false">"Afinación recuperada"</string>
+    <string name="ui_adccf660f92d" formatted="false">"Desliza las cuerdas para explorar\nDesliza fuera de ellas para cambiar de vista"</string>
+    <string name="ui_4356a7b4f376" formatted="false">"12 notas · Toca para ver octavas"</string>
+    <string name="ui_ba511ebc0979" formatted="false">"Por octavas · Desliza arriba o abajo"</string>
+    <string name="ui_5fc09d3d988b" formatted="false">"Toca para ver 12 notas"</string>
+    <string name="ui_4f2debbbf4fa" formatted="false">"Ajustes"</string>
 </resources>

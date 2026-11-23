@@ -38,6 +38,7 @@ final class AnalogDial {
         ink=colors.bosque?(day?0xff30382e:0xffe6e5c8):colors.ink;
         int trim;
         switch(colors.theme){
+            case ALBEDO: trim=0xffccb174;break;
             case GRAFITO: trim=0xffa6b7c1;break;
             case ASTRO_SKULL: trim=0xff858b8e;break;
             case EL_CENTAURO: trim=0xffce8b68;break;
@@ -86,6 +87,11 @@ final class AnalogDial {
         needle.lineTo(1,-98);needle.lineTo(2.2f,5);
         needle.lineTo(-2.2f,5);needle.lineTo(-1,-98);needle.close();
         switch(theme){
+            case ALBEDO:
+                collar.moveTo(0,-33);collar.quadTo(7,-28,3,-19);collar.lineTo(0,-15);
+                collar.quadTo(-5,-24,0,-33);collar.close();
+                incisions.moveTo(0,-30);incisions.lineTo(0,-18);
+                incisions.moveTo(0,-24);incisions.lineTo(3,-27);break;
             case BOSQUE: // A small lanceolate leaf with a single vein.
                 collar.moveTo(0,-33);collar.quadTo(8,-21,0,-13);collar.quadTo(-8,-21,0,-33);collar.close();
                 incisions.moveTo(0,-16);incisions.lineTo(0,-27);incisions.moveTo(0,-21);incisions.lineTo(2,-24);break;
@@ -136,6 +142,11 @@ final class AnalogDial {
         for(int side=0;side<2;side++){
             Path mark=new Path();
             switch(theme){
+                case ALBEDO:
+                    mark.moveTo(17,43);mark.quadTo(26,19,48,17);mark.quadTo(45,35,17,43);
+                    mark.moveTo(20,39);mark.lineTo(44,21);
+                    for(int i=0;i<4;i++){mark.moveTo(24+i*5,36-i*4);mark.lineTo(24+i*5,29-i*3);}
+                    break;
                 case BOSQUE: // A fir sprig cut into the brass cheek of a field meter.
                     mark.moveTo(19,34);mark.quadTo(28,21,44,16);
                     mark.moveTo(24,27);mark.lineTo(22,19);mark.moveTo(24,27);mark.lineTo(33,26);
