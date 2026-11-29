@@ -84,13 +84,11 @@ final class Headstock extends ViewGroup {
         boolean lacquer=variant.startsWith("Eléctric") && !friction;
         int buttonResource=harp()?0:friction?R.drawable.peg_ebony:bassKeys?R.drawable.peg_clover:
             shape==Shape.SLOTTED?R.drawable.peg_pearl:R.drawable.peg_nickel;
-        materials=new PegMaterials(context,buttonResource,lacquer,palette.theme==Appearance.Theme.ASTRO_SKULL);
-        if(palette.theme==Appearance.Theme.ASTRO_SKULL){
-            woodDark=lacquer?0xff141719:0xff242221;
-            woodLight=lacquer?0xff63696b:0xff625e58;
-        }else if(palette.theme==Appearance.Theme.PINK_FLOYD){
-            woodDark=lacquer?0xff172424:0xff302d28;
-            woodLight=lacquer?0xff546c67:0xff766a54;
+        materials=new PegMaterials(context,buttonResource,lacquer,palette.theme==Appearance.Theme.ASTRO_SKULL,palette.theme);
+        if(InstrumentFinish.enabled(palette.theme)){
+            int finish=InstrumentFinish.wood(palette.theme);
+            woodDark=Appearance.mix(finish,0xff090b0d,lacquer?.62:.38);
+            woodLight=Appearance.mix(finish,palette.day?0xffe4d7b9:0xffaaa99e,lacquer?.36:.23);
         }else if(lacquer){
             woodDark=Appearance.mix(palette.theme.background,0xff292321,.56);
             woodLight=Appearance.mix(palette.theme.border,0xff887563,.55);

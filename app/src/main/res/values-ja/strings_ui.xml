@@ -356,4 +356,6 @@
     <string name="ui_ba511ebc0979" formatted="false">"オクターブ別 · 上下にスワイプ"</string>
     <string name="ui_5fc09d3d988b" formatted="false">"タップして12音表示"</string>
     <string name="ui_4f2debbbf4fa" formatted="false">"設定"</string>
+    <string name="ui_7951bf3d20dc" formatted="false">"低い"</string>
+    <string name="ui_86a716bbc21a" formatted="false">"高い"</string>
 </resources>

@@ -22,13 +22,22 @@ final class PegMaterials {
     private final RectF paddle=new RectF();
     private final Matrix mapping=new Matrix();
 
-    PegMaterials(Context context,int buttonResource,boolean lacquer,boolean charcoal){
+    PegMaterials(Context context,int buttonResource,boolean lacquer,boolean charcoal,Appearance.Theme theme){
         button=buttonResource==0?null:bitmap(context,buttonResource);
         veneer=bitmap(context,R.drawable.peg_walnut);
         grain=new BitmapShader(veneer,Shader.TileMode.MIRROR,Shader.TileMode.MIRROR);
         grainInk.setShader(grain);
         ColorMatrix tone=new ColorMatrix();
         tone.setSaturation(charcoal?.16f:lacquer?.35f:.82f);
+        if(InstrumentFinish.enabled(theme)){
+            int tint=InstrumentFinish.wood(theme);float mix=.32f;
+            tone.postConcat(new ColorMatrix(new float[]{.68f,0,0,0,android.graphics.Color.red(tint)*mix,
+                0,.68f,0,0,android.graphics.Color.green(tint)*mix,0,0,.68f,0,android.graphics.Color.blue(tint)*mix,0,0,0,1,0}));
+            int metal=InstrumentFinish.metal(theme);
+            buttonInk.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(new float[]{
+                .80f,0,0,0,android.graphics.Color.red(metal)*.20f,0,.80f,0,0,android.graphics.Color.green(metal)*.20f,
+                0,0,.80f,0,android.graphics.Color.blue(metal)*.20f,0,0,0,1,0})));
+        }
         grainInk.setColorFilter(new ColorMatrixColorFilter(tone));
         grainInk.setAlpha(lacquer?65:charcoal?86:178);
     }

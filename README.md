@@ -151,3 +151,11 @@ Fondos del dial recompuestos sobre el eje de la aguja y tratados como impresione
 ### 1.85.0
 
 Escucha automática en primer plano en B-Tuner y Pitch Black (con permiso de micrófono). No hay interruptores de micrófono. Panel inferior temático con acceso de oído, referencia y tolerancia; en Pitch Black el acceso de oído sustituye al interruptor. Tonos armónicos más audibles, ataque suave y caída de 1.1 s; se respeta el volumen del sistema. El audio generado se excluye de la detección y el micrófono se libera al salir.
+
+### Ediciones activas (2026-11-29)
+
+Se mantienen y compilan habitualmente solo **Completa** y **RG DS**. Las ediciones específicas por tema quedan fuera del ciclo de entregas; sus configuraciones y los temas se conservan. `scripts/compilar-ediciones.ps1` genera únicamente las dos ediciones activas y prepara sus APK dentro de `build/` del repositorio.
+
+### 1.86.0
+
+Barra inferior alineada con las tarjetas, controles separados y sin contornos luminosos superpuestos. Indicaciones de escucha y objetivo en una fila compacta, con descripciones accesibles. Clavijeros, herrajes, teclas y batería adoptan acabados del tema y variantes acústicas/eléctricas; BLSC, Puebla FC y Dallas conservan su aspecto. Los cambios se comparten con RG DS, manteniendo el afinador en la pantalla superior y los controles en la táctil.

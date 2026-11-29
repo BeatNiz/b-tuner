@@ -60,9 +60,12 @@ final class DrumKitArt {
             solid(STEEL);disc(c,x+(float)Math.cos(angle)*(r-1),y+(float)Math.sin(angle)*(ry-1),1.7f,1.1f);
         }
     }
-    void draw(Canvas c,Appearance theme,boolean mirrored,int selected,boolean lit){
+    void draw(Canvas c,Appearance theme,boolean mirrored,int selected,boolean lit,boolean electronic){
         if(mirrored){c.translate(WIDTH,0);c.scale(-1,1);}
         int lacquer=Appearance.mix(theme.tile,theme.fill,.32f);
+        boolean custom=InstrumentFinish.enabled(theme.theme);
+        if(custom)lacquer=InstrumentFinish.wood(theme.theme);
+        int membrane=custom?(electronic?0xff272b30:Appearance.mix(0xffded8c9,InstrumentFinish.metal(theme.theme),.10)):theme.tile;
         solid(SHADOW);disc(c,205,154,153,17);
         stand(c,53,82,146);stand(c,347,25,106);
         // Kick shell seen along its axis, wooden hoops and a pedal on the player's side.
@@ -76,11 +79,11 @@ final class DrumKitArt {
         gradient(182,145,196,164,STEEL,EDGE);c.drawRoundRect(184,143,197,168,4,4,p);
         for(int y=148;y<=162;y+=3)rod(c,187,y,194,y,1,STEEL);
         cymbal(c,347,25,41);cymbal(c,53,88,33);cymbal(c,53,84,33);
-        stand(c,83,130,167);drum(c,83,127,45,27,10,STEEL,selected==3 && lit?theme.fill:theme.tile,selected==3?theme.fill:EDGE);
+        stand(c,83,130,167);drum(c,83,127,45,27,10,STEEL,selected==3 && lit?theme.fill:membrane,selected==3?theme.fill:EDGE);
         rod(c,285,135,279,170,3,STEEL);rod(c,352,133,358,164,3,STEEL);
         for(int i=2;i>=0;i--){
             boolean active=selected==i;
-            int skin=active && lit?theme.fill:theme.tile;
+            int skin=active && lit?theme.fill:membrane;
             drum(c,X[i],Y[i],i==0?59:54,i==0?31:29,i==0?21:15,lacquer,skin,active?theme.fill:EDGE);
         }
     }

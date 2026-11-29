@@ -359,5 +359,7 @@ final class UiStrings {
         IDS.put("Por octavas · Desliza arriba o abajo",R.string.ui_ba511ebc0979);
         IDS.put("Toca para ver 12 notas",R.string.ui_5fc09d3d988b);
         IDS.put("Ajustes",R.string.ui_4f2debbbf4fa);
+        IDS.put("GRAVE",R.string.ui_7951bf3d20dc);
+        IDS.put("AGUDO",R.string.ui_86a716bbc21a);
     }
 }

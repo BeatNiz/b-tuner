@@ -480,12 +480,26 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if(splitReadout)metrics.setLayoutParams(new LinearLayout.LayoutParams(metricWidth,-2));
         metrics.setOrientation(LinearLayout.VERTICAL);
         reading.setTypeface(Typeface.MONOSPACE);detail.setTypeface(Typeface.MONOSPACE);
-        guidance=meterLabel(face,15,accent,I18n.t("↑  AGUDO · Disminuye la tensión"),I18n.t("Comprueba el micrófono y pulsa Activar"),
-            pair!=null?I18n.t("Afina la primera cuerda · baja el tono"):"",
-            guidedListening?I18n.t("Apaga la cuerda anterior y toca ")+position(1)+" · Sol♯8":"");
-        guidance.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL); pad(guidance,8,5);
-        objective=meterLabel(face,13,MUTED,pair==null?"Objetivo  Sol♯8  ·  8888.88 Hz":"Orden 12 · 12 semitonos · Sol♯8 / Sol♯8");
-        objective.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL);
+        LinearLayout hints=row(face);pad(hints,6,2);
+        hints.setBackground(hardware(InstrumentHardware.Surface.WELL,palette.tile,8));
+        guidance=new TextView(this){
+            @Override public void setText(CharSequence text,TextView.BufferType type){
+                String full=text==null?"":text.toString(),shortText=full;
+                if(full.equals(I18n.t("Toca una sola nota")))shortText="♪  1";
+                else if(full.equals(I18n.t("Escuchando la nota…")))shortText="♪  …";
+                else if(full.equals(I18n.t("✓  AFINADO")))shortText="✓  "+I18n.t("Afinado");
+                else if(full.equals(I18n.t("↓  GRAVE · Aumenta la tensión")) || full.equals(I18n.t("↓  GRAVE · Sube el tono")))shortText="↗  "+I18n.t("GRAVE");
+                else if(full.equals(I18n.t("↑  AGUDO · Disminuye la tensión")) || full.equals(I18n.t("↑  AGUDO · Baja el tono")))shortText="↘  "+I18n.t("AGUDO");
+                setContentDescription(full);super.setText(shortText,type);
+            }
+        };
+        guidance.setTextSize(13);guidance.setTextColor(accent);guidance.setGravity(Gravity.CENTER_VERTICAL);
+        guidance.setMaxLines(2);guidance.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        guidance.setMinHeight(dp(32));hints.addView(guidance,new LinearLayout.LayoutParams(0,-2,1));
+        guidance.setOnLongClickListener(v->{notice(guidance.getContentDescription().toString());return true;});
+        objective=label(hints,"",13,MUTED);stretch(objective);objective.setSingleLine(true);
+        objective.setEllipsize(android.text.TextUtils.TruncateAt.END);objective.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
+        objective.setOnLongClickListener(v->{notice(objective.getContentDescription()==null?objective.getText().toString():objective.getContentDescription().toString());return true;});
         LinearLayout controlPane=upper==null?meterPane:page;
         // Retained only as an internal start action for existing guided flows; never attached to UI.
         action=new Button(this);action.setOnClickListener(v->ensureMicrophone(true));
@@ -585,7 +599,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         earPanel=new EarPanel();earPanel.show();
     }
     private void addPracticeDock(LinearLayout screen){
-        LinearLayout dock=column();screen.addView(dock,-1,-2);pad(dock,12,5);
+        LinearLayout dock=column();
+        LinearLayout.LayoutParams dockSize=new LinearLayout.LayoutParams(-1,-2);
+        int edge=dp(Math.max(12,(getResources().getConfiguration().screenWidthDp-1120)/2));
+        dockSize.setMargins(edge,dp(4),edge,dp(8));screen.addView(dock,dockSize);pad(dock,6,5);
         dock.setBackground(hardware(InstrumentHardware.Surface.PANEL,PANEL,12));
         View line=new View(this);line.setBackgroundColor(Appearance.mix(palette.border,accent,.35));dock.addView(line,-1,dp(1));
         LinearLayout tools=row(dock);
@@ -596,7 +613,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         referenceKey.setContentDescription(I18n.t("Referencia ")+noteName(69));referenceKey.setOnClickListener(v->editReference());
         Button toleranceKey=button(tools,centRange(tolerance),PANEL,accent);
         for(Button key:new Button[]{ear,referenceKey,toleranceKey}){
-            key.setLayoutParams(new LinearLayout.LayoutParams(0,-2,key==ear?1.3f:1));
+            LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(0,-2,key==ear?1.3f:1);
+            size.setMargins(dp(3),dp(4),dp(3),0);key.setLayoutParams(size);
+            key.setBackground(feedback(palette.tile,8));
             key.setMinWidth(0);key.setTextSize(14);pad(key,4,0);
         }
         toleranceKey.setContentDescription(I18n.t("Ajustes avanzados"));toleranceKey.setOnClickListener(v->openAdvanced());
@@ -720,7 +739,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             board=new FrameLayout(MainActivity.this);
             board.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
             setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-            board.setBackgroundColor(0xff202024);
+            board.setBackgroundColor(InstrumentFinish.enabled(theme)?InstrumentFinish.wood(theme):0xff202024);
             addView(board,new HorizontalScrollView.LayoutParams(52*whiteWidth,dp(keyHeight)));
             parent.addView(this,-1,dp(keyHeight+6));
             for(int layer=0;layer<2;layer++){
@@ -774,6 +793,12 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             boolean black=raised(midi),lit=midi==sounding,goal=midi==chosen;
             int top=lit?palette.fill:black?0xff15171a:0xfff4f0e7;
             int bottom=lit?Appearance.mix(top,accent,.22):black?0xff404246:0xffd6d0c3;
+            if(!lit && InstrumentFinish.enabled(theme)){
+                boolean digital=instrument().variants[variant].contains("Digital") || instrument().variants[variant].contains("Eléctric");
+                int tint=black?InstrumentFinish.wood(theme):InstrumentFinish.metal(theme);
+                top=Appearance.mix(top,tint,black?.42:digital?.06:.14);
+                bottom=Appearance.mix(bottom,tint,black?.34:.16);
+            }
             GradientDrawable surface=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{top,bottom});
             surface.setCornerRadius(dp(3));surface.setStroke(dp(goal?3:1),goal?accent:black?0xff101214:0xffa09b91);
             key.setSelected(goal);key.setActivated(lit);key.setBackground(surface);
@@ -827,12 +852,15 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             for(int i=0;i<getChildCount();i++)if(getChildAt(i).isSelected())active=i;
             c.save();
             c.scale(getWidth()/(float)DrumKitArt.WIDTH,getHeight()/(float)DrumKitArt.HEIGHT);
-            art.draw(c,palette,leftHanded,active,active>=0 && getChildAt(active).isActivated());
+            art.draw(c,palette,leftHanded,active,active>=0 && getChildAt(active).isActivated(),instrument().variants[variant].contains("Electrónica"));
             c.restore();
         }
         void style(TextView pad,boolean active,boolean lit){
             pad.setSelected(active);pad.setActivated(lit);
-            pad.setTextColor(lit?palette.onFill:INK);
+            int ink=INK;
+            if(InstrumentFinish.enabled(theme) && indexOfChild(pad)>=0 && indexOfChild(pad)<4)
+                ink=instrument().variants[variant].contains("Electrónica")?0xfff4f0e7:0xff272b30;
+            pad.setTextColor(lit?palette.onFill:ink);
             invalidate();
         }
     }
@@ -1980,7 +2008,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void updateStage(){
         if(pb!=null)pb.micState();
         if(stage!=null)stage.update(note.getText(),reading.getText(),detail.getText(),status.getText(),
-                guidance.getText(),listening,tracker.stable(),locked,meter.target());
+                guidance.getContentDescription(),listening,tracker.stable(),locked,meter.target());
     }
     private void advanced(LinearLayout parent,PegLayout pegs){
         LinearLayout c=card(parent);
@@ -2499,6 +2527,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             refresh();
         }
     }
+    private void showObjective(int midi){
+        objective.setText("◎  "+noteName(midi));
+        objective.setContentDescription(targetText(midi));
+    }
     private String targetText(int midi){
         return String.format(Locale.getDefault(),I18n.t("Objetivo  %s  ·  %.2f Hz"),noteName(midi),PitchTracker.frequency(midi,reference));
     }
@@ -2580,7 +2612,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         guidance.setText(!listening?"":guidedListening?
             (waitForRelease?I18n.t("Apaga la cuerda anterior y toca "):I18n.t("Toca "))+position(target)+" · "+noteName(profile().notes[target-1]):I18n.t("Toca una sola nota"));
         objective.setVisibility(listening?View.VISIBLE:View.GONE);
-        objective.setText(target==0?I18n.t("Objetivo automático"):targetText(profile().notes[target-1]));
+        if(target==0){objective.setText("◎  "+I18n.t("Auto"));objective.setContentDescription(I18n.t("Objetivo automático"));}
+        else showObjective(profile().notes[target-1]);
     }
     private void showFeedback(String message){
         guidance.setVisibility(View.VISIBLE);guidance.setText(message);
@@ -2596,6 +2629,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         boolean inTune=settled && Math.abs(cents)<=tolerance;
         String interval=pair.semitones==0?I18n.t("Unísono"):Math.abs(pair.semitones)==12?I18n.t("Octava"):pair.semitones+I18n.t(" semitonos");
         objective.setVisibility(View.VISIBLE);
+        objective.setContentDescription(null);
         objective.setText(courseLabel(index+1)+" · "+interval+" · "+noteName(notes[pair.first])+" / "+noteName(notes[pair.first+1]));
         note.setText(noteName(hz>0?PitchTracker.detected(hz,reference):notes[index]));
         reading.setText(hz>0?String.format(Locale.getDefault(),"%.2f Hz",hz):"");
@@ -2669,7 +2703,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 while(profile().notes[index]!=held)index++;
                 highlight(index,0);
                 lastGoal=held;
-                objective.setText(targetText(held));
+                showObjective(held);
                 guidance.setTextColor(MUTED);
                 guidance.setText(autoStrings.ambiguous()?
                     (isDrums()?I18n.t("Toca en el set el tambor que vas a afinar"):headstock==null?I18n.t("Elige la nota que vas a afinar"):I18n.t("Elige la cuerda en el clavijero")):
@@ -2729,7 +2763,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         guidance.setText(!stable?I18n.t("Escuchando la nota…"):inTune?I18n.t("✓  AFINADO"):cents<0?
             (strings?I18n.t("↓  GRAVE · Aumenta la tensión"):I18n.t("↓  GRAVE · Sube el tono")):
             (strings?I18n.t("↑  AGUDO · Disminuye la tensión"):I18n.t("↑  AGUDO · Baja el tono")));
-        objective.setText(targetText(goal)); setDeviation(cents);
+        showObjective(goal); setDeviation(cents);
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results) {
         super.onRequestPermissionsResult(code,permissions,results);

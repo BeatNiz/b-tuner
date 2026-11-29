@@ -10,6 +10,7 @@ public final class AutoListeningProbe extends Instrumentation {
     MainActivity activity;
     Object field(Object object,String name){try{Field f=object.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(object);}catch(Exception e){throw new RuntimeException(e);}}
     Object call(Object object,String name,Class<?>[] types,Object...args){try{Method m=object.getClass().getDeclaredMethod(name,types);m.setAccessible(true);return m.invoke(object,args);}catch(Exception e){throw new RuntimeException(e);}}
+    void set(String name,Object value){try{Field f=MainActivity.class.getDeclaredField(name);f.setAccessible(true);f.set(activity,value);}catch(Exception e){throw new RuntimeException(e);}}
     void check(boolean value,String message){if(!value)throw new AssertionError(message);}
     void shot(String name)throws Exception{Bitmap b=getUiAutomation().takeScreenshot();try(FileOutputStream out=new FileOutputStream(new File(getTargetContext().getExternalFilesDir(null),name+".png"))){b.compress(Bitmap.CompressFormat.PNG,100,out);}finally{b.recycle();}}
     @Override public void onCreate(Bundle args){super.onCreate(args);start();}
@@ -20,6 +21,13 @@ public final class AutoListeningProbe extends Instrumentation {
         runOnMainSync(()->{check((boolean)field(activity,"listening"),"automatic mic missing");check(((android.view.View)field(activity,"action")).getParent()==null,"mic button attached");});
         runOnMainSync(()->{android.view.View page=(android.view.View)field(activity,"page");check(page.getHeight()<=((android.view.View)page.getParent()).getHeight()+1,"home needs scrolling");});
         shot("automatic-home");
+        Appearance.Theme[] finishes={Appearance.Theme.GRAFITO,Appearance.Theme.ASTRO_SKULL,Appearance.Theme.EL_CENTAURO,Appearance.Theme.ALBEDO,Appearance.Theme.DALLAS};
+        int[] families={0,0,3,8,0};
+        for(int i=0;i<finishes.length;i++){
+            final int sample=i;
+            runOnMainSync(()->{set("theme",finishes[sample]);set("family",families[sample]);set("variant",sample==0?1:0);set("day",sample==3);call(activity,"render",new Class<?>[]{});});
+            waitForIdleSync();Thread.sleep(180);shot("finish-"+finishes[i].name());
+        }
         runOnMainSync(()->call(activity,"openEar",new Class<?>[]{}));waitForIdleSync();shot("automatic-ear");
         runOnMainSync(()->{call(activity,"playTone",new Class<?>[]{int.class,boolean.class},69,false);check(field(activity,"tone")!=null,"tone failed");});Thread.sleep(1500);
         runOnMainSync(()->{Object ear=field(activity,"earPanel");((Dialog)field(ear,"window")).dismiss();call(activity,"openPitchBlack",new Class<?>[]{Bundle.class},new Bundle());});waitForIdleSync();

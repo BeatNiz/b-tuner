@@ -356,4 +356,6 @@
     <string name="ui_ba511ebc0979" formatted="false">"По октавам · Проводите вверх или вниз"</string>
     <string name="ui_5fc09d3d988b" formatted="false">"Нажмите для 12 нот"</string>
     <string name="ui_4f2debbbf4fa" formatted="false">"Настройки"</string>
+    <string name="ui_7951bf3d20dc" formatted="false">"НИЖЕ"</string>
+    <string name="ui_86a716bbc21a" formatted="false">"ВЫШЕ"</string>
 </resources>

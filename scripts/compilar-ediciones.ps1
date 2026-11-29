@@ -8,18 +8,12 @@ $repo = Split-Path $PSScriptRoot -Parent
 $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
 $signer = Join-Path $sdk "build-tools\$BuildToolsVersion\apksigner.bat"
 $expectedCertificate = '9df32dadfae2c321cabf23db2153e2a2d3e638506ce439ab283c465e5042de8a'
-$stage = Join-Path ([IO.Path]::GetTempPath()) ('btuner-release-' + [guid]::NewGuid())
+$stage = Join-Path $repo ('build\release-stage-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $stage | Out-Null
+# Active editions; theme-specific configurations remain available for future use.
 $editions = @(
     @{ Key=''; Folder=''; Label='Completa' },
-    @{ Key='cyc'; Folder='CyC'; Label='CyC' },
-    @{ Key='elcentauro'; Folder='El Centauro'; Label='El-Centauro' },
-    @{ Key='blsc'; Folder='BLSC'; Label='BLSC' },
-    @{ Key='dallas'; Folder='Dallas'; Label='Dallas' },
-    @{ Key='pinkfloyd'; Folder='Pink Floyd'; Label='Pink-Floyd' },
-    @{ Key='puebla'; Folder='Puebla FC'; Label='Puebla-FC' },
-    @{ Key='rgds'; Folder='RG DS'; Label='RG-DS' },
-    @{ Key='albedo'; Folder='Albedo'; Label='Albedo' }
+    @{ Key='rgds'; Folder='RG DS'; Label='RG-DS' }
 )
 $built = @()
 $version = $null
