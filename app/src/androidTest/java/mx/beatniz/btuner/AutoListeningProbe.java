@@ -1,0 +1,32 @@
+package mx.beatniz.btuner;
+import android.app.*;
+import android.content.Intent;
+import android.os.Bundle;
+import android.graphics.Bitmap;
+import java.io.*;
+import java.lang.reflect.*;
+
+public final class AutoListeningProbe extends Instrumentation {
+    MainActivity activity;
+    Object field(Object object,String name){try{Field f=object.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(object);}catch(Exception e){throw new RuntimeException(e);}}
+    Object call(Object object,String name,Class<?>[] types,Object...args){try{Method m=object.getClass().getDeclaredMethod(name,types);m.setAccessible(true);return m.invoke(object,args);}catch(Exception e){throw new RuntimeException(e);}}
+    void check(boolean value,String message){if(!value)throw new AssertionError(message);}
+    void shot(String name)throws Exception{Bitmap b=getUiAutomation().takeScreenshot();try(FileOutputStream out=new FileOutputStream(new File(getTargetContext().getExternalFilesDir(null),name+".png"))){b.compress(Bitmap.CompressFormat.PNG,100,out);}finally{b.recycle();}}
+    @Override public void onCreate(Bundle args){super.onCreate(args);start();}
+    @Override public void onStart(){Bundle result=new Bundle();try{
+        check(getTargetContext().getPackageName().endsWith(".animationqa"),"isolated app required");
+        getTargetContext().getSharedPreferences("selection",0).edit().putBoolean("lastModePitchBlack",false).commit();
+        activity=(MainActivity)startActivitySync(MainActivity.themedTaskIntent(getTargetContext()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));waitForIdleSync();Thread.sleep(500);
+        runOnMainSync(()->{check((boolean)field(activity,"listening"),"automatic mic missing");check(((android.view.View)field(activity,"action")).getParent()==null,"mic button attached");});
+        runOnMainSync(()->{android.view.View page=(android.view.View)field(activity,"page");check(page.getHeight()<=((android.view.View)page.getParent()).getHeight()+1,"home needs scrolling");});
+        shot("automatic-home");
+        runOnMainSync(()->call(activity,"openEar",new Class<?>[]{}));waitForIdleSync();shot("automatic-ear");
+        runOnMainSync(()->{call(activity,"playTone",new Class<?>[]{int.class,boolean.class},69,false);check(field(activity,"tone")!=null,"tone failed");});Thread.sleep(1500);
+        runOnMainSync(()->{Object ear=field(activity,"earPanel");((Dialog)field(ear,"window")).dismiss();call(activity,"openPitchBlack",new Class<?>[]{Bundle.class},new Bundle());});waitForIdleSync();
+        runOnMainSync(()->{check((boolean)field(activity,"listening"),"PB mic stopped");Object pb=field(activity,"pb");check(((android.widget.Button)field(pb,"micKey")).getText().toString().equals(I18n.t("De oído")),"PB action incorrect");});shot("automatic-pb");
+        runOnMainSync(()->{((Dialog)field(field(activity,"pb"),"window")).dismiss();activity.finish();});waitForIdleSync();
+        Thread.sleep(1000);waitForIdleSync();
+        runOnMainSync(()->check(!(boolean)field(activity,"listening"),"mic survived close"));
+        result.putString("stream","PASS: automatic mic, no attached mic toggle, ear playback, PB ear button, microphone released on close.\n");finish(Activity.RESULT_OK,result);
+    }catch(Throwable e){result.putString("stream",android.util.Log.getStackTraceString(e));finish(Activity.RESULT_CANCELED,result);}}
+}

@@ -147,3 +147,7 @@ El afinador principal aprovecha la altura disponible tras medir los controles y 
 ### 1.84.0
 
 Fondos del dial recompuestos sobre el eje de la aguja y tratados como impresiones sobre esmalte. Astro Skull usa un cráneo espacial frontal sin luna flotante; BLSC recupera el cantante masculino con corazón y abrigo azul. Dallas y Puebla quedan centrados, Grafito reduce el diapasón y Bosque armoniza su ícono con verdes salvia. Se conserva la composición de El Centauro.
+
+### 1.85.0
+
+Escucha automática en primer plano en B-Tuner y Pitch Black (con permiso de micrófono). No hay interruptores de micrófono. Panel inferior temático con acceso de oído, referencia y tolerancia; en Pitch Black el acceso de oído sustituye al interruptor. Tonos armónicos más audibles, ataque suave y caída de 1.1 s; se respeta el volumen del sistema. El audio generado se excluye de la detección y el micrófono se libera al salir.

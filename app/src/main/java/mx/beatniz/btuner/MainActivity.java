@@ -487,27 +487,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         objective=meterLabel(face,13,MUTED,pair==null?"Objetivo  Sol♯8  ·  8888.88 Hz":"Orden 12 · 12 semitonos · Sol♯8 / Sol♯8");
         objective.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL);
         LinearLayout controlPane=upper==null?meterPane:page;
-        space(controlPane,upper==null?8:2);
-        boolean inlineAudio=paneWidthDp()>=Math.max(255,175*fontScale);
-        LinearLayout controls=inlineAudio?row(controlPane):controlPane;
-        action=button(controls,"",palette.fill,palette.onFill);
-        if(inlineAudio)stretch(action);
-        action.setOnClickListener(v -> {
-            if(listening) stopListening();
-            else if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) startListening();
-            else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},1);
-        });
-        if(inlineAudio)controls.addView(new View(this),dp(6),1);else space(controlPane,6);
-        Button ear=button(controls,"",PANEL,INK);
-        if(inlineAudio)stretch(ear);
-        buttonIcon(ear,shortAudioLabels()?I18n.t("De oído"):I18n.t("Afinar de oído"),R.drawable.ic_ear,accent);
-        ear.setContentDescription(I18n.t("Afinar de oído"));
-        ear.setOnClickListener(v -> {
-            if(guidedListening)round.interrupt();
-            if(pair!=null){pair.interrupt();tracker.reset();}
-            earPanel=new EarPanel();
-            earPanel.show();
-        });
+        // Retained only as an internal start action for existing guided flows; never attached to UI.
+        action=new Button(this);action.setOnClickListener(v->ensureMicrophone(true));
         if(instrumentPane==page)space(page,8);
         LinearLayout bank=card(instrumentPane);
         int count=profile().notes.length;
@@ -590,10 +571,46 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             }
             appearancePanel.addDock(screen);
         }
+        if(appearancePanel==null)addPracticeDock(screen);
+        status.setOnClickListener(v->ensureMicrophone(true));
         if(priorScroll>0)scroll.post(()->scroll.scrollTo(0,priorScroll));
         if(advancedWindow!=null)refreshAdvanced();
         if(pb!=null && pb.window.isShowing())pb.select(pb.tab);
         updateScreenAwake();
+    }
+    private void openEar(){
+        if(earPanel!=null)return;
+        if(guidedListening)round.interrupt();
+        if(pair!=null){pair.interrupt();tracker.reset();}
+        earPanel=new EarPanel();earPanel.show();
+    }
+    private void addPracticeDock(LinearLayout screen){
+        LinearLayout dock=column();screen.addView(dock,-1,-2);pad(dock,12,5);
+        dock.setBackground(hardware(InstrumentHardware.Surface.PANEL,PANEL,12));
+        View line=new View(this);line.setBackgroundColor(Appearance.mix(palette.border,accent,.35));dock.addView(line,-1,dp(1));
+        LinearLayout tools=row(dock);
+        Button ear=button(tools,I18n.t("Afinar de oído"),palette.tile,INK);stretch(ear);
+        buttonIcon(ear,I18n.t("De oído"),theme.toneIcon,headerLight());
+        ear.setContentDescription(I18n.t("Afinar de oído"));ear.setOnClickListener(v->openEar());
+        Button referenceKey=button(tools,reference+" Hz",PANEL,accent);
+        referenceKey.setContentDescription(I18n.t("Referencia ")+noteName(69));referenceKey.setOnClickListener(v->editReference());
+        Button toleranceKey=button(tools,centRange(tolerance),PANEL,accent);
+        for(Button key:new Button[]{ear,referenceKey,toleranceKey}){
+            key.setLayoutParams(new LinearLayout.LayoutParams(0,-2,key==ear?1.3f:1));
+            key.setMinWidth(0);key.setTextSize(14);pad(key,4,0);
+        }
+        toleranceKey.setContentDescription(I18n.t("Ajustes avanzados"));toleranceKey.setOnClickListener(v->openAdvanced());
+    }
+    private void ensureMicrophone(boolean explicit){
+        if(!visible)return;
+        if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED){startListening();return;}
+        if(!prefs.getBoolean("micPermissionAsked",false) || (explicit && shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO))){
+            prefs.edit().putBoolean("micPermissionAsked",true).apply();
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},1);
+        }else if(explicit){
+            startActivity(new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.parse("package:"+getPackageName())));
+        }else{status.setText(I18n.t("Sin permiso"));showFeedback(I18n.t("Habilita el micrófono en Ajustes"));}
     }
     // Measure wrapping at the actual width and font scale, independently of the incoming pitch.
     private TextView meterLabel(LinearLayout parent,int sp,int color,String... samples){
@@ -1686,8 +1703,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             value.setGravity(Gravity.CENTER);value.setSingleLine(true);
             footer.setBackground(hardware(InstrumentHardware.Surface.PANEL,PANEL,14));pad(footer,4,5);
             LinearLayout actions=row(footer);
-            micKey=button(actions,I18n.t("Activar micrófono"),palette.fill,palette.onFill);stretch(micKey);
-            micKey.setOnClickListener(v->action.performClick());
+            micKey=button(actions,I18n.t("De oído"),palette.fill,palette.onFill);stretch(micKey);
+            micKey.setOnClickListener(v->openEar());
             Button close=button(actions,"B-Tuner",PANEL,INK);stretch(close);
             close.setContentDescription(I18n.t("Volver a B-Tuner"));
             close.setOnClickListener(v->{prefs.edit().putBoolean("lastModePitchBlack",false).apply();window.dismiss();});
@@ -1722,7 +1739,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 if(albedoConfirmation!=null)albedoConfirmation.stop();
                 pb=null;mic.setSpectrumReference(0);round.interrupt();highlighted=-2;refreshRound();
                 updateMicTarget(stringInstrument);
-                if(listening && !originalMic)stopListening();else resetFace();
+                resetFace();
                 if(visible && upper!=null)render();
             });
             window.show();window.getWindow().setLayout(-1,-1);
@@ -1887,9 +1904,9 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             strings.stringState(state);
         }
         void micState(){
-            micKey.setText(listening?I18n.t("Pausar micrófono"):I18n.t("Activar micrófono"));
-            footerIcon(micKey,listening?R.drawable.ic_pause:R.drawable.ic_mic,palette.onFill);
-            micKey.setSelected(listening);
+            micKey.setText(I18n.t("De oído"));
+            footerIcon(micKey,theme.toneIcon,palette.onFill);
+            value.setOnClickListener(v->ensureMicrophone(true));
             int flag=android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
             window.getWindow().setFlags(listening?flag:0,flag);
             if(!listening){
@@ -2091,20 +2108,12 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if(playTone(midi,false) && piano!=null)piano.mark(midi,target>0?target+20:-1);
     }
 
-    private static final int REFERENCE_TONE_MS=500;
+    private static final int REFERENCE_TONE_MS=1100;
 
     private boolean playTone(int midi,boolean continuous){
         double hz=PitchTracker.frequency(midi,reference);
         int rate=44100;
-        // Fit whole cycles into the sustained buffer so the loop joins at zero.
-        int cycles=(int)Math.round(hz);
-        int frames=continuous?(int)Math.round(rate*cycles/hz):rate*REFERENCE_TONE_MS/1000;
-        short[] data=new short[frames];
-        for(int i=0;i<frames;i++){
-            double phase=continuous?2*Math.PI*cycles*i/frames:2*Math.PI*hz*i/rate;
-            double envelope=continuous?1:Math.min(1,Math.min(i,frames-1-i)/350.0);
-            data[i]=(short)(6500*envelope*Math.sin(phase));
-        }
+        short[] data=ReferenceTone.render(hz,rate,REFERENCE_TONE_MS,continuous);
         return playSamples(data,rate,continuous);
     }
 
@@ -2137,7 +2146,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 frames*2,android.media.AudioTrack.MODE_STATIC);
             tone=track;
             if(track.write(data,0,frames)==frames && (!continuous || track.setLoopPoints(0,frames,-1)==android.media.AudioTrack.SUCCESS)){
-                track.play();
+                track.setVolume(1f);track.play();
                 toneEnds=continuous?Long.MAX_VALUE:android.os.SystemClock.elapsedRealtime()+releaseAfter;
                 updateScreenAwake();
                 if(!continuous)audioTimer.postDelayed(()->{if(tone==track)stopTone();},releaseAfter);
@@ -2616,7 +2625,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         mic.setSensitivity(sensitivity);resumeMic=false;listening=true; updateScreenAwake(); resetFace(); mic.start(this);
     }
     private void stopListening() { mic.stop(); listening=false; updateScreenAwake(); resetFace(); }
-    @Override public void failed() { stopListening(); status.setText(I18n.t("Sin entrada")); showFeedback(I18n.t("Comprueba el micrófono y pulsa Activar"));updateStage(); }
+    @Override public void failed() { stopListening(); status.setText(I18n.t("Sin entrada")); showFeedback(I18n.t("Sin entrada"));updateStage(); }
     @Override public void pitch(double hz,double rms) {
         if(pb!=null){pb.pitch(hz,rms);return;}
         updatePitch(hz,rms);updateStage();
@@ -2687,7 +2696,6 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 int next=round.confirmed.nextClearBit(0);
                 if(next>=profile().notes.length){
                     guidedListening=false;
-                    stopListening();
                     render();
                     showFeedback(I18n.t("✓ Ronda completa"));
                 }else{
@@ -2762,7 +2770,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             displays.registerDisplayListener(displayListener,null);syncUpper();if(upper==null)render();
         }
         updateScreenAwake();
-        if(resumeMic && checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)startListening();
+        ensureMicrophone(false);
     }
     @Override protected void onStop() { visible=false;if(displays!=null){displays.unregisterDisplayListener(displayListener);displays=null;closeUpper();}if(cymbalWindow!=null)cymbalWindow.dismiss();resumeMic=listening || resumeMic;if(earPanel!=null){earPanel.stop();earPanel.window.dismiss();}stopTone(); stopListening(); super.onStop(); }
     @Override protected void onDestroy() { if(advancedWindow!=null)advancedWindow.dismiss();if(pb!=null)pb.window.dismiss();if(stage!=null)stage.dismiss();audioTimer.removeCallbacksAndMessages(null);mic.close(); super.onDestroy(); }

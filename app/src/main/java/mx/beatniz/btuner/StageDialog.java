@@ -44,7 +44,7 @@ final class StageDialog extends Dialog {
         offset.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         controls=new LinearLayout(getContext());
         body.addView(controls,-1,-2);
-        mic=button(I18n.t("Activar micrófono"));mic.setOnClickListener(v->toggleMic.run());
+        mic=new Button(getContext());
         button(I18n.t("Salir del escenario")).setOnClickListener(v->dismiss());
         body.setFocusable(true);showControls(true);
         body.setOnClickListener(v->showControls(!chrome));

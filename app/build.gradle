@@ -10,8 +10,8 @@ android {
         applicationId 'mx.beatniz.btuner'
         minSdk 23
         targetSdk 36
-        versionCode 97
-        versionName '1.84.0'
+        versionCode 98
+        versionName '1.85.0'
     }
     if (System.getenv('BTUNER_KEYSTORE')) {
         signingConfigs {
@@ -35,5 +35,5 @@ apply from: 'ediciones.gradle'
 // Opt-in, isolated device probe; never changes the installed production application's data.
 if (providers.gradleProperty('animationQa').isPresent()) {
     android.buildTypes.debug.applicationIdSuffix = '.animationqa'
-    android.defaultConfig.testInstrumentationRunner = 'mx.beatniz.btuner.AlbedoAnimationProbe'
+    android.defaultConfig.testInstrumentationRunner = providers.gradleProperty('qaRunner').getOrElse('mx.beatniz.btuner.AlbedoAnimationProbe')
 }
