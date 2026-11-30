@@ -79,4 +79,11 @@
     <style name="Launch_albedo_day" parent="Launch_albedo">
         <item name="android:windowSplashScreenBackground">#EEE9DF</item>
     </style>
+    <style name="Launch_cruz_azul" parent="AppLaunch">
+        <item name="android:windowSplashScreenBackground">#07152E</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/launcher_cruz_azul</item>
+    </style>
+    <style name="Launch_cruz_azul_day" parent="Launch_cruz_azul">
+        <item name="android:windowSplashScreenBackground">#EAF0F8</item>
+    </style>
 </resources>

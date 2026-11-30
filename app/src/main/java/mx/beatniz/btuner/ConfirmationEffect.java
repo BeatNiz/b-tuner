@@ -51,6 +51,12 @@ final class ConfirmationEffect {
                 stroke(palette.lampColor,(int)(alpha*.6f),1.5f);
                 for(int side=-1;side<=1;side+=2)c.drawArc(side*17-12,-16,side*17+12,18,side<0?110:-110,150,false,paint);
                 break;
+            case CRUZ_AZUL:
+                c.translate(-12*entry,-16*arc);size*=1+.10f*arc;
+                stroke(0xffe7f2ff,(int)(alpha*arc),2);
+                c.drawArc(-28,-28,28,28,-90+t*180,110,false,paint);
+                stroke(0xffd34c5b,(int)(alpha*arc),1.4f);
+                c.drawArc(-31,-31,31,31,90+t*180,70,false,paint);break;
             case PUEBLA:
                 float bounce=Math.abs((float)Math.sin(2*Math.PI*t));
                 c.translate(-14*(1-t),6-27*bounce*(1-.45f*t));

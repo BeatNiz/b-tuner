@@ -45,6 +45,7 @@ final class AnalogDial {
             case CENTAUROS_Y_CAUDILLOS: trim=0xffd5ad70;break;
             case LOCOMOTION_LADTH: trim=0xffb29860;break;
             case PINK_FLOYD: trim=0xffb6b8a8;break;
+            case CRUZ_AZUL: trim=0xffb1c9e5;break;
             case PUEBLA: trim=0xff8ac9e5;break;
             case DALLAS: trim=0xffaebecb;break;
             default: trim=0xffbbaa83;
@@ -119,6 +120,10 @@ final class AnalogDial {
                 collar.moveTo(0,-29);collar.lineTo(5,-17);collar.lineTo(-5,-17);collar.close();
                 incisions.moveTo(0,-26);incisions.lineTo(1,-20);incisions.lineTo(-3,-18);
                 incisions.moveTo(1,-20);incisions.lineTo(3,-18);break;
+            case CRUZ_AZUL:
+                collar.addRoundRect(-4,-29,4,-15,2,2,Path.Direction.CW);
+                incisions.moveTo(-2.5f,-22);incisions.lineTo(2.5f,-22);
+                incisions.moveTo(0,-25);incisions.lineTo(0,-19);break;
             case PUEBLA:
                 collar.moveTo(-3,-27);collar.lineTo(3,-27);collar.lineTo(3,-20);collar.lineTo(0,-16);collar.lineTo(-3,-20);collar.close();
                 incisions.moveTo(-2.5f,-20);incisions.lineTo(2.5f,-25);break;
@@ -167,6 +172,10 @@ final class AnalogDial {
                 case LOCOMOTION_LADTH:
                     mark.moveTo(14,43);mark.cubicTo(25,46,22,18,35,19);mark.cubicTo(48,16,46,32,37,31);
                     mark.cubicTo(30,30,34,23,38,25);mark.moveTo(20,46);mark.quadTo(30,47,38,37);break;
+                case CRUZ_AZUL:
+                    mark.addCircle(32,30,12,Path.Direction.CW);
+                    mark.moveTo(25,30);mark.lineTo(39,30);mark.moveTo(32,23);mark.lineTo(32,37);
+                    mark.moveTo(18,48);mark.lineTo(46,48);break;
                 case PUEBLA:
                     for(int i=0;i<3;i++){mark.moveTo(18+i*5,44);mark.lineTo(37+i*5,23);}break;
                 case DALLAS:

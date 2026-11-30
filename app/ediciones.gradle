@@ -18,7 +18,7 @@ def initial = edition ? edition[1] : 'BOSQUE'
 def themePrefixes = [
     EL_CENTAURO: ['centauro'], EL_BOHEMIO: ['bohemio', 'blsc'],
     CENTAUROS_Y_CAUDILLOS: ['cyc'], LOCOMOTION_LADTH: ['ladth'],
-    DALLAS: ['dallas'], PINK_FLOYD: ['prism'], PUEBLA: ['puebla'], ALBEDO: ['albedo']
+    DALLAS: ['dallas'], PINK_FLOYD: ['prism'], PUEBLA: ['puebla'], ALBEDO: ['albedo'], CRUZ_AZUL: ['cruz_azul']
 ]
 android.defaultConfig {
     if (edition || dualScreen) applicationIdSuffix ".${key}"

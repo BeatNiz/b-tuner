@@ -27,7 +27,7 @@ final class ThemeButtonFace extends Drawable {
                 outline.quadTo(30,37,20,39);outline.quadTo(10,37,2,30);outline.lineTo(1,9);outline.quadTo(1,1,8,1);break;
             case EL_BOHEMIO:case LOCOMOTION_LADTH:
                 outline.addRoundRect(1,1,39,39,12,12,Path.Direction.CW);break;
-            case DALLAS:case PUEBLA:
+            case DALLAS:case PUEBLA:case CRUZ_AZUL:
                 outline.moveTo(6,1);outline.lineTo(34,1);outline.quadTo(39,1,39,6);outline.lineTo(39,31);
                 outline.quadTo(30,37,20,39);outline.quadTo(10,37,1,31);outline.lineTo(1,6);outline.quadTo(1,1,6,1);break;
             default:outline.addRoundRect(1,1,39,39,palette.theme==Appearance.Theme.PINK_FLOYD?5:9,palette.theme==Appearance.Theme.PINK_FLOYD?5:9,Path.Direction.CW);
@@ -47,6 +47,7 @@ final class ThemeButtonFace extends Drawable {
         else if(palette.theme==Appearance.Theme.ASTRO_SKULL){c.drawLine(5,8,9,4,p);c.drawLine(31,36,35,32,p);}
         else if(palette.theme==Appearance.Theme.EL_CENTAURO){c.drawArc(6,26,34,37,20,140,false,p);}
         else if(palette.theme==Appearance.Theme.EL_BOHEMIO){c.drawArc(5,25,35,38,20,140,false,p);}
+        else if(palette.theme==Appearance.Theme.CRUZ_AZUL){c.drawLine(16,34,24,34,p);c.drawLine(20,30,20,38,p);}
         else if(palette.theme==Appearance.Theme.PUEBLA){c.drawLine(29,4,35,10,p);c.drawLine(5,30,11,36,p);}
         else if(palette.theme==Appearance.Theme.LOCOMOTION_LADTH){c.drawArc(4,29,12,36,0,260,false,p);c.drawArc(28,29,36,36,-80,260,false,p);}
         else if(palette.theme==Appearance.Theme.PINK_FLOYD){c.drawLine(14,35,20,31,p);c.drawLine(20,31,26,35,p);}

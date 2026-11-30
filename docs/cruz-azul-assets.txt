@@ -1,0 +1,6 @@
+Cruz Azul FC — B-Tuner 1.87.0
+Diseño inspirado en la identidad azul, blanca y roja del club.
+Referencia visual consultada: https://www.tudn.com/futbol/liga-mx/cruz-azul-dio-a-conocer-oficialmente-su-nuevo-y-polemico-escudo
+Los assets son dibujos vectoriales originales para este tema; no se descargaron fotos ni escudos ni se reproducen patrocinios, títulos o estrellas de campeonato.
+Púa esmaltada, medallón del dial, monocromo Android, controles y sello: tools/generate_cruz_azul_assets.py.
+El relieve se integra con AnalogAsset y DialArtwork; la luz y el contraste se calculan desde Appearance.

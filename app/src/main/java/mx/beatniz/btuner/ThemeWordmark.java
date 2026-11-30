@@ -28,6 +28,7 @@ final class ThemeWordmark extends View {
             case LOCOMOTION_LADTH:family="serif";style=Typeface.BOLD_ITALIC;skew=-.08f;break;
             case CENTAUROS_Y_CAUDILLOS:spacing=.04f;break;
             case DALLAS:style=Typeface.BOLD_ITALIC;break;
+            case CRUZ_AZUL:family="sans-serif-black";spacing=.015f;break;
             case PUEBLA:style=Typeface.BOLD_ITALIC;spacing=.025f;break;
             case PINK_FLOYD:family="sans-serif-thin";style=Typeface.NORMAL;spacing=.065f;break;
         }

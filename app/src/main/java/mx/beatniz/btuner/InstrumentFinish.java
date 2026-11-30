@@ -14,6 +14,7 @@ final class InstrumentFinish {
             case CENTAUROS_Y_CAUDILLOS:return 0xff856348; // aged saddle brown
             case LOCOMOTION_LADTH:return 0xff56412d; // smoked bronze
             case PINK_FLOYD:return 0xff253b3f; // petrol lacquer
+            case CRUZ_AZUL:return 0xff193d76; // cobalt lacquer
             case ALBEDO:return 0xff302c37; // ebony violet
             default:return 0xff68503a;
         }

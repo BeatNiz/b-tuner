@@ -43,6 +43,10 @@ final class Appearance {
             R.drawable.puebla_favorite,R.drawable.puebla_reference,R.drawable.puebla_controls,
             0xff091d30,0xff102e48,0xff19435e,0xff5287a4,
             0xffe7f0f6,0xfffafcfe,0xffdfedf5,0xff7396ab),
+        CRUZ_AZUL("Cruz Azul FC",R.drawable.brand_cruz_azul,DialArtwork.CEMENTO,0,R.mipmap.launcher_cruz_azul,R.style.Launch_cruz_azul,R.style.Launch_cruz_azul_day,
+            R.drawable.cruz_azul_favorite,R.drawable.cruz_azul_reference,R.drawable.cruz_azul_controls,
+            0xff07152e,0xff10274a,0xff19395f,0xff7195bd,
+            0xffeaf0f8,0xfffafcff,0xffe0e9f5,0xff7291b4),
         ALBEDO("Albedo",R.drawable.brand_albedo,DialArtwork.RAVEN,0,R.mipmap.launcher_albedo,R.style.Launch_albedo,R.style.Launch_albedo_day,
             R.drawable.albedo_favorite,R.drawable.albedo_reference,R.drawable.albedo_controls,
             0xff101013,0xff1d1c20,0xff2b292e,0xff8e7954,
@@ -96,7 +100,7 @@ final class Appearance {
         }else if(theme==Theme.PINK_FLOYD){
             ink=day?0xff252921:0xfff6f2de;
             muted=day?0xff51574f:0xffbdc8c1;
-        }else if(theme==Theme.DALLAS || theme==Theme.PUEBLA){
+        }else if(theme==Theme.DALLAS || theme==Theme.PUEBLA || theme==Theme.CRUZ_AZUL){
             ink=day?0xff09223a:0xfff4f7fa;
             muted=day?0xff3e5267:0xffc1cedb;
         }else if(theme==Theme.LOCOMOTION_LADTH){

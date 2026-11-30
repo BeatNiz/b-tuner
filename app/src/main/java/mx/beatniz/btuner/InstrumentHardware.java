@@ -33,6 +33,7 @@ final class InstrumentHardware extends Drawable {
         ENAMEL(0xff9fc8dc,.44f,.64f,Mount.INLAY),
         NAVY(0xffb9c7d0,.35f,.20f,Mount.INLAY),
         SMOKE(0xffa8b5b1,.30f,.92f,Mount.INLAY),
+        COBALT(0xffbacde2,.38f,.40f,Mount.SOCKET),
         GILDED(0xffc7ad74,.34f,.65f,Mount.INLAY);
 
         final int metal;
@@ -43,6 +44,7 @@ final class InstrumentHardware extends Drawable {
         }
         static Finish forTheme(Appearance.Theme theme){
             switch(theme){
+                case CRUZ_AZUL:return COBALT;
                 case ALBEDO:return GILDED;
                 case BOSQUE:return FIELD;
                 case GRAFITO:return MILLED;
@@ -84,6 +86,8 @@ final class InstrumentHardware extends Drawable {
     }
     private void engrave(){
         switch(material){
+            case COBALT:
+                engraving.moveTo(-3,0);engraving.lineTo(3,0);engraving.moveTo(0,-3);engraving.lineTo(0,3);break;
             case GILDED:
                 engraving.moveTo(-4,3);engraving.quadTo(-1,-4,4,-3);engraving.quadTo(4,2,-4,3);
                 engraving.moveTo(-3,2);engraving.lineTo(3,-2);break;

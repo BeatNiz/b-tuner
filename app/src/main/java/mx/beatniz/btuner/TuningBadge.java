@@ -37,6 +37,7 @@ final class TuningBadge {
             case LOCOMOTION_LADTH:return R.drawable.ladth_confirmation;
             case DALLAS:return R.drawable.dallas_confirmation;
             case PINK_FLOYD:return R.drawable.prism_confirmation;
+            case CRUZ_AZUL:return R.drawable.cruz_azul_confirmation;
             case PUEBLA:return R.drawable.puebla_confirmation;
             default:throw new AssertionError(theme);
         }

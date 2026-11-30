@@ -159,3 +159,7 @@ Se mantienen y compilan habitualmente solo **Completa** y **RG DS**. Las edicion
 ### 1.86.0
 
 Barra inferior alineada con las tarjetas, controles separados y sin contornos luminosos superpuestos. Indicaciones de escucha y objetivo en una fila compacta, con descripciones accesibles. Clavijeros, herrajes, teclas y batería adoptan acabados del tema y variantes acústicas/eléctricas; BLSC, Puebla FC y Dallas conservan su aspecto. Los cambios se comparten con RG DS, manteniendo el afinador en la pantalla superior y los controles en la táctil.
+
+### 1.87.0
+
+Tema **Cruz Azul FC** en Completa y RG DS: esmalte azul cobalto, porcelana blanca, herrajes plateados y acentos rojos. Incluye púa de inicio y multitarea, ícono monocromático, dial con medallón integrado, aguja grabada, botones, acabados de instrumentos y sello animado de afinación. Respeta modo claro/oscuro y todos los colores de luz. Se elige en Ajustes → Apariencia; actualizar no sustituye el tema guardado. Arte vectorial original y regenerable: `tools/generate_cruz_azul_assets.py`.

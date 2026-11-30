@@ -94,5 +94,10 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
+        <activity-alias android:name="${applicationId}.Task_CRUZ_AZUL" android:targetActivity="mx.beatniz.btuner.MainActivity" android:exported="false" android:icon="@mipmap/launcher_cruz_azul"/>
+        <activity-alias android:name="${applicationId}.Launcher_CRUZ_AZUL" android:targetActivity="mx.beatniz.btuner.LauncherActivity"
+            android:enabled="${initial_CRUZ_AZUL}" android:exported="${public_CRUZ_AZUL}" android:icon="@mipmap/launcher_cruz_azul">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
     </application>
 </manifest>

@@ -16,18 +16,21 @@ public final class AutoListeningProbe extends Instrumentation {
     @Override public void onCreate(Bundle args){super.onCreate(args);start();}
     @Override public void onStart(){Bundle result=new Bundle();try{
         check(getTargetContext().getPackageName().endsWith(".animationqa"),"isolated app required");
-        getTargetContext().getSharedPreferences("selection",0).edit().putBoolean("lastModePitchBlack",false).commit();
+        getTargetContext().getSharedPreferences("selection",0).edit().putString("theme","CRUZ_AZUL").putInt("family",0).putInt("variant",0).putBoolean("day",false).putBoolean("lastModePitchBlack",false).commit();
         activity=(MainActivity)startActivitySync(MainActivity.themedTaskIntent(getTargetContext()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));waitForIdleSync();Thread.sleep(500);
-        runOnMainSync(()->{check((boolean)field(activity,"listening"),"automatic mic missing");check(((android.view.View)field(activity,"action")).getParent()==null,"mic button attached");});
+        runOnMainSync(()->{check(field(activity,"theme")==Appearance.Theme.CRUZ_AZUL,"saved theme not restored");check((boolean)field(activity,"listening"),"automatic mic missing");check(((android.view.View)field(activity,"action")).getParent()==null,"mic button attached");});
         runOnMainSync(()->{android.view.View page=(android.view.View)field(activity,"page");check(page.getHeight()<=((android.view.View)page.getParent()).getHeight()+1,"home needs scrolling");});
         shot("automatic-home");
-        Appearance.Theme[] finishes={Appearance.Theme.GRAFITO,Appearance.Theme.ASTRO_SKULL,Appearance.Theme.EL_CENTAURO,Appearance.Theme.ALBEDO,Appearance.Theme.DALLAS};
-        int[] families={0,0,3,8,0};
+        Appearance.Theme[] finishes={Appearance.Theme.GRAFITO,Appearance.Theme.ASTRO_SKULL,Appearance.Theme.EL_CENTAURO,Appearance.Theme.ALBEDO,Appearance.Theme.DALLAS,Appearance.Theme.CRUZ_AZUL,Appearance.Theme.CRUZ_AZUL};
+        int[] families={0,0,3,8,0,0,8};
         for(int i=0;i<finishes.length;i++){
             final int sample=i;
-            runOnMainSync(()->{set("theme",finishes[sample]);set("family",families[sample]);set("variant",sample==0?1:0);set("day",sample==3);call(activity,"render",new Class<?>[]{});});
-            waitForIdleSync();Thread.sleep(180);shot("finish-"+finishes[i].name());
+            runOnMainSync(()->{set("theme",finishes[sample]);set("family",families[sample]);set("variant",sample==0?1:0);set("day",sample==3 || sample==6);call(activity,"render",new Class<?>[]{});});
+            waitForIdleSync();Thread.sleep(180);shot("finish-"+finishes[i].name()+"-"+i);
         }
+        runOnMainSync(()->{((Meter)field(activity,"meter")).celebrate();});Thread.sleep(420);shot("cruz-confirmation");
+        runOnMainSync(()->call(activity,"appearanceSettings",new Class<?>[]{}));waitForIdleSync();shot("cruz-preview");
+        runOnMainSync(()->call(field(activity,"appearancePanel"),"finish",new Class<?>[]{boolean.class},false));waitForIdleSync();
         runOnMainSync(()->call(activity,"openEar",new Class<?>[]{}));waitForIdleSync();shot("automatic-ear");
         runOnMainSync(()->{call(activity,"playTone",new Class<?>[]{int.class,boolean.class},69,false);check(field(activity,"tone")!=null,"tone failed");});Thread.sleep(1500);
         runOnMainSync(()->{Object ear=field(activity,"earPanel");((Dialog)field(ear,"window")).dismiss();call(activity,"openPitchBlack",new Class<?>[]{Bundle.class},new Bundle());});waitForIdleSync();
