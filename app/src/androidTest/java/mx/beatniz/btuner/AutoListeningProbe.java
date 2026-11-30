@@ -13,6 +13,23 @@ public final class AutoListeningProbe extends Instrumentation {
     void set(String name,Object value){try{Field f=MainActivity.class.getDeclaredField(name);f.setAccessible(true);f.set(activity,value);}catch(Exception e){throw new RuntimeException(e);}}
     void check(boolean value,String message){if(!value)throw new AssertionError(message);}
     void shot(String name)throws Exception{Bitmap b=getUiAutomation().takeScreenshot();try(FileOutputStream out=new FileOutputStream(new File(getTargetContext().getExternalFilesDir(null),name+".png"))){b.compress(Bitmap.CompressFormat.PNG,100,out);}finally{b.recycle();}}
+    void dialSamples()throws Exception{
+        Bitmap b=Bitmap.createBitmap(1440,1728,Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c=new android.graphics.Canvas(b);
+        Appearance.Light[] lights={Appearance.Light.MENTA,Appearance.Light.NEGRO,Appearance.Light.BLANCO,Appearance.Light.AZUL_ELECTRICO};
+        runOnMainSync(()->{
+            for(int row=0;row<8;row++){
+                Appearance palette=new Appearance(Appearance.Theme.CRUZ_AZUL,lights[row/2],row%2==1,false);
+                AnalogDial dial=new AnalogDial(activity,palette,3,DialDesign.forTheme(palette.theme));
+                for(int col=0;col<3;col++){
+                    c.save();c.translate(col*480,row*216);
+                    c.clipRect(0,0,480,216);c.drawColor(palette.background);
+                    dial.draw(c,480,216,(col-1)*25,false,true,0,(col-1)*25,false);c.restore();
+                }
+            }
+        });
+        try(FileOutputStream out=new FileOutputStream(new File(getTargetContext().getExternalFilesDir(null),"cruz-dial-readability.png"))){b.compress(Bitmap.CompressFormat.PNG,100,out);}finally{b.recycle();}
+    }
     @Override public void onCreate(Bundle args){super.onCreate(args);start();}
     @Override public void onStart(){Bundle result=new Bundle();try{
         check(getTargetContext().getPackageName().endsWith(".animationqa"),"isolated app required");
@@ -20,7 +37,7 @@ public final class AutoListeningProbe extends Instrumentation {
         activity=(MainActivity)startActivitySync(MainActivity.themedTaskIntent(getTargetContext()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));waitForIdleSync();Thread.sleep(500);
         runOnMainSync(()->{check(field(activity,"theme")==Appearance.Theme.CRUZ_AZUL,"saved theme not restored");check((boolean)field(activity,"listening"),"automatic mic missing");check(((android.view.View)field(activity,"action")).getParent()==null,"mic button attached");});
         runOnMainSync(()->{android.view.View page=(android.view.View)field(activity,"page");check(page.getHeight()<=((android.view.View)page.getParent()).getHeight()+1,"home needs scrolling");});
-        shot("automatic-home");
+        shot("automatic-home");dialSamples();
         Appearance.Theme[] finishes={Appearance.Theme.GRAFITO,Appearance.Theme.ASTRO_SKULL,Appearance.Theme.EL_CENTAURO,Appearance.Theme.ALBEDO,Appearance.Theme.DALLAS,Appearance.Theme.CRUZ_AZUL,Appearance.Theme.CRUZ_AZUL};
         int[] families={0,0,3,8,0,0,8};
         for(int i=0;i<finishes.length;i++){

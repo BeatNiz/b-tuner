@@ -276,7 +276,12 @@ final class AnalogDial {
         material(paper);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);
         c.save();c.clipRect(12,9,308,135);
         drawUnderprint(c);
-        illustration.draw(c);c.restore();
+        if(colors.theme==Appearance.Theme.CRUZ_AZUL){
+            // Keep the machined medallion circular when the responsive faceplate stretches vertically.
+            c.save();c.scale(1,scale/scaleY,illustration.getBounds().exactCenterX(),illustration.getBounds().exactCenterY());
+            illustration.draw(c);c.restore();
+        }else illustration.draw(c);
+        c.restore();
         if(watermark!=null)watermark.draw(c);
         if(scorpion!=null)scorpion.draw(c);
         material(lamp);c.drawRoundRect(9,7,311,136.5f,6.5f,6.5f,p);

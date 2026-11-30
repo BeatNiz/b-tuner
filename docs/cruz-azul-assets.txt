@@ -1,8 +1,10 @@
-Cruz Azul FC — B-Tuner 1.87.1
+Cruz Azul FC — B-Tuner 1.87.2
 Diseño inspirado en la identidad azul, blanca y roja del club.
 Referencia visual consultada: https://www.tudn.com/futbol/liga-mx/cruz-azul-dio-a-conocer-oficialmente-su-nuevo-y-polemico-escudo
-Los assets combinan vectores originales y una púa generada con imagegen; no se descargaron fotos ni escudos ni se reproducen patrocinios, títulos o estrellas de campeonato.
-Medallón del dial, monocromo Android, controles y sello: tools/generate_cruz_azul_assets.py.
+Los assets combinan vectores originales y una púa y un medallón generados con imagegen; no se descargaron fotos ni escudos ni se reproducen patrocinios, títulos o estrellas de campeonato.
+Monocromo Android, controles y sello: tools/generate_cruz_azul_assets.py.
 Púa de esmalte: app/src/main/res/drawable-nodpi/cruz_azul_enamel.png.
 Generada con la herramienta integrada image_gen, fondo transparente RGBA 1254 × 1254. Sin retoque posterior. Prompt: docs/cruz-azul-icon-prompt.txt.
 El relieve se integra con AnalogAsset y DialArtwork; la luz y el contraste se calculan desde Appearance.
+
+Medallón del fondo: app/src/main/res/drawable-nodpi/cruz_azul_dial_enamel.png. Generado con image_gen tomando la púa como referencia de materiales, sin retoque del PNG. Prompt: docs/cruz-azul-dial-prompt.txt. El renderer aplica transparencia y pigmento de la placa; no modifica el asset de origen.

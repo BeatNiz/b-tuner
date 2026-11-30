@@ -167,3 +167,7 @@ Tema **Cruz Azul FC** en Completa y RG DS: esmalte azul cobalto, porcelana blanc
 ### 1.87.1
 
 Púa de Cruz Azul reconstruida con esmalte azul de profundidad, cruz en relieve, marco rojo, anillo de acero cepillado, tornillos y reflejos de estudio. PNG con transparencia usado por cabecera, selector de temas, inicio y multitarea; se conserva el ícono monocromático para launchers temáticos.
+
+### 1.87.2
+
+Medallón del dial de Cruz Azul con esmalte y acero cepillado realistas, transparencia y pigmento ajustados en claro/oscuro. Mantiene proporción circular en pantallas altas, bajo el cristal, la escala y la aguja; la púa de inicio se conserva. Disponible en Completa y RG DS.

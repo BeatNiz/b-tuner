@@ -15,7 +15,7 @@ enum DialArtwork {
     STAR(R.drawable.dial_dallas, 160, 88, 66, 64, 150, 165),
     FRANJA(R.drawable.dial_puebla, 160, 90, 116, 65, 145, 160),
     PRISM(R.drawable.dial_prism, 160, 90, 208, 68, 145, 145),
-    CEMENTO(R.drawable.dial_cruz_azul, 160, 88, 92, 76, 155, 165),
+    CEMENTO(R.drawable.dial_cruz_azul, 160, 85, 96, 92, 125, 138),
     RAVEN(R.drawable.dial_albedo, 160, 91, 158, 64, 140, 150);
 
     private final int resource, centerX, centerY, width, height, dayAlpha, nightAlpha;
@@ -41,9 +41,9 @@ enum DialArtwork {
         if(this!=HORNS){
             // A restrained ink impression shares the enamel's pigment instead of a pasted photo.
             android.graphics.ColorMatrix matrix=new android.graphics.ColorMatrix();
-            matrix.setSaturation(this==HELMET?.12f:.55f);
+            matrix.setSaturation(this==HELMET?.12f:this==CEMENTO?.46f:.55f);
             int pigment=palette.day?palette.border:palette.panel;
-            float blend=palette.day?.16f:.20f, gain=1-blend;
+            float blend=this==CEMENTO?(palette.day?.24f:.30f):(palette.day?.16f:.20f), gain=1-blend;
             android.graphics.ColorMatrix enamel=new android.graphics.ColorMatrix(new float[]{
                 gain,0,0,0,android.graphics.Color.red(pigment)*blend,
                 0,gain,0,0,android.graphics.Color.green(pigment)*blend,
