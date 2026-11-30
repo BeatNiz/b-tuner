@@ -163,3 +163,7 @@ Barra inferior alineada con las tarjetas, controles separados y sin contornos lu
 ### 1.87.0
 
 Tema **Cruz Azul FC** en Completa y RG DS: esmalte azul cobalto, porcelana blanca, herrajes plateados y acentos rojos. Incluye púa de inicio y multitarea, ícono monocromático, dial con medallón integrado, aguja grabada, botones, acabados de instrumentos y sello animado de afinación. Respeta modo claro/oscuro y todos los colores de luz. Se elige en Ajustes → Apariencia; actualizar no sustituye el tema guardado. Arte vectorial original y regenerable: `tools/generate_cruz_azul_assets.py`.
+
+### 1.87.1
+
+Púa de Cruz Azul reconstruida con esmalte azul de profundidad, cruz en relieve, marco rojo, anillo de acero cepillado, tornillos y reflejos de estudio. PNG con transparencia usado por cabecera, selector de temas, inicio y multitarea; se conserva el ícono monocromático para launchers temáticos.
