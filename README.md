@@ -18,9 +18,9 @@ La compilación genera `app/build/outputs/apk/debug/app-debug.apk`. En macOS y L
 
 Para generar otra versión de publicación en el equipo de firma de Windows, ejecuta `.\scripts\compilar-release.ps1`. El resultado queda en `app/build/outputs/apk/release/app-release.apk`. El script lee el almacén PKCS12 y la contraseña protegida por Windows desde `%LOCALAPPDATA%\BeatNiz\B-Tuner\signing`. Para compilar en otro equipo, recupera la clave y su contraseña desde una copia segura y configura las variables `BTUNER_KEYSTORE` y `BTUNER_STORE_PASSWORD` antes de ejecutar `gradlew assembleRelease`. El alias de firma es `b-tuner`.
 
-### Ediciones firmadas por tema
+### Ediciones firmadas
 
-Para compilar y actualizar las nueve APK de distribución, ejecutar `scripts/compilar-ediciones.ps1` con `JAVA_HOME` y `ANDROID_HOME` configurados. Conserva cada resultado antes de cambiar de edición, verifica su identificador, versión y certificado de firma, y después publica en `../APK's/B-Tuner` (o en `-Destination`). Solo retira las APK antiguas de B-Tuner de cada carpeta después de verificar las nueve copias nuevas. También actualiza `apk/B-Tuner-release.apk`.
+Para compilar y actualizar las dos APK vigentes (Completa y RG DS), ejecutar `scripts/compilar-ediciones.ps1` con `JAVA_HOME` y `ANDROID_HOME` configurados. Conserva cada resultado antes de cambiar de edición, verifica su identificador, versión y certificado de firma, y después publica en `../APK's/B-Tuner` (o en `-Destination`). Solo retira las APK antiguas de B-Tuner de cada carpeta después de verificar ambas copias nuevas. También actualiza `apk/B-Tuner-release.apk`.
 
 En RG DS, Pitch Black también aprovecha las dos pantallas: cromática o aguja arriba, con lectura, botones de notas ampliados o instrumento táctil abajo según la vista. Los deslizamientos se realizan en la pantalla inferior. Seleccionar una cuerda, tecla o tambor actualiza el objetivo superior; al volver se restaura el afinador del tema. Ambas pantallas permanecen encendidas durante la escucha o la reproducción. Sin pantalla secundaria, se conserva la distribución habitual.
 
@@ -172,6 +172,14 @@ Púa de Cruz Azul reconstruida con esmalte azul de profundidad, cruz en relieve,
 
 Medallón del dial de Cruz Azul con esmalte y acero cepillado realistas, transparencia y pigmento ajustados en claro/oscuro. Mantiene proporción circular en pantallas altas, bajo el cristal, la escala y la aguja; la púa de inicio se conserva. Disponible en Completa y RG DS.
 
+
+### 1.88.1 — Formas reconocibles de los instrumentos
+
+Arpas diatónicas, de palancas y de pedales con marco, caja de resonancia, cuerdas ancladas y mecanismos propios. Koto y guzheng con puentes individuales; salterio, dulcémele, steel, sitar, erhu y shamisen con cuerpos distintos. Los ocho vientos incluyen cuerpos, boquillas, llaves, válvulas, varas o campanas según corresponda.
+
+La silueta permanece completa mientras se desplazan los objetivos de afinación. Selección, cuerdas confirmadas y vibración se reflejan en el instrumento; los vientos resaltan la zona de ajuste sin simular digitaciones. Las vistas se comparten entre B-Tuner, Pitch Black y Afinar de oído, conservando tema, luz, modo claro/oscuro y orientación zurda.
+
+Verificación en Samsung SM-A165M: láminas de 20 diseños en claro/oscuro y recorridos de seis familias en pantalla principal, Pitch Black y tonos de referencia. Comprobadas las notas seleccionables, la reproducción y la orientación zurda. La edición RG DS incluye el mismo dibujo con altura compacta; no se validó en la consola física en esta revisión.
 
 ### 1.88.0 — Catálogo ampliado
 

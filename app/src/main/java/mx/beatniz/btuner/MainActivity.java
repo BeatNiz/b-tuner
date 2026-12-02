@@ -892,6 +892,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         Headstock view=new Headstock(this,palette,pegs,posts,leftHanded,false,
             instrument().name,instrument().variants[variant],profile().notes);
         view.setBackground(hardware(InstrumentHardware.Surface.WELL,palette.tile,10));
+        if(InstrumentPortrait.strings(instrument().name))view.attachPortrait(addPortrait(bank,false));
         if(view.usesRail()){
             HorizontalScrollView rail=new HorizontalScrollView(this);rail.setFillViewport(true);bank.addView(rail,-1,-2);rail.addView(view);
             if(leftHanded && target==0)rail.post(()->rail.fullScroll(View.FOCUS_RIGHT));
@@ -965,10 +966,18 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             I18n.t("Orden ")+(InstrumentModel.courses(name,n).length-course);
     }
     private InstrumentBoard addInstrumentBoard(LinearLayout parent){
+        InstrumentPortrait portrait=InstrumentModel.kind(instrument().name)==InstrumentModel.Kind.WIND?addPortrait(parent,false):null;
         HorizontalScrollView rail=new HorizontalScrollView(this);rail.setFillViewport(true);
         parent.addView(rail,-1,-2);
         InstrumentBoard board=new InstrumentBoard(this,palette,instrument().name,leftHanded);rail.addView(board);
+        board.attachPortrait(portrait);
         return board;
+    }
+    private InstrumentPortrait addPortrait(LinearLayout parent,boolean expanded){
+        InstrumentPortrait art=new InstrumentPortrait(this,palette,instrument().name,instrument().variants[variant],profile().notes,leftHanded);
+        int windowHeight=getResources().getConfiguration().screenHeightDp;
+        int height=windowHeight<480?100:expanded?220:compactPortrait()?120:150;
+        parent.addView(art,-1,dp(height));return art;
     }
     private void instrumentGuide(){
         dialog(I18n.t(instrument().name)).setMessage(I18n.t(InstrumentModel.guidance(instrument().name))+"\n\n"+
@@ -1932,9 +1941,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 scroll.addView(centered,-1,-2);
                 TextView caption=label(centered,I18n.t(instrument().name)+" · "+profile().title(latinNotes),14,INK);
                 caption.setGravity(Gravity.CENTER);caption.setMaxLines(2);
+                if(InstrumentPortrait.strings(instrument().name))view.attachPortrait(addPortrait(centered,true));
                 if(view.usesRail()){
                     HorizontalScrollView rail=new HorizontalScrollView(MainActivity.this);
-                    rail.setFillViewport(true);centered.addView(rail,new LinearLayout.LayoutParams(-1,-2,1));rail.addView(view);
+                    rail.setFillViewport(true);centered.addView(rail,new LinearLayout.LayoutParams(-1,-2,view.hasPortrait()?0:1));rail.addView(view);
                     if(leftHanded)rail.post(()->rail.fullScroll(View.FOCUS_RIGHT));
                     TextView hint=label(centered,I18n.t("Desliza las cuerdas para explorar\nDesliza fuera de ellas para cambiar de vista"),12,MUTED);
                     hint.setGravity(Gravity.CENTER);hint.setMaxLines(2);
@@ -2673,6 +2683,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             }
         }
         if(headstock!=null){
+            headstock.setConfirmed(pair==null?round.confirmed:new java.util.BitSet());
             headstock.select(index);headstock.stringState(state);
             if(index>=0 && old!=index && headstock.getParent() instanceof ScrollView){
                 View peg=headstock.getChildAt(index);

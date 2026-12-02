@@ -45,6 +45,9 @@ final class Headstock extends ViewGroup {
     private final Path body=new Path();
     private final Path slotCutouts=new Path();
     private int selected=-1;
+    private InstrumentPortrait portrait;
+    void attachPortrait(InstrumentPortrait view){portrait=view;requestLayout();}
+    boolean hasPortrait(){return portrait!=null;}
     private final java.util.BitSet confirmed=new java.util.BitSet();
     boolean confirmed(int index){return confirmed.get(index);}
     boolean setConfirmed(java.util.BitSet marks){
@@ -232,8 +235,8 @@ final class Headstock extends ViewGroup {
     @Override public boolean onTouchEvent(MotionEvent event){return stringTaps.onTouchEvent(event);}
     private boolean banjo(){return layout.form==PegLayout.Form.SHORT_FIFTH;}
     boolean harp(){return layout.form==PegLayout.Form.HARP || layout.form==PegLayout.Form.ZITHER;}
-    boolean usesRail(){return harp();}
-    private boolean verticalScope(){return stringsView && scope.vertical;}
+    boolean usesRail(){return portrait!=null || harp();}
+    private boolean verticalScope(){return portrait==null && stringsView && scope.vertical;}
     private int tuningState;
     private float ringSpeed,ringAngle;
     private long ringFrame;
@@ -271,6 +274,12 @@ final class Headstock extends ViewGroup {
     }
     @Override protected void onMeasure(int widthSpec,int heightSpec){
         int width=usesRail()?Math.max(count*pitch,MeasureSpec.getSize(widthSpec)):MeasureSpec.getSize(widthSpec);
+        if(portrait!=null){
+            int slot=width/count;
+            for(int i=0;i<getChildCount();i++)getChildAt(i).measure(
+                MeasureSpec.makeMeasureSpec(slot-2,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(pitch,MeasureSpec.EXACTLY));
+            setMeasuredDimension(width,Math.round(pitch*1.62f));return;
+        }
         int natural=verticalScope()?5*pitch:stringsView?Math.round(scope.rows()*pitch)+4*inset:harp()?3*pitch:rows()*pitch+2*inset;
         int height=stringsView && MeasureSpec.getMode(heightSpec)!=MeasureSpec.UNSPECIFIED?
             Math.max(natural,MeasureSpec.getSize(heightSpec)):natural;
@@ -284,10 +293,10 @@ final class Headstock extends ViewGroup {
         for(int i=0;i<getChildCount();i++){
             View v=getChildAt(i);
             float half=v.getMeasuredWidth()/2f;
-            float labelX=verticalScope()?scopeX(i):stringsView?half:harp()?(i+.5f)*pitch:keyX[i]+(bassSide(i)?-1:1)*(half+inset*.84f);
+            float labelX=portrait!=null?scopeX(i):verticalScope()?scopeX(i):stringsView?half:harp()?(i+.5f)*pitch:keyX[i]+(bassSide(i)?-1:1)*(half+inset*.84f);
             labelX=Math.max(half,Math.min(getWidth()-half,labelX));
             int x=Math.round(reflected(labelX)-half);
-            int y=verticalScope()?0:stringsView?Math.round(stringY(i)-v.getMeasuredHeight()/2f):usesRail()?0:Math.round(postY(i)-v.getMeasuredHeight()/2f);
+            int y=portrait!=null || verticalScope()?0:stringsView?Math.round(stringY(i)-v.getMeasuredHeight()/2f):usesRail()?0:Math.round(postY(i)-v.getMeasuredHeight()/2f);
             v.layout(x,y,x+v.getMeasuredWidth(),y+v.getMeasuredHeight());
         }
     }
@@ -505,6 +514,7 @@ final class Headstock extends ViewGroup {
     private float harpFootY(int i){return getHeight()-inset-(layout.form==PegLayout.Form.ZITHER?0:i*pitch*.027f);}
     private int stringAt(MotionEvent event){
         float x=reflected(event.getX()),y=event.getY();
+        if(portrait!=null){int hit=(int)(x*count/getWidth());return x>=0 && x<getWidth() && y>=0 && y<getHeight()?hit:-1;}
         if(stringsView){
             if(verticalScope()){
                 int hit=(int)(x*count/getWidth());
@@ -577,6 +587,20 @@ final class Headstock extends ViewGroup {
         float offset=displacement(d,now,amplitude);
         c.save();
         if(leftHanded){c.translate(w,0);c.scale(-1,1);}
+        if(portrait!=null){
+            portrait.update(selected,confirmed,stringsView?stringLights:null,offset/d);
+            paint.setColor(woodDark);c.drawRoundRect(2*d,pitch+2*d,w-2*d,h-2*d,4*d,4*d,paint);
+            paint.setColor(woodLight);paint.setStrokeWidth(d);c.drawLine(3*d,pitch+3*d,w-3*d,pitch+3*d,paint);
+            for(int i=0;i<count;i++){
+                float x=scopeX(i),y=pitch+12*d;
+                boolean lit=i==selected || confirmed.get(i);
+                paint.setColor(lit?(stringsView?stringLights[i]:palette.accent):stringColors[i]);
+                paint.setStrokeWidth((lit?1.8f:1f)*d);c.drawLine(x,y,x,h-3*d,paint);
+                drawPost(c,x,y,4.5f*d,lit);
+                if(lit){paint.setColor(stringsView?stringLights[i]:palette.accent);c.drawCircle(x,y,1.6f*d,paint);}
+            }
+            c.restore();return;
+        }
         if(stringsView){
             drawStringScope(c,w,h,d,offset);
             c.restore();return;
