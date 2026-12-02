@@ -11,11 +11,16 @@ final class Catalog {
         final int[] notes;
         final String letters,solfege;
         final boolean literal;
+        final int writtenOffset;
         Profile(String name,int... notes){
             this(name,false,notes);
         }
         Profile(String name,boolean literal,int... notes){
+            this(name,literal,0,notes);
+        }
+        Profile(String name,boolean literal,int writtenOffset,int[] notes){
             this.name=name;this.notes=notes;this.literal=literal;
+            this.writtenOffset=writtenOffset;
             letters=literal?name:displayName(name,false);
             solfege=literal?name:displayName(name,true);
         }
@@ -43,7 +48,7 @@ final class Catalog {
         for (int i = 0; i < notes.length; i++) notes[i] = 21 + i;
         return notes;
     }
-    static final Catalog[] ALL = {
+    static final Catalog[] ALL = ExtendedCatalog.append(new Catalog[]{
         new Catalog("Guitarra", "Acústica/Eléctrica/Electroacústica",
             p("Estándar · 6 cuerdas",40,45,50,55,59,64), p("Drop D",38,45,50,55,59,64),
             p("Medio tono abajo",39,44,49,54,58,63), p("Drop C",36,43,48,53,57,62),
@@ -52,7 +57,13 @@ final class Catalog {
             p("Estándar · 7 cuerdas",35,40,45,50,55,59,64),
             p("Estándar · 12 cuerdas",40,52,45,57,50,62,55,67,59,59,64,64),
             p("Un tono abajo · 6 cuerdas",38,43,48,53,57,62),
-            p("Drop A · 7 cuerdas",33,40,45,50,55,59,64)),
+            p("Drop A · 7 cuerdas",33,40,45,50,55,59,64),
+            p("Estándar · 8 cuerdas",30,35,40,45,50,55,59,64),
+            p("Drop E · 8 cuerdas",28,35,40,45,50,55,59,64),
+            p("Barítona · Si",35,40,45,50,54,59),
+            p("Barítona · La",33,38,43,48,52,57),
+            p("Tenor · quintas",48,55,62,69),
+            p("Tenor · Chicago",50,55,59,64)),
         new Catalog("Bajo","Eléctrico/Acústico/Electroacústico",
             p("Estándar · 4 cuerdas",28,33,38,43), p("Drop D",26,33,38,43),
             p("Estándar · 5 cuerdas",23,28,33,38,43), p("Estándar · 6 cuerdas",23,28,33,38,43,48),
@@ -98,10 +109,15 @@ final class Catalog {
             p("Medio tono abajo",66,66,71,71,63,75,68,68,75,75)),
         new Catalog("Cuatro venezolano","Acústico/Electroacústico",p("Tradicional · Si reentrante",57,62,66,59),
             p("Medio tono abajo",56,61,65,58)),
-        new Catalog("Arpa","Diatónica",p("Do mayor · 26 cuerdas (C3–G6)",
+        new Catalog("Arpa","Diatónica/Palancas/Pedales",p("Do mayor · 26 cuerdas (C3–G6)",
             48,50,52,53,55,57,59,60,62,64,65,67,69,71,72,74,76,77,79,81,83,84,86,88,89,91),
-            p("Sol mayor · 26 cuerdas",48,50,52,54,55,57,59,60,62,64,66,67,69,71,72,74,76,78,79,81,83,84,86,88,90,91))
-    };
+            p("Sol mayor · 26 cuerdas",48,50,52,54,55,57,59,60,62,64,66,67,69,71,72,74,76,78,79,81,83,84,86,88,90,91),
+            p("Do mayor · 22 cuerdas",ExtendedCatalog.scale(48,22,0,2,4,5,7,9,11)),
+            p("Do mayor · 34 cuerdas",ExtendedCatalog.scale(36,34,0,2,4,5,7,9,11)),
+            p("Do mayor · 36 cuerdas",ExtendedCatalog.scale(36,36,0,2,4,5,7,9,11)),
+            p("Pedales naturales · 47 cuerdas",ExtendedCatalog.scale(24,47,0,2,4,5,7,9,11)),
+            p("Pedales bemoles · 47 cuerdas",ExtendedCatalog.scale(23,47,0,2,4,5,7,9,11)))
+    });
     static int nearest(int[] notes, double midi) {
         int best = notes[0];
         for (int note : notes) if (Math.abs(note-midi) < Math.abs(best-midi)) best = note;

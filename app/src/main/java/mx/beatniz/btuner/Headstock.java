@@ -96,8 +96,7 @@ final class Headstock extends ViewGroup {
             woodDark=Appearance.mix(palette.tile,palette.day?0xffa47851:0xff4a2c22,.68);
             woodLight=Appearance.mix(palette.border,palette.day?0xffe5c69a:0xffaa754d,.68);
         }
-        paired=instrument.equals("Bajo sexto") || instrument.equals("Bajo quinto") || instrument.equals("Charango") ||
-            instrument.equals("Mandolina") || (instrument.equals("Guitarra") && count==12);
+        paired=InstrumentModel.paired(instrument,count);
         gauges=new float[count];
         stringColors=new int[count];
         for(int i=0;i<count;i++){
@@ -153,7 +152,9 @@ final class Headstock extends ViewGroup {
         if(bassKeys)return Shape.BASS;
         switch(instrument){
             case "Banjo":return Shape.CROWN;
-            case "Mandolina":case "Charango":return Shape.LEAF;
+            case "Mandolina":case "Charango":case "Ronroco":case "Mandola":case "Mandocello":case "Mandolina octavada":case "Bouzouki":return Shape.LEAF;
+            case "Vihuela mexicana":case "Jarana jarocha":case "Jarana huasteca":case "Cavaquinho":return Shape.COMPACT;
+            case "Oud":case "Laúd":case "Guitarrón mexicano":case "Cuatro puertorriqueño":case "Tiple colombiano":return Shape.SLOTTED;
             case "Ukelele (ukulele)":case "Cuatro venezolano":return Shape.COMPACT;
             case "Guitarra":return count==6 && variant.equals("Acústica")?Shape.SLOTTED:Shape.SOLID;
             case "Guitalele":case "Requinto":case "Bajo sexto":case "Bajo quinto":return Shape.SLOTTED;
@@ -230,7 +231,7 @@ final class Headstock extends ViewGroup {
     }
     @Override public boolean onTouchEvent(MotionEvent event){return stringTaps.onTouchEvent(event);}
     private boolean banjo(){return layout.form==PegLayout.Form.SHORT_FIFTH;}
-    boolean harp(){return layout.form==PegLayout.Form.HARP;}
+    boolean harp(){return layout.form==PegLayout.Form.HARP || layout.form==PegLayout.Form.ZITHER;}
     boolean usesRail(){return harp();}
     private boolean verticalScope(){return stringsView && scope.vertical;}
     private int tuningState;
@@ -490,6 +491,7 @@ final class Headstock extends ViewGroup {
     }
 
     private float harpPinY(int i){
+        if(layout.form==PegLayout.Form.ZITHER)return pitch*1.25f;
         return pitch*(1.25f+.32f*(float)Math.sin(Math.PI*i/(count-1)));
     }
 
@@ -500,7 +502,7 @@ final class Headstock extends ViewGroup {
     }
     private float nutY(){return getHeight()-1.7f*inset-(banjo()?pitch:0);}
     private float bendY(int i){return banjo() && i==0?postY(i):nutY();}
-    private float harpFootY(int i){return getHeight()-inset-i*pitch*.027f;}
+    private float harpFootY(int i){return getHeight()-inset-(layout.form==PegLayout.Form.ZITHER?0:i*pitch*.027f);}
     private int stringAt(MotionEvent event){
         float x=reflected(event.getX()),y=event.getY();
         if(stringsView){
@@ -581,7 +583,7 @@ final class Headstock extends ViewGroup {
         }
         if(harp()){
             float first=pitch*.5f,last=w-first,pillar=first-pitch*.3f;
-            float foot=h-inset,tip=foot-(count-1)*pitch*.027f;
+            float foot=h-inset,tip=harpFootY(count-1);
             // The curved neck carries the pins above the sloping soundboard.
             path.rewind();path.moveTo(pillar,foot);path.lineTo(pillar,1.25f*pitch);path.lineTo(first,harpPinY(0));
             for(int i=1;i<count;i++)path.lineTo(first+i*pitch,harpPinY(i));
@@ -697,7 +699,28 @@ final class Headstock extends ViewGroup {
     private void drawScopeFrame(Canvas c,float w,float h,float d){
         paint.setColor(palette.muted);paint.setAlpha(90);paint.setStrokeWidth(2*d);
         float bottom=h-2*inset;
-        if(scope.family==StringScopeLayout.Family.HARP){
+        if(scope.family==StringScopeLayout.Family.ERHU || scope.family==StringScopeLayout.Family.SHAMISEN || scope.family==StringScopeLayout.Family.SITAR){
+            float mid=w*.5f,lower=h*.80f;
+            c.drawRoundRect(mid-w*.07f,h*.2f,mid+w*.07f,lower,4*d,4*d,paint);
+            if(scope.family==StringScopeLayout.Family.ERHU){
+                path.rewind();path.moveTo(mid-w*.15f,lower-h*.12f);path.lineTo(mid+w*.15f,lower-h*.12f);
+                path.lineTo(mid+w*.25f,lower);path.lineTo(mid+w*.15f,lower+h*.12f);
+                path.lineTo(mid-w*.15f,lower+h*.12f);path.lineTo(mid-w*.25f,lower);path.close();c.drawPath(path,paint);
+                c.drawLine(mid-w*.35f,h*.51f,mid+w*.35f,h*.54f,paint);
+            }else if(scope.family==StringScopeLayout.Family.SHAMISEN){
+                c.drawRoundRect(w*.15f,h*.62f,w*.85f,h*.92f,16*d,16*d,paint);
+            }else{
+                c.drawOval(w*.14f,h*.60f,w*.86f,h*.94f,paint);
+                for(int i=0;i<7;i++)c.drawLine(w*.38f,h*(.26f+.045f*i),w*.62f,h*(.26f+.045f*i),paint);
+            }
+        }else if(scope.family==StringScopeLayout.Family.ZITHER){
+            c.drawRoundRect(4*d,h*.18f,w-4*d,bottom+8*d,12*d,12*d,paint);
+            paint.setAlpha(65);paint.setStrokeWidth(4*d);
+            for(int i=0;i<count;i++){
+                float x=scopeX(i),y=h*(.42f+.22f*i/Math.max(1,count-1));
+                path.rewind();path.moveTo(x-6*d,y+8*d);path.lineTo(x,y);path.lineTo(x+6*d,y+8*d);c.drawPath(path,paint);
+            }
+        }else if(scope.family==StringScopeLayout.Family.HARP){
             // Long bass strings, shorter treble strings, curved neck and lower soundboard.
             path.rewind();path.moveTo(scopeX(0),bottom);path.lineTo(scopeX(0),h*scope.top(0));
             for(int i=1;i<count;i++)path.lineTo(scopeX(i),h*scope.top(i));

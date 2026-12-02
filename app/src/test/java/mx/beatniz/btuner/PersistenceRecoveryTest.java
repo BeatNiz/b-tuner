@@ -8,6 +8,14 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class PersistenceRecoveryTest {
+    @Test public void customWindKeepsTranspositionWithoutChangingLegacyJson(){
+        int family=0;while(!Catalog.ALL[family].name.equals("Saxofón"))family++;
+        Map<String,Object> data=new HashMap<>();
+        data.put("tunings/"+family,"[[\"Alto propio\",51,58,63,70]]");
+        data.put("tuningTranspose/"+family+"/-1",9);
+        Catalog.Profile p=new NamedTunings(preferences(data)).list(family).get(0);
+        assertEquals(9,p.writtenOffset);assertEquals(60,p.notes[0]+p.writtenOffset);
+    }
     private SharedPreferences preferences(Map<String,Object> data){
         data.put("namedTuningsMigrated",true);
         return (SharedPreferences)Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{SharedPreferences.class},(proxy,method,args)->{

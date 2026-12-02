@@ -156,7 +156,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             long[] shared=state.getLongArray("roundShared");
             if(shared!=null)round.shared.or(java.util.BitSet.valueOf(shared));
             int first=state.getInt("pairFirst",-1);
-            if(first>=0 && first%2==0 && first+1<profile().notes.length && courseLabel(1)!=null){
+            if(first>=0 && first%2==0 && first+1<profile().notes.length && InstrumentModel.paired(instrument().name,profile().notes.length)){
                 pair=new PairTuning(first,profile().notes);
                 pair.anchorHz=state.getDouble("pairAnchor");
                 pair.waitingForMute=state.getBoolean("pairMute");
@@ -534,6 +534,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             stringRow=headstock;
         }else if(isDrums()){
             stringRow=addDrumKit(bank);
+        }else if(InstrumentModel.board(instrument().name)){
+            stringRow=addInstrumentBoard(bank);
         }else{
             HorizontalScrollView strip=new HorizontalScrollView(this);strip.setHorizontalScrollBarEnabled(false);
             strip.setFillViewport(true);bank.addView(strip,-1,-2);
@@ -542,7 +544,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         for(int i=0;piano==null && i<profile().notes.length;i++){
             final int index=i+1; TextView chip=pegButton(index,headstock!=null && headstock.stringsView);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(48),1); lp.setMargins(dp(1),0,dp(1),0);
-            if(headstock==null && !isDrums())stringRow.addView(chip,lp);else stringRow.addView(chip);
+            if(headstock==null && !isDrums() && !(stringRow instanceof InstrumentBoard))stringRow.addView(chip,lp);else stringRow.addView(chip);
             chip.setOnClickListener(v->{
                 if(pair!=null){
                     if((index-1)/2!=pair.first/2)startPair(index-1);
@@ -653,12 +655,21 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         };
         field.setTextSize(sp);field.setTextColor(color);parent.addView(field);return field;
     }
+    private int instrumentIcon(){
+        switch(InstrumentModel.kind(instrument().name)){
+            case WIND:return R.drawable.ic_wind;
+            case PERCUSSION:return R.drawable.ic_percussion;
+            case ZITHER:return R.drawable.ic_zither;
+            case KEYBOARD:return R.drawable.ic_keyboard;
+            default:return isDrums()?R.drawable.ic_percussion:instrument().name.equals("Arpa")?R.drawable.ic_zither:R.drawable.ic_instrument;
+        }
+    }
     private void profileSelector(LinearLayout panel){
         LinearLayout bar=row(panel);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setMinimumHeight(dp(48));
         ImageView emblem=new ImageView(this);
-        emblem.setImageDrawable(AnalogAsset.glyph(this,R.drawable.ic_instrument,palette,accent));
+        emblem.setImageDrawable(AnalogAsset.glyph(this,instrumentIcon(),palette,accent));
         if(!compactPortrait())bar.addView(emblem,dp(26),dp(26));
         LinearLayout summary=column();weight(bar,summary);pad(summary,10,2);
         if(compactPortrait() && !editingProfile)label(summary,I18n.t("Cambiar instrumento"),12,accent);
@@ -684,7 +695,11 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         LinearLayout first=row(panel);
         tile(first,I18n.t("Instrumento"),I18n.t(instrument().name),()->{
             java.util.ArrayList<ProfileOption> options=new java.util.ArrayList<>();
-            for(int i=0;i<Catalog.ALL.length;i++)options.add(new ProfileOption(i,I18n.t(Catalog.ALL[i].name),null));
+            for(String group:new String[]{"Cuerdas","Cítaras y steel","Percusión afinable","Vientos","Teclados y cromático"}){
+                options.add(new ProfileOption(null,I18n.t(group),null));
+                for(int i=0;i<Catalog.ALL.length;i++)if(InstrumentModel.category(Catalog.ALL[i].name).equals(group))
+                    options.add(new ProfileOption(i,I18n.t(Catalog.ALL[i].name),I18n.t(Catalog.ALL[i].variants[0])));
+            }
             profileDialog(I18n.t("Instrumento"),options,family,i->{
                 if(i!=family){family=i;variant=tuning=target=0;}
             }).show();
@@ -696,6 +711,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         });
         tile(row(panel),tuning<0?I18n.t("Afinación propia"):I18n.t("Afinación"),profile().title(latinNotes),
             instrument().profiles.length>1 || canCustomize()?this::chooseTuning:null);
+        button(panel,I18n.t("Guía de este instrumento"),palette.tile,INK).setOnClickListener(v->instrumentGuide());
     }
 
     private PianoKeys piano;
@@ -879,6 +895,12 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if(view.usesRail()){
             HorizontalScrollView rail=new HorizontalScrollView(this);rail.setFillViewport(true);bank.addView(rail,-1,-2);rail.addView(view);
             if(leftHanded && target==0)rail.post(()->rail.fullScroll(View.FOCUS_RIGHT));
+        }else if(pegs.strings>8){
+            TextView hint=label(bank,I18n.t("Desliza el clavijero para explorar"),12,MUTED);
+            hint.setGravity(Gravity.CENTER);
+            ScrollView area=new ScrollView(this);area.setFillViewport(false);area.setNestedScrollingEnabled(true);
+            int height=Math.max(144,Math.min(210,Math.round(getResources().getConfiguration().screenHeightDp*.28f)));
+            bank.addView(area,-1,dp(height));area.addView(view,-1,-2);
         }else bank.addView(view,-1,-2);
         return view;
     }
@@ -930,18 +952,29 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if (name.equals("Batería")) return new String[]{I18n.t("Tom de piso"),I18n.t("Tom medio"),I18n.t("Tom agudo"),I18n.t("Tarola"),I18n.t("Bombo")}[i-1];
         if (name.equals("Cromático")) return I18n.t("Nota ")+noteName(profile().notes[i-1]);
         if (name.equals("Piano")) return I18n.t("Tecla ")+i;
+        if(InstrumentModel.kind(name)==InstrumentModel.Kind.WIND)return I18n.t("Escrita")+" "+noteName(profile().notes[i-1]+profile().writtenOffset);
         String course=courseLabel(i);
-        if(course!=null)return course+I18n.t(" · cuerda ")+((i-1)%2+1);
-        return I18n.t("Cuerda ")+(profile().notes.length-i+1);
+        if(course!=null)return course+I18n.t(" · cuerda ")+InstrumentModel.member(name,profile().notes.length,i-1);
+        return InstrumentModel.label(name,profile().notes.length,i-1);
     }
     private String courseLabel(int index){
-        switch(instrument().name){
-            case "Bajo sexto": case "Bajo quinto": return I18n.t("Par ")+((index+1)/2);
-            case "Guitarra": if(profile().notes.length!=12)return null;
-            case "Mandolina": case "Charango": return I18n.t("Orden ")+((profile().notes.length-index)/2+1);
-            default:return null;
-        }
+        String name=instrument().name;int n=profile().notes.length;
+        if(!InstrumentModel.grouped(name,n))return null;
+        int course=InstrumentModel.course(name,n,index-1);
+        return (name.equals("Bajo sexto") || name.equals("Bajo quinto"))?I18n.t("Par ")+(course+1):
+            I18n.t("Orden ")+(InstrumentModel.courses(name,n).length-course);
     }
+    private InstrumentBoard addInstrumentBoard(LinearLayout parent){
+        HorizontalScrollView rail=new HorizontalScrollView(this);rail.setFillViewport(true);
+        parent.addView(rail,-1,-2);
+        InstrumentBoard board=new InstrumentBoard(this,palette,instrument().name,leftHanded);rail.addView(board);
+        return board;
+    }
+    private void instrumentGuide(){
+        dialog(I18n.t(instrument().name)).setMessage(I18n.t(InstrumentModel.guidance(instrument().name))+"\n\n"+
+            I18n.t("Tono real")+": "+tuningNotes(profile())).setPositiveButton(I18n.t("Cerrar"),null).show();
+    }
+
     interface Selection { void select(int index); }
     private LinearLayout column(){ LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); return box; }
     private void pad(View v,int x,int y){v.setPadding(dp(x),dp(y),dp(x),dp(y));}
@@ -1100,7 +1133,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private void tuningModes(LinearLayout parent,PegLayout pegs,boolean compact){
         java.util.ArrayList<Mode> modes=new java.util.ArrayList<>();
         modes.add(Mode.AUTO);modes.add(Mode.MANUAL);
-        if(courseLabel(1)!=null)modes.add(Mode.PAIR);
+        if(InstrumentModel.paired(instrument().name,profile().notes.length))modes.add(Mode.PAIR);
         if(pegs!=null && pair==null)modes.add(Mode.WALK);
         Mode selected=pair!=null?Mode.PAIR:guidedListening?Mode.WALK:target>0?Mode.MANUAL:Mode.AUTO;
         if(compact){
@@ -1155,7 +1188,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         lp.setMargins(dp(2),dp(2),dp(2),dp(2));r.addView(c,lp);pad(c,10,6);
         c.setBackground(click!=null?keySurface(palette.tile,11):hardware(InstrumentHardware.Surface.WELL,palette.tile,11));
         int icon=0;
-        if(title.equals(I18n.t("Instrumento")))icon=R.drawable.ic_instrument;
+        if(title.equals(I18n.t("Instrumento")))icon=instrumentIcon();
         if(title.equals(I18n.t("Variante")))icon=R.drawable.ic_layers;
         if(title.equals(I18n.t("Afinación")) || title.equals(I18n.t("Afinación propia")))icon=theme.toneIcon;
         if(icon!=0){
@@ -1175,6 +1208,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
     private boolean canCustomize(){
         return !instrument().name.equals("Piano") && !instrument().name.equals("Cromático");
     }
+    private String editorPitch(int midi){
+        return noteName(midi)+(InstrumentModel.kind(instrument().name)==InstrumentModel.Kind.WIND?
+            "\n"+I18n.t("Escrita")+" "+noteName(midi+profile().writtenOffset):"");
+    }
     private void editCustom(boolean editing){
         int[] values=profile().notes.clone();
         LinearLayout notes=column();
@@ -1191,30 +1228,47 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         if(editing)name.setText(profile().name);
         notes.addView(name,-1,-2);
         space(notes,10);
-        boolean paired=courseLabel(1)!=null;
+        boolean paired=InstrumentModel.grouped(instrument().name,values.length);
+        TextView[] noteViews=new TextView[values.length];
+        View[] cells=new View[values.length];
+        TextView concert=label(notes,I18n.t("Tono real")+" · "+I18n.t("Trasponer"),13,MUTED);
+        LinearLayout transpose=row(notes);
+        for(int delta:new int[]{-12,-1,1,12}){
+            Button move=button(transpose,(delta>0?"+":"")+delta,palette.tile,INK);stretch(move);
+            move.setContentDescription(I18n.t("Trasponer")+" "+delta+" "+I18n.t("semitonos"));
+            move.setOnClickListener(v->{
+                if(!TuningEdits.transpose(values,delta)){notice(I18n.t("Fuera del registro A0–C8"));return;}
+                for(int j=0;j<values.length;j++){
+                    noteViews[j].setText(editorPitch(values[j]));
+                    cells[j].setContentDescription(editorPitch(values[j])+I18n.t(" · Cambiar nota"));
+                }
+            });
+        }
+        space(notes,8);
         boolean stacked=getResources().getConfiguration().fontScale>1.35f;
         LinearLayout group=null;
         for(int i=0;i<values.length;i++){
-            String pos=position(i+1);
-            if(i%2==0){
+            String pos=InstrumentModel.kind(instrument().name)==InstrumentModel.Kind.WIND?I18n.t("Nota ")+(i+1):position(i+1);
+            boolean courseStart=i==0 || InstrumentModel.course(instrument().name,values.length,i)!=InstrumentModel.course(instrument().name,values.length,i-1);
+            if(paired?courseStart:i%2==0){
                 if(paired){
                     TextView course=label(notes,courseLabel(i+1),14,accent);
                     bold(course);pad(course,2,4);
                 }
                 group=row(notes);
-            }else if(stacked)group=row(notes);
+            }else if(stacked || InstrumentModel.member(instrument().name,values.length,i)>2)group=row(notes);
             else group.addView(new View(this),dp(6),1);
             LinearLayout cell=column();weight(group,cell);pad(cell,12,6);
             cell.setMinimumHeight(dp(54));cell.setBackground(keySurface(palette.tile,12));
-            String caption=paired?I18n.t("Cuerda ")+(i%2+1):pos;
+            String caption=paired?I18n.t("Cuerda ")+InstrumentModel.member(instrument().name,values.length,i):pos;
             label(cell,caption,13,MUTED);
-            TextView current=label(cell,noteName(values[i]),22,INK);bold(current);
+            TextView current=label(cell,editorPitch(values[i]),22,INK);bold(current);noteViews[i]=current;cells[i]=cell;
             cell.setFocusable(true);cell.setContentDescription(pos+" · "+noteName(values[i])+I18n.t(" · Cambiar nota"));
             final int index=i;
             cell.setOnClickListener(v->editStringNote(pos,values[index],value->{
                 values[index]=value;
-                current.setText(noteName(value));
-                cell.setContentDescription(pos+" · "+noteName(value)+I18n.t(" · Cambiar nota"));
+                current.setText(editorPitch(value));
+                cell.setContentDescription(pos+" · "+editorPitch(value)+I18n.t(" · Cambiar nota"));
             }));
             if(i%2==1 || stacked)space(notes,4);
         }
@@ -1230,7 +1284,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 }
             }
             SharedPreferences.Editor change=prefs.edit();
-            tuning=named.store(change,family,editing?tuning:0,title,values);
+            tuning=named.store(change,family,editing?tuning:0,title,values,profile().writtenOffset);
             target=0;
             change.putInt("tuning",tuning).putInt("target",target).apply();
             editor.dismiss();render();
@@ -1322,7 +1376,24 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         };
         int checked=-1;
         for(int i=0;i<options.size();i++)if(Integer.valueOf(current).equals(options.get(i).id))checked=i;
-        return dialog(title).setSingleChoiceItems(adapter,checked,(d,i)->{
+        AlertDialog.Builder builder=dialog(title);
+        if(title.equals(I18n.t("Instrumento"))){
+            java.util.List<ProfileOption> all=new java.util.ArrayList<>(options);
+            LinearLayout heading=column();pad(heading,14,8);label(heading,title,20,INK);
+            EditText search=new EditText(this);search.setSingleLine();search.setHint(I18n.t("Buscar instrumento"));
+            search.setTextColor(INK);search.setHintTextColor(MUTED);heading.addView(search,-1,-2);
+            search.addTextChangedListener(new android.text.TextWatcher(){
+                public void beforeTextChanged(CharSequence t,int st,int count,int after){}
+                public void onTextChanged(CharSequence t,int st,int before,int count){
+                    String query=TuningEdits.searchKey(t.toString());options.clear();
+                    for(ProfileOption item:all)if(query.isEmpty() || item.id!=null &&
+                        (TuningEdits.searchKey(item.name).contains(query) || TuningEdits.searchKey(Catalog.ALL[item.id].name).contains(query)))options.add(item);
+                    adapter.notifyDataSetChanged();
+                }
+                public void afterTextChanged(android.text.Editable e){}
+            });builder.setCustomTitle(heading);
+        }
+        return builder.setSingleChoiceItems(adapter,checked,(d,i)->{
             Integer id=options.get(i).id;
             if(id==null)return;
             d.dismiss();select.select(id);save();render();
@@ -1710,8 +1781,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         PianoKeys keyboard;
         TextView instrumentNote;
         DrumKit drums;
+        InstrumentBoard board;
         PitchBlackNotes lamps;
         int tab,manual=-1,active=-1;
+        String selectionKey="";
         boolean originalMic;
 
         PitchBlackPanel(){
@@ -1743,13 +1816,18 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 size.setMargins(dp(3),0,dp(3),0);key.setLayoutParams(size);
             }
             footerIcon(close,R.drawable.ic_back,headerLight());
-            footerIcon(instruments,R.drawable.ic_instrument,headerLight());
+            footerIcon(instruments,instrumentIcon(),headerLight());
             instruments.setOnClickListener(v->{
                 java.util.ArrayList<ProfileOption> options=new java.util.ArrayList<>();
-                for(int i=0;i<Catalog.ALL.length;i++)options.add(new ProfileOption(i,I18n.t(Catalog.ALL[i].name),null));
+                for(String group:new String[]{"Cuerdas","Cítaras y steel","Percusión afinable","Vientos","Teclados y cromático"}){
+                options.add(new ProfileOption(null,I18n.t(group),null));
+                for(int i=0;i<Catalog.ALL.length;i++)if(InstrumentModel.category(Catalog.ALL[i].name).equals(group))
+                    options.add(new ProfileOption(i,I18n.t(Catalog.ALL[i].name),I18n.t(Catalog.ALL[i].variants[0])));
+            }
                 profileDialog(I18n.t("Instrumento"),options,family,i->{
                     if(i!=family){family=i;variant=tuning=target=0;manual=-1;}
-                }).show();
+                }).setPositiveButton(I18n.t("Afinación"),(d,i)->chooseTuning())
+                    .setNeutralButton(I18n.t("Guía de este instrumento"),(d,i)->instrumentGuide()).show();
             });
             gauge.setPitchBlack();gauge.setEffects(dialEffects());
             window.setTitle("Pitch black");window.setContentView(body);
@@ -1779,13 +1857,15 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             surface.announceForAccessibility(surface.getContentDescription());
         }
         void select(int selected){
+            String nextKey=family+"/"+variant+"/"+tuning+"/"+java.util.Arrays.toString(profile().notes);
+            if(!selectionKey.equals(nextKey)){manual=-1;pbTracker.reset();selector.reset();selectionKey=nextKey;}
             if(albedoConfirmation!=null)albedoConfirmation.stop();
             chromaticConfirmation.interrupt();
             tab=valid(selected,3);
             prefs.edit().putInt("lastPbTab",tab).apply();
             layout=PegLayout.forInstrument(instrument().name,profile().notes.length,
                 instrument().variants[variant].equals("Eléctrico"));
-            surface.removeAllViews();strings=null;keyboard=null;instrumentNote=null;drums=null;lamps=null;active=-1;
+            surface.removeAllViews();strings=null;keyboard=null;instrumentNote=null;drums=null;board=null;lamps=null;active=-1;
             boolean dual=upper!=null;
             LinearLayout upperPanel=null;
             if(dual){
@@ -1799,7 +1879,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             }
             pbTracker.reset();selector.reset();round.interrupt();
             mic.setSpectrumReference(tab==0?reference:0);
-            mic.setTarget(tab!=0 && manual>=0?PitchTracker.frequency(profile().notes[manual],reference):0);
+            mic.setTarget(layout!=null && tab!=0 && manual>=0?PitchTracker.frequency(profile().notes[manual],reference):0);
             String mode=new String[]{I18n.t("Cromática"),I18n.t("Aguja"),isPiano()?I18n.t("Teclas"):isDrums()?I18n.t("Batería"):layout==null?I18n.t("Notas"):I18n.t("Cuerdas")}[tab];
             surface.setContentDescription(mode+I18n.t(" · Desliza a los lados para cambiar de vista"));
             value.setVisibility(tab==1?View.GONE:View.VISIBLE);
@@ -1888,13 +1968,22 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                         key.setOnClickListener(v->choose(index));
                     }
                 }
+                if(InstrumentModel.board(instrument().name)){
+                    board=addInstrumentBoard(panel);
+                    for(int i=0;i<profile().notes.length;i++){
+                        final int index=i;TextView key=pegButton(i+1,false);board.addView(key);
+                        key.setOnClickListener(v->choose(index));
+                    }
+                    TextView hint=label(panel,I18n.t(InstrumentModel.kind(instrument().name)==InstrumentModel.Kind.WIND?"Tono real · nota escrita en cada objetivo":"Referencias editables · golpea un solo parche"),13,MUTED);
+                    hint.setGravity(Gravity.CENTER);hint.setOnClickListener(v->instrumentGuide());
+                }
                 mark(manual,0);
             }
             value.setText(listening?I18n.t("Escuchando…"):I18n.t("Micrófono en pausa"));
         }
         void choose(int index){
             manual=manual==index?-1:index;pbTracker.reset();selector.reset();round.interrupt();active=-1;
-            mic.setTarget(manual>=0?PitchTracker.frequency(profile().notes[manual],reference):0);
+            mic.setTarget(layout!=null && manual>=0?PitchTracker.frequency(profile().notes[manual],reference):0);
             mark(manual,0);gauge.setCents(Double.NaN);
             gauge.setReading(manual>=0?noteName(profile().notes[manual]):"—","— Hz");
             if(strings!=null)strings.deviation(Double.NaN,tolerance);
@@ -1911,6 +2000,10 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             if(drums!=null)for(int i=0;i<drums.getChildCount();i++){
                 TextView key=(TextView)drums.getChildAt(i);
                 setPegLabel(key,i+1,"",round.confirmed.get(i),false);drums.style(key,i==index,i==index);
+            }
+            if(board!=null)for(int i=0;i<board.getChildCount();i++){
+                TextView key=(TextView)board.getChildAt(i);setPegLabel(key,i+1,"",round.confirmed.get(i),false);
+                board.style(key,i==index,i==index || round.confirmed.get(i));
             }
             if(strings==null)return;
             if(strings.setConfirmed(round.confirmed))active=-1;
@@ -2222,6 +2315,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         private Button mode,previous,next;
         private Headstock referencePegs;
         private DrumKit referenceDrums;
+        private InstrumentBoard referenceBoard;
         private PianoKeys earKeys;
         private boolean guided;
         private EarSequence sequence=EarSequence.OFF;
@@ -2287,13 +2381,20 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                     referenceDrums.addView(pad);
                 }
             }
+            if(InstrumentModel.board(instrument().name)){
+                guided=true;referenceBoard=addInstrumentBoard(steps);
+                for(int i=0;i<profile().notes.length;i++){
+                    final int index=i;TextView key=pegButton(i+1,false);referenceBoard.addView(key);
+                    key.setOnClickListener(v->{step=index;playStep();});
+                }
+            }
             LinearLayout nav=row(steps);
             previous=button(nav,I18n.t("Anterior"),palette.tile,INK);stretch(previous);
             nav.addView(new View(MainActivity.this),dp(6),1);
             next=button(nav,I18n.t("Siguiente"),palette.tile,INK);stretch(next);
             previous.setOnClickListener(v->{step--;playStep();});
             next.setOnClickListener(v->{step++;playStep();});
-            if(referencePegs!=null || referenceDrums!=null){
+            if(referencePegs!=null || referenceDrums!=null || referenceBoard!=null){
                 space(steps,6);
                 boolean inline=getResources().getConfiguration().screenWidthDp>=350 &&
                     getResources().getConfiguration().fontScale<=1.15f;
@@ -2426,8 +2527,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }
 
         private void updateRepeatControls(){
-            styleSequence(repeat,EarSequence.REPEAT,isDrums()?I18n.t("Repetir tambor"):I18n.t("Repetir cuerda"),I18n.t("Parar repetición"));
-            styleSequence(walk,EarSequence.WALK,isDrums()?I18n.t("Recorrer tambores"):I18n.t("Recorrer cuerdas"),I18n.t("Parar recorrido"));
+            styleSequence(repeat,EarSequence.REPEAT,I18n.t("Repetir nota"),I18n.t("Parar repetición"));
+            styleSequence(walk,EarSequence.WALK,I18n.t("Recorrer notas"),I18n.t("Parar recorrido"));
             pauseLabel.setText(I18n.t("Pausa: ")+pauseSeconds+" s");
             shorter.setEnabled(pauseSeconds>1);
             longer.setEnabled(pauseSeconds<MAX_PAUSE_SECONDS);
@@ -2442,7 +2543,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
         }
         private void updateBadge(int index){
             if(earKeys!=null){earKeys.showProgress(index);return;}
-            android.view.ViewGroup bank=referencePegs!=null?referencePegs:referenceDrums;
+            android.view.ViewGroup bank=referencePegs!=null?referencePegs:referenceDrums!=null?referenceDrums:referenceBoard;
             if(bank==null)return;
             TextView label=(TextView)bank.getChildAt(index);
             boolean verified=round.confirmed.get(index);
@@ -2466,6 +2567,8 @@ public final class MainActivity extends Activity implements MicInput.Listener {
                 for(int i=0;i<referenceDrums.getChildCount();i++)
                     referenceDrums.style((TextView)referenceDrums.getChildAt(i),i==step,i==step && sounding);
             }
+            if(guided && referenceBoard!=null)for(int i=0;i<referenceBoard.getChildCount();i++)
+                referenceBoard.style((TextView)referenceBoard.getChildAt(i),i==step,i==step && sounding);
             if(!guided || referencePegs==null)return;
             for(int i=0;i<referencePegs.getChildCount();i++){
                 TextView peg=(TextView)referencePegs.getChildAt(i);
@@ -2484,7 +2587,7 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             showPhase();
             if(guided){
                 stepLabel.setText(profile().title(latinNotes)+" · "+position(step+1)+" ("+(step+1)+"/"+profile().notes.length+")");
-                if(referencePegs!=null || referenceDrums!=null)updateRepeatControls();
+                if(referencePegs!=null || referenceDrums!=null || referenceBoard!=null)updateRepeatControls();
                 if(referencePegs!=null){
                     referencePegs.select(step);
                     if(referencePegs.usesRail()){
@@ -2562,13 +2665,20 @@ public final class MainActivity extends Activity implements MicInput.Listener {
             chip.setContentDescription(position(i+1)+" · "+noteName(profile().notes[i])+
                 (checked?I18n.t(" · Verificada"):shared?I18n.t(" · Unísono detectado"):"")+(i==index?new String[]{"",I18n.t(" · Grave"),I18n.t(" · Afinado"),I18n.t(" · Agudo")}[state]:""));
             if(stringRow instanceof DrumKit)((DrumKit)stringRow).style(chip,i==index,i==index);
+            else if(stringRow instanceof InstrumentBoard)((InstrumentBoard)stringRow).style(chip,i==index,i==index || checked);
             else if(headstock!=null)stylePeg(chip,i==index,i==index);
             else{
                 chip.setTextColor(i==index?palette.onFill:INK);
                 chip.setBackground(keySurface(i==index?palette.fill:palette.tile,9));
             }
         }
-        if(headstock!=null){headstock.select(index);headstock.stringState(state);}
+        if(headstock!=null){
+            headstock.select(index);headstock.stringState(state);
+            if(index>=0 && old!=index && headstock.getParent() instanceof ScrollView){
+                View peg=headstock.getChildAt(index);
+                peg.post(()->peg.requestRectangleOnScreen(new android.graphics.Rect(0,0,peg.getWidth(),peg.getHeight()),false));
+            }
+        }
         if(stringRow.getParent() instanceof HorizontalScrollView && index>=0 && old!=index){
             View chip=stringRow.getChildAt(index);
             HorizontalScrollView strip=(HorizontalScrollView)stringRow.getParent();

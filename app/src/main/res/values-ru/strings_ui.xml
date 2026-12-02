@@ -358,4 +358,189 @@
     <string name="ui_4f2debbbf4fa" formatted="false">"Настройки"</string>
     <string name="ui_7951bf3d20dc" formatted="false">"НИЖЕ"</string>
     <string name="ui_86a716bbc21a" formatted="false">"ВЫШЕ"</string>
+    <string name="ui_1d7a4bc10ec3" formatted="false">"Мексиканская виуэла"</string>
+    <string name="ui_ca6f3c8cf683" formatted="false">"Мексиканский гитаррон"</string>
+    <string name="ui_90c45995307b" formatted="false">"Харана хароча"</string>
+    <string name="ui_931cda7d732a" formatted="false">"Харана уастека"</string>
+    <string name="ui_5db95c018084" formatted="false">"Кинта уапангера"</string>
+    <string name="ui_dc139ac1ff90" formatted="false">"Леона хароча"</string>
+    <string name="ui_7ae82cd72733" formatted="false">"Кубинский трес"</string>
+    <string name="ui_dddc7ea9ccb2" formatted="false">"Пуэрториканский куатро"</string>
+    <string name="ui_12d7896e9af6" formatted="false">"Колумбийский типле"</string>
+    <string name="ui_93dbd3f4d4bc" formatted="false">"Бандола льянера"</string>
+    <string name="ui_07c46b2ab9d3" formatted="false">"Кавакиньо"</string>
+    <string name="ui_6287bd979de5" formatted="false">"Ронроко"</string>
+    <string name="ui_62810fe60f67" formatted="false">"Мандола"</string>
+    <string name="ui_0d5807d29014" formatted="false">"Октавная мандолина"</string>
+    <string name="ui_1447d7d124ff" formatted="false">"Мандочелло"</string>
+    <string name="ui_5e8005d8232a" formatted="false">"Бузуки"</string>
+    <string name="ui_30f10ab18c03" formatted="false">"Лютня"</string>
+    <string name="ui_5fe42c7021bc" formatted="false">"Уд"</string>
+    <string name="ui_2f12ff1a63f8" formatted="false">"Балалайка"</string>
+    <string name="ui_41ce81aa5ec1" formatted="false">"Аппалачский дульцимер"</string>
+    <string name="ui_a22f99f030e9" formatted="false">"Псалтерий"</string>
+    <string name="ui_9788bbfce5ac" formatted="false">"Ситар"</string>
+    <string name="ui_7b82ee22f45f" formatted="false">"Сямисэн"</string>
+    <string name="ui_b9ae0ec0c4e4" formatted="false">"Кото"</string>
+    <string name="ui_699f740f3ea8" formatted="false">"Гучжэн"</string>
+    <string name="ui_4a75b854e42d" formatted="false">"Эрху"</string>
+    <string name="ui_0f4dd62d33d1" formatted="false">"Оркестровые литавры"</string>
+    <string name="ui_866f8790854d" formatted="false">"Конги"</string>
+    <string name="ui_18b511694bf3" formatted="false">"Бонго"</string>
+    <string name="ui_49d46c319a86" formatted="false">"Тимбалес"</string>
+    <string name="ui_d5d08f4ef6ac" formatted="false">"Табла"</string>
+    <string name="ui_aaa9c6bf782d" formatted="false">"Поперечная флейта"</string>
+    <string name="ui_d774c30e135b" formatted="false">"Кларнет"</string>
+    <string name="ui_b9f4eae1c231" formatted="false">"Саксофон"</string>
+    <string name="ui_ef9601c452aa" formatted="false">"Труба"</string>
+    <string name="ui_824c07666ae1" formatted="false">"Тромбон"</string>
+    <string name="ui_2039a2f418b1" formatted="false">"Валторна"</string>
+    <string name="ui_e085415d72f2" formatted="false">"Эуфониум"</string>
+    <string name="ui_a318de0e2213" formatted="false">"Туба"</string>
+    <string name="ui_93060116b8ed" formatted="false">"Лэп-стил"</string>
+    <string name="ui_bf67a59181eb" formatted="false">"Педал-стил"</string>
+    <string name="ui_c5fde4feb4d3" formatted="false">"Духовые"</string>
+    <string name="ui_e9f9c12253d6" formatted="false">"Настраиваемые ударные"</string>
+    <string name="ui_370e38c2a423" formatted="false">"Цитры и стил-гитары"</string>
+    <string name="ui_76db3fceff1b" formatted="false">"Клавишные и хроматический режим"</string>
+    <string name="ui_e10420e564a9" formatted="false">"Схема струн"</string>
+    <string name="ui_4ae57eeab20c" formatted="false">"Руководство по инструменту"</string>
+    <string name="ui_0589e2f07ea0" formatted="false">"Найти инструмент"</string>
+    <string name="ui_30cfbfcdc640" formatted="false">"Концертный строй"</string>
+    <string name="ui_0b625b2e3515" formatted="false">"По записи"</string>
+    <string name="ui_cccc67ac98fe" formatted="false">"Транспонировать"</string>
+    <string name="ui_a35b601840de" formatted="false">"полутонов"</string>
+    <string name="ui_fb394c4767d7" formatted="false">"За пределами диапазона A0–C8"</string>
+    <string name="ui_59c52b2eccb5" formatted="false">"Повторять ноту"</string>
+    <string name="ui_05483a9f1dfa" formatted="false">"Перебирать ноты"</string>
+    <string name="ui_2ff8d2648ad1" formatted="false">"Концертный строй · записанная нота на каждой цели"</string>
+    <string name="ui_92082b8c257b" formatted="false">"Изменяемые ориентиры · ударяйте по одной мембране"</string>
+    <string name="ui_d8996138f057" formatted="false">"Конга"</string>
+    <string name="ui_a3e276de1a6e" formatted="false">"Тумба"</string>
+    <string name="ui_e935a3fda8b2" formatted="false">"Кинто"</string>
+    <string name="ui_c3b6f53d3d4d" formatted="false">"Эмбра (большой)"</string>
+    <string name="ui_24787ea4ced6" formatted="false">"Мачо (малый)"</string>
+    <string name="ui_7b26e6d4bf1c" formatted="false">"Котёл"</string>
+    <string name="ui_25b5c8ed560b" formatted="false">"Внутренняя"</string>
+    <string name="ui_cd41a1f4fd20" formatted="false">"Внешняя"</string>
+    <string name="ui_a7dee6988001" formatted="false">"Смычковый"</string>
+    <string name="ui_cc80ff05760c" formatted="false">"Щипковый"</string>
+    <string name="ui_e0e8f55da57d" formatted="false">"С рычагами"</string>
+    <string name="ui_f6fc6f8230e1" formatted="false">"С педалями"</string>
+    <string name="ui_379a95d20bac" formatted="false">"Акустические"</string>
+    <string name="ui_d605716ba5d2" formatted="false">"Акустические"</string>
+    <string name="ui_3db4fe91079d" formatted="false">"Тенор"</string>
+    <string name="ui_0eb1eee5da40" formatted="false">"Drop D"</string>
+    <string name="ui_50cf242a291d" formatted="false">"Drop C"</string>
+    <string name="ui_baa9f670df68" formatted="false">"Open G"</string>
+    <string name="ui_6e48c72f0cac" formatted="false">"DADGAD"</string>
+    <string name="ui_2f503fc9a9e6" formatted="false">"Open D"</string>
+    <string name="ui_9102abc1a3c9" formatted="false">"Стандартный · 8 струн"</string>
+    <string name="ui_b302f07499e0" formatted="false">"Drop E · 8 струн"</string>
+    <string name="ui_732aa6239c8f" formatted="false">"Баритон · B"</string>
+    <string name="ui_2a072763f6bc" formatted="false">"Баритон · A"</string>
+    <string name="ui_735ed5a6506a" formatted="false">"Тенор · Chicago"</string>
+    <string name="ui_4920f5cc9b23" formatted="false">"Cross A"</string>
+    <string name="ui_c39f3a0c96eb" formatted="false">"GDGD"</string>
+    <string name="ui_5b0f03bf67da" formatted="false">"A–D–G–C"</string>
+    <string name="ui_47ac0e794d78" formatted="false">"E–A–D–G"</string>
+    <string name="ui_d16238ad0f33" formatted="false">"C мажор · 22 струн"</string>
+    <string name="ui_ed3dab97f37e" formatted="false">"C мажор · 34 струн"</string>
+    <string name="ui_dfce8fad0d9d" formatted="false">"C мажор · 36 струн"</string>
+    <string name="ui_65db10279508" formatted="false">"Педали: бекар · 47 струн"</string>
+    <string name="ui_36cd62b2bb4c" formatted="false">"Педали: бемоль · 47 струн"</string>
+    <string name="ui_bdf2c95f782b" formatted="false">"Мариачи · реэнтрантный"</string>
+    <string name="ui_0e2f642131cf" formatted="false">"Мариачи · A реэнтрантный"</string>
+    <string name="ui_bf1158bd95f9" formatted="false">"Por cuatro · 8 струн"</string>
+    <string name="ui_c8ef49fb3f9d" formatted="false">"Por menor antiguo · 8 струн"</string>
+    <string name="ui_a47b57efdc79" formatted="false">"Традиционный · 5 струн"</string>
+    <string name="ui_c82bd5fd4adc" formatted="false">"G · 8 струн / 5 хоров"</string>
+    <string name="ui_0622a85fd88d" formatted="false">"G · 5 струн"</string>
+    <string name="ui_94e22a781c01" formatted="false">"Ориентир в C · 4 струн"</string>
+    <string name="ui_4ebae4c0bfba" formatted="false">"C · 3 хоров"</string>
+    <string name="ui_67dc46cc002f" formatted="false">"D · 3 хоров"</string>
+    <string name="ui_ec5de2ed91a6" formatted="false">"B–E–A–D–G · 5 хоров"</string>
+    <string name="ui_2f006a217120" formatted="false">"D–G–B–E · 4 тройных хора"</string>
+    <string name="ui_20c8f9729aef" formatted="false">"C–F–A–D · 4 тройных хора"</string>
+    <string name="ui_cc0c96ba8275" formatted="false">"A–D–A–E · 4 струн"</string>
+    <string name="ui_413a864999c6" formatted="false">"Бразильский · D–G–B–D"</string>
+    <string name="ui_80abe5cd4304" formatted="false">"Португальский · D–G–B–E"</string>
+    <string name="ui_987677084e19" formatted="false">"Аргентинский · 5 хоров"</string>
+    <string name="ui_1d09127230a2" formatted="false">"Боливийский · 5 хоров"</string>
+    <string name="ui_0184611c15a8" formatted="false">"C–G–D–A · 4 пар"</string>
+    <string name="ui_be977a91855a" formatted="false">"G–D–A–E · 4 пар"</string>
+    <string name="ui_13a63c3c992e" formatted="false">"Ирландский · GDAD в унисон"</string>
+    <string name="ui_30678e246e71" formatted="false">"Ирландский · GDAE в унисон"</string>
+    <string name="ui_36f995da6379" formatted="false">"Греческий · 4 хоров"</string>
+    <string name="ui_34f574d793d1" formatted="false">"Греческий · 3 хоров"</string>
+    <string name="ui_4edbd6f10883" formatted="false">"Испанский · 6 хоров"</string>
+    <string name="ui_056af3413892" formatted="false">"Ренессансный · G / 6 хоров"</string>
+    <string name="ui_cc87ee926852" formatted="false">"Арабский · C / 11 струн"</string>
+    <string name="ui_0a19bebe86e6" formatted="false">"Турецкий · 11 струн"</string>
+    <string name="ui_f2d22354ef61" formatted="false">"Прима · E–E–A"</string>
+    <string name="ui_ce0cba024946" formatted="false">"Народный · G–B–D"</string>
+    <string name="ui_6c0e17ae0781" formatted="false">"D миксолидийский · 3 струн"</string>
+    <string name="ui_ea7d64c0827f" formatted="false">"D ионийский · 3 струн"</string>
+    <string name="ui_316493c863cb" formatted="false">"D миксолидийский · двойная мелодическая струна"</string>
+    <string name="ui_cf4334e5767e" formatted="false">"Ориентир диатонический · C / 22 струн"</string>
+    <string name="ui_baf95f2d996c" formatted="false">"Ориентир C · 7 основных струн"</string>
+    <string name="ui_a21aa6074168" formatted="false">"Ориентир C♯ · 7 основных струн"</string>
+    <string name="ui_f23cac565001" formatted="false">"Hon chōshi · основа C"</string>
+    <string name="ui_e3d0f7e87e0f" formatted="false">"Ni agari · основа C"</string>
+    <string name="ui_70f8c9045fb9" formatted="false">"San sagari · основа C"</string>
+    <string name="ui_8c5db4834f1f" formatted="false">"Hira jōshi · основа D"</string>
+    <string name="ui_79d861ca136b" formatted="false">"D пентатоника · 21 струн"</string>
+    <string name="ui_2a7159b7fe29" formatted="false">"G пентатоника · 21 струн"</string>
+    <string name="ui_fb10637e24ce" formatted="false">"D–A · 2 струн"</string>
+    <string name="ui_b384a515aabd" formatted="false">"Ориентир · 4 котла"</string>
+    <string name="ui_be79c17d4ce5" formatted="false">"Ориентир · 2 котла"</string>
+    <string name="ui_ceabbc333177" formatted="false">"Ориентир · тумба / конга / кинто"</string>
+    <string name="ui_58beddeb223e" formatted="false">"Ориентир · конга / кинто"</string>
+    <string name="ui_c042b6baef77" formatted="false">"Ориентир · эмбра / мачо"</string>
+    <string name="ui_6ff977d7b2b6" formatted="false">"Ориентир · bayan / даян в C"</string>
+    <string name="ui_cc24ca2cd522" formatted="false">"Ориентир · bayan / даян в D"</string>
+    <string name="ui_240d3147a0f2" formatted="false">"C · длинные ноты"</string>
+    <string name="ui_e51f1aef50c8" formatted="false">"C · хроматический диапазон"</string>
+    <string name="ui_7fcb5d757cee" formatted="false">"B♭ · длинные ноты"</string>
+    <string name="ui_6f4ffcf53023" formatted="false">"A · длинные ноты"</string>
+    <string name="ui_d44513496c9f" formatted="false">"E♭ · длинные ноты"</string>
+    <string name="ui_4686349dd60a" formatted="false">"Альт · E♭"</string>
+    <string name="ui_9f754d505fc3" formatted="false">"Тенор · B♭"</string>
+    <string name="ui_756a1bef8c50" formatted="false">"Сопрано · B♭"</string>
+    <string name="ui_177b02f97aa4" formatted="false">"Баритон · E♭"</string>
+    <string name="ui_7ec51106ed00" formatted="false">"Концертный строй · длинные ноты"</string>
+    <string name="ui_845ce70fab42" formatted="false">"F · длинные ноты"</string>
+    <string name="ui_46b2815d1ead" formatted="false">"Басовый ключ · реальная высота"</string>
+    <string name="ui_dbb4a5d13d65" formatted="false">"Скрипичный ключ · B♭"</string>
+    <string name="ui_9bcf1204497f" formatted="false">"Концертный строй · B♭"</string>
+    <string name="ui_bd4c49b8fb2e" formatted="false">"Концертный строй · C"</string>
+    <string name="ui_9096dbfd42b2" formatted="false">"Концертный строй · E♭"</string>
+    <string name="ui_6ecea2242e5c" formatted="false">"Концертный строй · F"</string>
+    <string name="ui_8b837d053077" formatted="false">"C6 · 6 струн"</string>
+    <string name="ui_8c57929f5b88" formatted="false">"G открытый · 6 струн"</string>
+    <string name="ui_9d3d05fac324" formatted="false">"E открытый · 6 струн"</string>
+    <string name="ui_ca1f9510d37f" formatted="false">"E9 · 10 струн / педали отпущены"</string>
+    <string name="ui_bbc20a62ef94" formatted="false">"C6 · 10 струн / педали отпущены"</string>
+    <string name="ui_2e6dcb46fe53" formatted="false">"Нота и Гц показывают реальную высоту; на каждой цели также указана записанная нота. Держите удобную ноту без вибрато, настройте крон или соединение и проверьте другие регистры."</string>
+    <string name="ui_212b02d01e8d" formatted="false">"Тоника даяна зависит от пьесы. Высота баяна меняется при игре. Эти ноты — изменяемые ориентиры; используйте открытые удары и дайте звуку затихнуть."</string>
+    <string name="ui_1d2d4a85c4bf" formatted="false">"Это ориентиры, а не обязательная настройка. Размер, мембрана и техника меняют показания. Выберите один барабан, ударьте без глушения и сравните на слух; не перетягивайте мембрану ради указанной ноты."</string>
+    <string name="ui_f7c0be336014" formatted="false">"Шаблон семи основных струн с выбранной тоникой. Порядок и резонансные струны зависят от инструмента, школы и раги; резонансные струны не включены. Измените шаблон перед настройкой. Приложение использует равномерную темперацию, не шрути."</string>
+    <string name="ui_c49768852920" formatted="false">"Диатонический шаблон для 22-струнного смычкового псалтерия. У других моделей иные расположение, регистр или хоры: измените ноты под свой инструмент."</string>
+    <string name="ui_b598676bcce2" formatted="false">"Строй, октавы и хоры зависят от региона и конструкции. Проверьте шаблон и сохраните свой строй с именем. Не меняйте октаву только ради указанной высоты."</string>
+    <string name="ui_52dc089db07d" formatted="false">"Исходная высота зависит от пьесы и исполнителя. Это транспонируемые примеры; используйте транспонирование в редакторе, чтобы сохранить интервалы."</string>
+    <string name="ui_de8f0b99eb8d" formatted="false">"Пентатонический ориентир для 21 струны; струна 1 — самая высокая. Подставки и струны должны соответствовать регистру инструмента. Прижатые ноты не являются отдельными струнами."</string>
+    <string name="ui_eca4c5792e3e" formatted="false">"Выберите число струн и перед настройкой установите все рычаги или педали в указанное положение. Регистры зависят от модели; при необходимости измените ноты."</string>
+    <string name="ui_8d2a42ff2551" formatted="false">"Открытые струны с отпущенными педалями и рычагами. Копедент и компенсации зависят от исполнителя; пресеты используют равномерную темперацию."</string>
+    <string name="ui_a198f343cb71" formatted="false">"Хоры и басовая струна зависят от школы. Пресеты показывают открытые струны в равномерной темперации, а не микротональные интервалы макама."</string>
+    <string name="ui_f89d88c8ed15" formatted="false">"Настраивайте по одной струне. В двойных и тройных хорах каждая струна показана отдельно, включая октавные. Выбирайте строй, подходящий струнам и диапазону инструмента."</string>
+    <string name="ui_1589f3657d83" formatted="false">"B♭ · хроматический диапазон"</string>
+    <string name="ui_3ff909a0c895" formatted="false">"A · хроматический диапазон"</string>
+    <string name="ui_f011272fc192" formatted="false">"E♭ · хроматический диапазон"</string>
+    <string name="ui_5fedb51ff5f3" formatted="false">"Альт · хроматический диапазон"</string>
+    <string name="ui_d171c8e2fd44" formatted="false">"Тенор · хроматический диапазон"</string>
+    <string name="ui_43fc7d15d52f" formatted="false">"Сопрано · хроматический диапазон"</string>
+    <string name="ui_af3d5138dbcc" formatted="false">"Баритон · хроматический диапазон"</string>
+    <string name="ui_e6e6364b7ba2" formatted="false">"Концертный строй · хроматический диапазон"</string>
+    <string name="ui_235ec7046e41" formatted="false">"F · хроматический диапазон"</string>
+    <string name="ui_62fc70d0d8bc" formatted="false">"Прокрутите головку грифа для просмотра"</string>
 </resources>

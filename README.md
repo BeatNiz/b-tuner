@@ -1,6 +1,6 @@
 # B-Tuner
 
-Afinador Android en español para 19 instrumentos y modo cromático. Procesa el micrófono en el dispositivo. La referencia inicial es La4 = 440 Hz y puede ajustarse entre 415 y 466 Hz.
+Afinador Android en español para 60 instrumentos y modo cromático. Procesa el micrófono en el dispositivo. La referencia inicial es La4 = 440 Hz y puede ajustarse entre 415 y 466 Hz.
 
 ## Instalar o compilar
 
@@ -34,7 +34,7 @@ En **Ajustes avanzados → Modo escenario** puedes leer la nota, los Hz y la des
 
 1. Pulsa **Cambiar** en la tarjeta superior, selecciona instrumento, variante y afinación y toca **Listo**. Las variantes que usan el mismo encordado comparten las notas de referencia.
 2. Selecciona **Automático** para seguir la nota más cercana del perfil, o fija un objetivo para trabajar una cuerda, tecla o tom.
-3. Pulsa **Activar micrófono**, concede el permiso y toca una nota a la vez. Con instrumentos eléctricos o digitales, usa un sonido limpio y coloca el teléfono cerca del altavoz.
+3. Concede el permiso de micrófono y toca una nota a la vez: la escucha se activa automáticamente mientras se usa el afinador. Con instrumentos eléctricos o digitales, usa un sonido limpio y coloca el teléfono cerca del altavoz.
 4. Sigue la indicación para subir o bajar el tono. El indicador marca **Afinado** dentro de la tolerancia elegida (±3 cents en instalaciones nuevas). Para un instrumento muy desafinado, fija primero el objetivo.
 
 La nota grande corresponde al sonido detectado. La línea **Objetivo** indica la nota y frecuencia contra las que se calcula la desviación. Por ejemplo, E4 corresponde a 329.63 Hz con La4 calibrado en 440 Hz. La confirmación requiere tres ventanas de señal consistente. Si el sonido desaparece, la lectura se limpia después de dos ventanas sin señal válida.
@@ -59,7 +59,7 @@ El modo **Recorrido** (**Escuchar y avanzar** en el selector compacto) activa el
 
 ## Afinar de oído
 
-En instrumentos con clavijero, **Afinar de oído** abre la afinación seleccionada. Toca una clavija para escuchar su cuerda. **Anterior**, **Siguiente** y **Tocar esta nota** permiten recorrerla de oído. **Repetir cuerda** alterna el tono con una pausa para tocar y comparar. Ajusta la pausa con **−** y **+**, entre 1 y 10 segundos (3 inicialmente). Si eliges otra clavija, la repetición continúa con esa cuerda. **Recorrer cuerdas** empieza en la clavija seleccionada e ilumina cada cuerda al sonar. Usa la misma pausa y vuelve a la primera cuerda después de la última. Toca otra clavija para continuar desde ella o pulsa **Parar recorrido** para terminar. La app recuerda la pausa y detiene la reproducción al salir.
+En instrumentos con clavijero, **Afinar de oído** abre la afinación seleccionada. Toca una clavija para escuchar su cuerda. **Anterior**, **Siguiente** y **Tocar esta nota** permiten recorrerla de oído. **Repetir nota** alterna el tono con una pausa para tocar y comparar. Ajusta la pausa con **−** y **+**, entre 1 y 10 segundos (3 inicialmente). Si eliges otra clavija, la repetición continúa con esa cuerda. **Recorrer notas** empieza en la clavija seleccionada e ilumina cada cuerda al sonar. Usa la misma pausa y vuelve a la primera cuerda después de la última. Toca otra clavija para continuar desde ella o pulsa **Parar recorrido** para terminar. La app recuerda la pausa y detiene la reproducción al salir.
 
 Para elegir un tono libre, pulsa **Cambiar a tono libre** cuando aparezca el clavijero, elige la nota y la octava (A0–C8) y toca **Reproducir tono**. El tono usa el La4 configurado y suena hasta pulsar **Detener tono**, cerrar el apartado o salir de la app. Puedes cambiar la nota mientras suena. La selección se recuerda al volver y funciona con el micrófono apagado.
 
@@ -171,3 +171,8 @@ Púa de Cruz Azul reconstruida con esmalte azul de profundidad, cruz en relieve,
 ### 1.87.2
 
 Medallón del dial de Cruz Azul con esmalte y acero cepillado realistas, transparencia y pigmento ajustados en claro/oscuro. Mantiene proporción circular en pantallas altas, bajo el cristal, la escala y la aguja; la púa de inicio se conserva. Disponible en Completa y RG DS.
+
+
+### 1.88.0 — Catálogo ampliado
+
+41 instrumentos nuevos, variantes de guitarra y arpa, búsqueda por instrumento, órdenes triples/mixtos y transposición de afinaciones propias. Vientos con tono real y nota escrita; percusión y cítaras con paneles propios en B-Tuner, Pitch Black y Afinar de oído. Se conservan favoritos, idiomas, temas y la edición RG DS. Consulta [el catálogo detallado, sus límites y las fuentes musicales](docs/instrumentos-ampliados.md).

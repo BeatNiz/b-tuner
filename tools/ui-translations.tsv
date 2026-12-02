@@ -358,3 +358,190 @@ Ajustes|Settings|設定|Настройки
 
 GRAVE|FLAT|低い|НИЖЕ
 AGUDO|SHARP|高い|ВЫШЕ
+
+Vihuela mexicana|Mexican vihuela|メキシコのビウエラ|Мексиканская виуэла
+Guitarrón mexicano|Mexican guitarrón|メキシコのギタロン|Мексиканский гитаррон
+Jarana jarocha|Jarana jarocha|ハラナ・ハローチャ|Харана хароча
+Jarana huasteca|Jarana huasteca|ハラナ・ウアステカ|Харана уастека
+Quinta huapanguera|Quinta huapanguera|キンタ・ウアパンゲラ|Кинта уапангера
+Leona jarocha|Leona jarocha|レオナ・ハローチャ|Леона хароча
+Tres cubano|Cuban tres|キューバのトレス|Кубинский трес
+Cuatro puertorriqueño|Puerto Rican cuatro|プエルトリコのクアトロ|Пуэрториканский куатро
+Tiple colombiano|Colombian tiple|コロンビアのティプレ|Колумбийский типле
+Bandola llanera|Bandola llanera|バンドラ・ジャネラ|Бандола льянера
+Cavaquinho|Cavaquinho|カヴァキーニョ|Кавакиньо
+Ronroco|Ronroco|ロンロコ|Ронроко
+Mandola|Mandola|マンドラ|Мандола
+Mandolina octavada|Octave mandolin|オクターブマンドリン|Октавная мандолина
+Mandocello|Mandocello|マンドチェロ|Мандочелло
+Bouzouki|Bouzouki|ブズーキ|Бузуки
+Laúd|Lute|リュート|Лютня
+Oud|Oud|ウード|Уд
+Balalaika|Balalaika|バラライカ|Балалайка
+Dulcémele de montaña|Mountain dulcimer|マウンテンダルシマー|Аппалачский дульцимер
+Salterio|Psaltery|プサルタリー|Псалтерий
+Sitar|Sitar|シタール|Ситар
+Shamisen|Shamisen|三味線|Сямисэн
+Koto|Koto|箏|Кото
+Guzheng|Guzheng|古箏|Гучжэн
+Erhu|Erhu|二胡|Эрху
+Timbales orquestales|Orchestral timpani|ティンパニ|Оркестровые литавры
+Congas|Congas|コンガ|Конги
+Bongós|Bongos|ボンゴ|Бонго
+Timbales latinos|Latin timbales|ティンバレス|Тимбалес
+Tabla|Tabla|タブラ|Табла
+Flauta traversa|Concert flute|フルート|Поперечная флейта
+Clarinete|Clarinet|クラリネット|Кларнет
+Saxofón|Saxophone|サクソフォン|Саксофон
+Trompeta|Trumpet|トランペット|Труба
+Trombón|Trombone|トロンボーン|Тромбон
+Corno|French horn|ホルン|Валторна
+Bombardino|Euphonium|ユーフォニアム|Эуфониум
+Tuba|Tuba|チューバ|Туба
+Lap steel|Lap steel|ラップスチール|Лэп-стил
+Pedal steel|Pedal steel|ペダルスチール|Педал-стил
+Vientos|Wind instruments|管楽器|Духовые
+Percusión afinable|Tunable percussion|調律できる打楽器|Настраиваемые ударные
+Cítaras y steel|Zithers and steel guitars|ツィターとスチールギター|Цитры и стил-гитары
+Teclados y cromático|Keyboards and chromatic|鍵盤楽器とクロマチック|Клавишные и хроматический режим
+Plano de cuerdas|String plan|弦の配置|Схема струн
+Guía de este instrumento|Instrument guide|楽器のガイド|Руководство по инструменту
+Buscar instrumento|Find an instrument|楽器を検索|Найти инструмент
+Tono real|Concert pitch|実音|Концертный строй
+Escrita|Written|記譜音|По записи
+Trasponer|Transpose|移調|Транспонировать
+semitonos|semitones|半音|полутонов
+Fuera del registro A0–C8|Outside the A0–C8 range|A0–C8の音域外です|За пределами диапазона A0–C8
+Repetir nota|Repeat note|音を繰り返す|Повторять ноту
+Recorrer notas|Cycle through notes|音を順番に再生|Перебирать ноты
+Tono real · nota escrita en cada objetivo|Concert pitch · written note on each target|実音表示 · 各目標に記譜音|Концертный строй · записанная нота на каждой цели
+Referencias editables · golpea un solo parche|Editable references · strike one head at a time|編集可能な基準音 · 一枚ずつ叩いてください|Изменяемые ориентиры · ударяйте по одной мембране
+Conga|Conga|コンガ|Конга
+Tumba|Tumba|トゥンバ|Тумба
+Quinto|Quinto|キント|Кинто
+Hembra|Hembra (larger)|エンブラ（大）|Эмбра (большой)
+Macho|Macho (smaller)|マチョ（小）|Мачо (малый)
+Caldero|Kettle|胴|Котёл
+Interior|Inner|内弦|Внутренняя
+Exterior|Outer|外弦|Внешняя
+Arco|Bowed|弓奏|Смычковый
+Pulsado|Plucked|撥弦|Щипковый
+Palancas|Lever|レバー式|С рычагами
+Pedales|Pedal|ペダル式|С педалями
+Acústicos|Acoustic|アコースティック|Акустические
+Acústicas|Acoustic|アコースティック|Акустические
+Tenor|Tenor|テナー|Тенор
+Drop D|Drop D|Drop D|Drop D
+Drop C|Drop C|Drop C|Drop C
+Open G|Open G|Open G|Open G
+DADGAD|DADGAD|DADGAD|DADGAD
+Open D|Open D|Open D|Open D
+Estándar · 8 cuerdas|Standard · 8 strings|標準 · 8 弦|Стандартный · 8 струн
+Drop E · 8 cuerdas|Drop E · 8 strings|Drop E · 8 弦|Drop E · 8 струн
+Barítona · Si|Baritone · B|バリトン · B|Баритон · B
+Barítona · La|Baritone · A|バリトン · A|Баритон · A
+Tenor · Chicago|Tenor · Chicago|テナー · Chicago|Тенор · Chicago
+Cross A|Cross A|Cross A|Cross A
+GDGD|GDGD|GDGD|GDGD
+La–Re–Sol–Do|A–D–G–C|A–D–G–C|A–D–G–C
+Mi–La–Re–Sol|E–A–D–G|E–A–D–G|E–A–D–G
+Do mayor · 22 cuerdas|C major · 22 strings|C メジャー · 22 弦|C мажор · 22 струн
+Do mayor · 34 cuerdas|C major · 34 strings|C メジャー · 34 弦|C мажор · 34 струн
+Do mayor · 36 cuerdas|C major · 36 strings|C メジャー · 36 弦|C мажор · 36 струн
+Pedales naturales · 47 cuerdas|Pedals at natural · 47 strings|ペダル：ナチュラル · 47 弦|Педали: бекар · 47 струн
+Pedales bemoles · 47 cuerdas|Pedals at flat · 47 strings|ペダル：フラット · 47 弦|Педали: бемоль · 47 струн
+Mariachi · reentrante|Mariachi · re-entrant|マリアッチ · リエントラント|Мариачи · реэнтрантный
+Mariachi · La reentrante|Mariachi · A re-entrant|マリアッチ · A リエントラント|Мариачи · A реэнтрантный
+Por cuatro · 8 cuerdas|Por cuatro · 8 strings|ポル・クアトロ · 8 弦|Por cuatro · 8 струн
+Por menor antiguo · 8 cuerdas|Por menor antiguo · 8 strings|ポル・メノール・アンティグオ · 8 弦|Por menor antiguo · 8 струн
+Tradicional · 5 cuerdas|Traditional · 5 strings|伝統的 · 5 弦|Традиционный · 5 струн
+Sol · 8 cuerdas / 5 órdenes|G · 8 strings / 5 courses|G · 8 弦 / 5 コース|G · 8 струн / 5 хоров
+Sol · 5 cuerdas|G · 5 strings|G · 5 弦|G · 5 струн
+Referencia en Do · 4 cuerdas|Reference in C · 4 strings|基準調 C · 4 弦|Ориентир в C · 4 струн
+Do · 3 órdenes|C · 3 courses|C · 3 コース|C · 3 хоров
+Re · 3 órdenes|D · 3 courses|D · 3 コース|D · 3 хоров
+Si–Mi–La–Re–Sol · 5 órdenes|B–E–A–D–G · 5 courses|B–E–A–D–G · 5 コース|B–E–A–D–G · 5 хоров
+Re–Sol–Si–Mi · 4 órdenes triples|D–G–B–E · 4 triple courses|D–G–B–E · 4 3本組のコース|D–G–B–E · 4 тройных хора
+Do–Fa–La–Re · 4 órdenes triples|C–F–A–D · 4 triple courses|C–F–A–D · 4 3本組のコース|C–F–A–D · 4 тройных хора
+La–Re–La–Mi · 4 cuerdas|A–D–A–E · 4 strings|A–D–A–E · 4 弦|A–D–A–E · 4 струн
+Brasil · Re–Sol–Si–Re|Brazilian · D–G–B–D|ブラジル式 · D–G–B–D|Бразильский · D–G–B–D
+Portugal · Re–Sol–Si–Mi|Portuguese · D–G–B–E|ポルトガル式 · D–G–B–E|Португальский · D–G–B–E
+Argentina · 5 órdenes|Argentine · 5 courses|アルゼンチン式 · 5 コース|Аргентинский · 5 хоров
+Bolivia · 5 órdenes|Bolivian · 5 courses|ボリビア式 · 5 コース|Боливийский · 5 хоров
+Do–Sol–Re–La · 4 pares|C–G–D–A · 4 pairs|C–G–D–A · 4 ペア|C–G–D–A · 4 пар
+Sol–Re–La–Mi · 4 pares|G–D–A–E · 4 pairs|G–D–A–E · 4 ペア|G–D–A–E · 4 пар
+Irlandés · GDAD al unísono|Irish · GDAD in unison|アイルランド式 · GDAD ユニゾン|Ирландский · GDAD в унисон
+Irlandés · GDAE al unísono|Irish · GDAE in unison|アイルランド式 · GDAE ユニゾン|Ирландский · GDAE в унисон
+Griego · 4 órdenes|Greek · 4 courses|ギリシャ式 · 4 コース|Греческий · 4 хоров
+Griego · 3 órdenes|Greek · 3 courses|ギリシャ式 · 3 コース|Греческий · 3 хоров
+Español · 6 órdenes|Spanish · 6 courses|スペイン式 · 6 コース|Испанский · 6 хоров
+Renacentista · Sol / 6 órdenes|Renaissance · G / 6 courses|ルネサンス式 · G / 6 コース|Ренессансный · G / 6 хоров
+Árabe · Do / 11 cuerdas|Arabic · C / 11 strings|アラブ式 · C / 11 弦|Арабский · C / 11 струн
+Turco · 11 cuerdas|Turkish · 11 strings|トルコ式 · 11 弦|Турецкий · 11 струн
+Prima · Mi–Mi–La|Prima · E–E–A|プリマ · E–E–A|Прима · E–E–A
+Popular · Sol–Si–Re|Folk · G–B–D|民俗式 · G–B–D|Народный · G–B–D
+Re mixolidio · 3 cuerdas|D Mixolydian · 3 strings|D ミクソリディアン · 3 弦|D миксолидийский · 3 струн
+Re jónico · 3 cuerdas|D Ionian · 3 strings|D イオニアン · 3 弦|D ионийский · 3 струн
+Re mixolidio · melodía doble|D Mixolydian · doubled melody|D ミクソリディアン · 旋律弦2本|D миксолидийский · двойная мелодическая струна
+Referencia diatónica · Do / 22 cuerdas|Reference diatonic · C / 22 strings|基準 ダイアトニック · C / 22 弦|Ориентир диатонический · C / 22 струн
+Referencia Do · 7 principales|Reference C · 7 main strings|基準 C · 7 主弦|Ориентир C · 7 основных струн
+Referencia Do♯ · 7 principales|Reference C♯ · 7 main strings|基準 C♯ · 7 主弦|Ориентир C♯ · 7 основных струн
+Hon chōshi · base Do|Hon chōshi · base C|Hon chōshi · 基音 C|Hon chōshi · основа C
+Ni agari · base Do|Ni agari · base C|Ni agari · 基音 C|Ni agari · основа C
+San sagari · base Do|San sagari · base C|San sagari · 基音 C|San sagari · основа C
+Hira jōshi · base Re|Hira jōshi · base D|Hira jōshi · 基音 D|Hira jōshi · основа D
+Re pentatónica · 21 cuerdas|D pentatonic · 21 strings|D ペンタトニック · 21 弦|D пентатоника · 21 струн
+Sol pentatónica · 21 cuerdas|G pentatonic · 21 strings|G ペンタトニック · 21 弦|G пентатоника · 21 струн
+Re–La · 2 cuerdas|D–A · 2 strings|D–A · 2 弦|D–A · 2 струн
+Referencia · 4 calderos|Reference · 4 kettles|基準 · 4 台|Ориентир · 4 котла
+Referencia · 2 calderos|Reference · 2 kettles|基準 · 2 台|Ориентир · 2 котла
+Referencia · tumba / conga / quinto|Reference · tumba / conga / quinto|基準 · トゥンバ / コンガ / キント|Ориентир · тумба / конга / кинто
+Referencia · conga / quinto|Reference · conga / quinto|基準 · コンガ / キント|Ориентир · конга / кинто
+Referencia · hembra / macho|Reference · hembra / macho|基準 · エンブラ / マチョ|Ориентир · эмбра / мачо
+Referencia · bayan / dayan en Do|Reference · bayan / dayan in C|基準 · bayan / ダヤン：C|Ориентир · bayan / даян в C
+Referencia · bayan / dayan en Re|Reference · bayan / dayan in D|基準 · bayan / ダヤン：D|Ориентир · bayan / даян в D
+Do · notas largas|C · long tones|C · ロングトーン|C · длинные ноты
+Do · registro cromático|C · chromatic range|C · 半音階音域|C · хроматический диапазон
+Si♭ · notas largas|B♭ · long tones|B♭ · ロングトーン|B♭ · длинные ноты
+La · notas largas|A · long tones|A · ロングトーン|A · длинные ноты
+Mi♭ · notas largas|E♭ · long tones|E♭ · ロングトーン|E♭ · длинные ноты
+Alto · Mi♭|Alto · E♭|アルト · E♭|Альт · E♭
+Tenor · Si♭|Tenor · B♭|テナー · B♭|Тенор · B♭
+Soprano · Si♭|Soprano · B♭|ソプラノ · B♭|Сопрано · B♭
+Barítono · Mi♭|Baritone · E♭|バリトン · E♭|Баритон · E♭
+Tono real · notas largas|Concert pitch · long tones|実音 · ロングトーン|Концертный строй · длинные ноты
+Fa · notas largas|F · long tones|F · ロングトーン|F · длинные ноты
+Clave de fa · tono real|Bass clef · concert pitch|ヘ音記号 · 実音|Басовый ключ · реальная высота
+Clave de sol · Si♭|Treble clef · B♭|ト音記号 · B♭|Скрипичный ключ · B♭
+Tono real · Si♭|Concert pitch · B♭|実音 · B♭|Концертный строй · B♭
+Tono real · Do|Concert pitch · C|実音 · C|Концертный строй · C
+Tono real · Mi♭|Concert pitch · E♭|実音 · E♭|Концертный строй · E♭
+Tono real · Fa|Concert pitch · F|実音 · F|Концертный строй · F
+Do6 · 6 cuerdas|C6 · 6 strings|C6 · 6 弦|C6 · 6 струн
+Sol abierto · 6 cuerdas|G open · 6 strings|G オープン · 6 弦|G открытый · 6 струн
+Mi abierto · 6 cuerdas|E open · 6 strings|E オープン · 6 弦|E открытый · 6 струн
+Mi9 · 10 cuerdas / pedales libres|E9 · 10 strings / pedals released|E9 · 10 弦 / ペダルを離す|E9 · 10 струн / педали отпущены
+Do6 · 10 cuerdas / pedales libres|C6 · 10 strings / pedals released|C6 · 10 弦 / ペダルを離す|C6 · 10 струн / педали отпущены
+La nota y los Hz indican el tono real. Cada objetivo muestra también la nota escrita. Sostén una nota cómoda, sin vibrato; ajusta la bomba o la unión y comprueba otros registros.|The note and Hz show concert pitch. Each target also shows the written note. Sustain a comfortable note without vibrato; adjust the tuning slide or joint and check other registers.|音名とHzは実音です。各目標には記譜音も表示されます。無理のない音をビブラートなしで伸ばし、抜差管や接合部を調整して他の音域も確認してください。|Нота и Гц показывают реальную высоту; на каждой цели также указана записанная нота. Держите удобную ноту без вибрато, настройте крон или соединение и проверьте другие регистры.
+La tónica del dayan depende de la pieza. El bayan no tiene una altura fija durante la ejecución. Estas notas son referencias editables; usa golpes abiertos y deja decaer el sonido.|The dayan tonic depends on the piece. The bayan has no fixed pitch during performance. These notes are editable references; use open strokes and let the sound decay.|ダヤンの主音は曲によって異なります。バヤンの音高は演奏中に変化します。基準音は編集できます。開放音を鳴らし、余韻を聴いてください。|Тоника даяна зависит от пьесы. Высота баяна меняется при игре. Эти ноты — изменяемые ориентиры; используйте открытые удары и дайте звуку затихнуть.
+Las notas propuestas son referencias, no una afinación obligatoria. El tamaño, el parche y la técnica cambian la lectura. Selecciona un tambor, golpea sin apagarlo y compara también de oído; no fuerces el parche para alcanzar una nota.|These notes are references, not mandatory tunings. Size, head and technique affect the reading. Select one drum, strike without damping and compare by ear too; do not overtighten the head to reach a note.|これらは参考音であり、必須の調律ではありません。大きさ、ヘッド、奏法で測定が変わります。一つの太鼓を選び、消音せず叩いて耳でも比較してください。指定音に合わせるためにヘッドを張りすぎないでください。|Это ориентиры, а не обязательная настройка. Размер, мембрана и техника меняют показания. Выберите один барабан, ударьте без глушения и сравните на слух; не перетягивайте мембрану ради указанной ноты.
+Plantilla de siete cuerdas principales con tónica elegida. El orden y las cuerdas simpáticas dependen del instrumento, la escuela y el raga; no están incluidas. Personaliza esta referencia antes de afinar. La app utiliza temperamento igual, no shrutis.|Seven main strings with a selected tonic. The order and sympathetic strings depend on the instrument, school and raga; sympathetic strings are not included. Customise this reference before tuning. The app uses equal temperament, not shrutis.|主音を設定した主弦7本のテンプレートです。順序や共鳴弦は楽器、流派、ラーガにより異なり、共鳴弦は含みません。調律前に基準音を編集してください。アプリは平均律を使い、シュルティには対応しません。|Шаблон семи основных струн с выбранной тоникой. Порядок и резонансные струны зависят от инструмента, школы и раги; резонансные струны не включены. Измените шаблон перед настройкой. Приложение использует равномерную темперацию, не шрути.
+Plantilla diatónica para salterio de arco de 22 cuerdas. Otros salterios tienen distinta distribución, registro u órdenes: adapta las notas a tu instrumento.|Diatonic template for a 22-string bowed psaltery. Other psalteries have different layouts, registers or courses: adapt the notes to your instrument.|22弦の弓奏プサルタリー用のダイアトニック・テンプレートです。種類によって配置、音域、コースが異なります。楽器に合わせて編集してください。|Диатонический шаблон для 22-струнного смычкового псалтерия. У других моделей иные расположение, регистр или хоры: измените ноты под свой инструмент.
+El temple, las octavas y los órdenes varían según la región y la construcción. Comprueba las notas de esta plantilla y guarda tu temple con nombre. No cambies de octava solo para alcanzar la referencia.|Tuning, octaves and courses vary by region and construction. Check this template and save your tuning with a name. Do not change octaves simply to reach the reference.|調弦、オクターブ、コースは地域や構造によって異なります。内容を確認し、名前を付けて保存してください。基準音に合わせるためだけにオクターブを変えないでください。|Строй, октавы и хоры зависят от региона и конструкции. Проверьте шаблон и сохраните свой строй с именем. Не меняйте октаву только ради указанной высоты.
+La altura de partida depende de la pieza y del intérprete. Estas afinaciones son ejemplos transponibles; usa Trasponer en el editor para conservar los intervalos.|The starting pitch depends on the piece and performer. These tunings are transposable examples; use Transpose in the editor to preserve the intervals.|基音は曲や演奏者によって異なります。これらは移調可能な例です。間隔を保つには編集画面の「移調」を使ってください。|Исходная высота зависит от пьесы и исполнителя. Это транспонируемые примеры; используйте транспонирование в редакторе, чтобы сохранить интервалы.
+Referencia pentatónica de 21 cuerdas; la cuerda 1 es la más aguda. Los puentes y las cuerdas deben corresponder al registro del instrumento. Las notas presionadas no son cuerdas adicionales.|Pentatonic reference for 21 strings; string 1 is the highest. Bridges and strings must suit the instrument's register. Pressed notes are not additional strings.|21弦のペンタトニック基準です。第1弦は最高音です。駒と弦を楽器の音域に合わせてください。押弦による音は追加の弦ではありません。|Пентатонический ориентир для 21 струны; струна 1 — самая высокая. Подставки и струны должны соответствовать регистру инструмента. Прижатые ноты не являются отдельными струнами.
+Elige el número de cuerdas y coloca todas las palancas o pedales en la posición indicada antes de afinar. Los registros varían por modelo; personaliza las notas si es necesario.|Choose the string count and set all levers or pedals to the indicated position before tuning. Registers vary by model; customise the notes if needed.|弦数を選び、すべてのレバーやペダルを指定位置にしてから調律してください。音域はモデルによって異なります。必要に応じて音を編集してください。|Выберите число струн и перед настройкой установите все рычаги или педали в указанное положение. Регистры зависят от модели; при необходимости измените ноты.
+Referencia de cuerdas abiertas, sin pedales ni palancas. El copedent y los ajustes compensados varían por intérprete; los presets usan temperamento igual.|Open strings, with pedals and levers released. Copedents and compensated tunings vary by player; these presets use equal temperament.|ペダルとレバーを離した開放弦の基準です。コペデントや補正調律は演奏者によって異なります。プリセットは平均律です。|Открытые струны с отпущенными педалями и рычагами. Копедент и компенсации зависят от исполнителя; пресеты используют равномерную темперацию.
+Los órdenes y el bordón varían por escuela. Los presets indican cuerdas abiertas en temperamento igual; no describen los intervalos microtonales de un maqam.|Courses and the bass string vary by school. Presets show open strings in equal temperament; they do not describe a maqam's microtonal intervals.|コースと低音弦は流派によって異なります。プリセットは平均律の開放弦であり、マカームの微分音程を表すものではありません。|Хоры и басовая струна зависят от школы. Пресеты показывают открытые струны в равномерной темперации, а не микротональные интервалы макама.
+Afina una cuerda a la vez. Los órdenes dobles o triples muestran cada cuerda por separado, incluidas las octavas. Elige una afinación compatible con el encordado y el registro de tu instrumento.|Tune one string at a time. Double or triple courses show every string separately, including octaves. Choose a tuning compatible with your strings and instrument range.|一弦ずつ調律してください。2本組や3本組のコースは、オクターブ弦も個別に表示します。弦と楽器の音域に適した調弦を選んでください。|Настраивайте по одной струне. В двойных и тройных хорах каждая струна показана отдельно, включая октавные. Выбирайте строй, подходящий струнам и диапазону инструмента.
+
+Si♭ · registro cromático|B♭ · chromatic range|B♭ · 半音階音域|B♭ · хроматический диапазон
+La · registro cromático|A · chromatic range|A · 半音階音域|A · хроматический диапазон
+Mi♭ · registro cromático|E♭ · chromatic range|E♭ · 半音階音域|E♭ · хроматический диапазон
+Alto · registro cromático|Alto · chromatic range|アルト · 半音階音域|Альт · хроматический диапазон
+Tenor · registro cromático|Tenor · chromatic range|テナー · 半音階音域|Тенор · хроматический диапазон
+Soprano · registro cromático|Soprano · chromatic range|ソプラノ · 半音階音域|Сопрано · хроматический диапазон
+Barítono · registro cromático|Baritone · chromatic range|バリトン · 半音階音域|Баритон · хроматический диапазон
+Tono real · registro cromático|Concert pitch · chromatic range|実音 · 半音階音域|Концертный строй · хроматический диапазон
+Fa · registro cromático|F · chromatic range|F · 半音階音域|F · хроматический диапазон
+Desliza el clavijero para explorar|Scroll the headstock to explore|スクロールしてペグを見る|Прокрутите головку грифа для просмотра

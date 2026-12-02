@@ -26,7 +26,8 @@ final class NamedTunings {
                             System.arraycopy(notes,0,full,0,notes.length);notes=full;
                         }
                         if(!StoredState.notes(family,notes))throw new JSONException("Invalid note");
-                        list.add(new Catalog.Profile(row.getString(0),true,notes));
+                        int offset=StoredState.clamp(prefs.getInt("tuningTranspose/"+family+"/"+(-i-1),0),-12,24);
+                        list.add(new Catalog.Profile(row.getString(0),true,offset,notes));
                     }catch(JSONException invalidRow){
                         // Retain this slot: negative tuning IDs in favourites must not move.
                         list.add(new Catalog.Profile(I18n.t("Afinación recuperada"),true,Catalog.ALL[family].profiles[0].notes.clone()));
@@ -54,10 +55,14 @@ final class NamedTunings {
 
     // Negative IDs are independent of future additions to the factory catalog.
     int store(SharedPreferences.Editor edit,int family,int id,String name,int[] notes){
+        return store(edit,family,id,name,notes,0);
+    }
+    int store(SharedPreferences.Editor edit,int family,int id,String name,int[] notes,int writtenOffset){
         List<Catalog.Profile> list=list(family);
-        Catalog.Profile profile=new Catalog.Profile(name,true,notes);
+        Catalog.Profile profile=new Catalog.Profile(name,true,writtenOffset,notes);
         if(id==0){list.add(profile);id=-list.size();}
         else list.set(-id-1,profile);
+        edit.putInt("tuningTranspose/"+family+"/"+id,writtenOffset);
         JSONArray records=new JSONArray();
         for(Catalog.Profile item:list){
             JSONArray row=new JSONArray().put(item.name);

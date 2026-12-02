@@ -358,4 +358,189 @@
     <string name="ui_4f2debbbf4fa" formatted="false">"Settings"</string>
     <string name="ui_7951bf3d20dc" formatted="false">"FLAT"</string>
     <string name="ui_86a716bbc21a" formatted="false">"SHARP"</string>
+    <string name="ui_1d7a4bc10ec3" formatted="false">"Mexican vihuela"</string>
+    <string name="ui_ca6f3c8cf683" formatted="false">"Mexican guitarrón"</string>
+    <string name="ui_90c45995307b" formatted="false">"Jarana jarocha"</string>
+    <string name="ui_931cda7d732a" formatted="false">"Jarana huasteca"</string>
+    <string name="ui_5db95c018084" formatted="false">"Quinta huapanguera"</string>
+    <string name="ui_dc139ac1ff90" formatted="false">"Leona jarocha"</string>
+    <string name="ui_7ae82cd72733" formatted="false">"Cuban tres"</string>
+    <string name="ui_dddc7ea9ccb2" formatted="false">"Puerto Rican cuatro"</string>
+    <string name="ui_12d7896e9af6" formatted="false">"Colombian tiple"</string>
+    <string name="ui_93dbd3f4d4bc" formatted="false">"Bandola llanera"</string>
+    <string name="ui_07c46b2ab9d3" formatted="false">"Cavaquinho"</string>
+    <string name="ui_6287bd979de5" formatted="false">"Ronroco"</string>
+    <string name="ui_62810fe60f67" formatted="false">"Mandola"</string>
+    <string name="ui_0d5807d29014" formatted="false">"Octave mandolin"</string>
+    <string name="ui_1447d7d124ff" formatted="false">"Mandocello"</string>
+    <string name="ui_5e8005d8232a" formatted="false">"Bouzouki"</string>
+    <string name="ui_30f10ab18c03" formatted="false">"Lute"</string>
+    <string name="ui_5fe42c7021bc" formatted="false">"Oud"</string>
+    <string name="ui_2f12ff1a63f8" formatted="false">"Balalaika"</string>
+    <string name="ui_41ce81aa5ec1" formatted="false">"Mountain dulcimer"</string>
+    <string name="ui_a22f99f030e9" formatted="false">"Psaltery"</string>
+    <string name="ui_9788bbfce5ac" formatted="false">"Sitar"</string>
+    <string name="ui_7b82ee22f45f" formatted="false">"Shamisen"</string>
+    <string name="ui_b9ae0ec0c4e4" formatted="false">"Koto"</string>
+    <string name="ui_699f740f3ea8" formatted="false">"Guzheng"</string>
+    <string name="ui_4a75b854e42d" formatted="false">"Erhu"</string>
+    <string name="ui_0f4dd62d33d1" formatted="false">"Orchestral timpani"</string>
+    <string name="ui_866f8790854d" formatted="false">"Congas"</string>
+    <string name="ui_18b511694bf3" formatted="false">"Bongos"</string>
+    <string name="ui_49d46c319a86" formatted="false">"Latin timbales"</string>
+    <string name="ui_d5d08f4ef6ac" formatted="false">"Tabla"</string>
+    <string name="ui_aaa9c6bf782d" formatted="false">"Concert flute"</string>
+    <string name="ui_d774c30e135b" formatted="false">"Clarinet"</string>
+    <string name="ui_b9f4eae1c231" formatted="false">"Saxophone"</string>
+    <string name="ui_ef9601c452aa" formatted="false">"Trumpet"</string>
+    <string name="ui_824c07666ae1" formatted="false">"Trombone"</string>
+    <string name="ui_2039a2f418b1" formatted="false">"French horn"</string>
+    <string name="ui_e085415d72f2" formatted="false">"Euphonium"</string>
+    <string name="ui_a318de0e2213" formatted="false">"Tuba"</string>
+    <string name="ui_93060116b8ed" formatted="false">"Lap steel"</string>
+    <string name="ui_bf67a59181eb" formatted="false">"Pedal steel"</string>
+    <string name="ui_c5fde4feb4d3" formatted="false">"Wind instruments"</string>
+    <string name="ui_e9f9c12253d6" formatted="false">"Tunable percussion"</string>
+    <string name="ui_370e38c2a423" formatted="false">"Zithers and steel guitars"</string>
+    <string name="ui_76db3fceff1b" formatted="false">"Keyboards and chromatic"</string>
+    <string name="ui_e10420e564a9" formatted="false">"String plan"</string>
+    <string name="ui_4ae57eeab20c" formatted="false">"Instrument guide"</string>
+    <string name="ui_0589e2f07ea0" formatted="false">"Find an instrument"</string>
+    <string name="ui_30cfbfcdc640" formatted="false">"Concert pitch"</string>
+    <string name="ui_0b625b2e3515" formatted="false">"Written"</string>
+    <string name="ui_cccc67ac98fe" formatted="false">"Transpose"</string>
+    <string name="ui_a35b601840de" formatted="false">"semitones"</string>
+    <string name="ui_fb394c4767d7" formatted="false">"Outside the A0–C8 range"</string>
+    <string name="ui_59c52b2eccb5" formatted="false">"Repeat note"</string>
+    <string name="ui_05483a9f1dfa" formatted="false">"Cycle through notes"</string>
+    <string name="ui_2ff8d2648ad1" formatted="false">"Concert pitch · written note on each target"</string>
+    <string name="ui_92082b8c257b" formatted="false">"Editable references · strike one head at a time"</string>
+    <string name="ui_d8996138f057" formatted="false">"Conga"</string>
+    <string name="ui_a3e276de1a6e" formatted="false">"Tumba"</string>
+    <string name="ui_e935a3fda8b2" formatted="false">"Quinto"</string>
+    <string name="ui_c3b6f53d3d4d" formatted="false">"Hembra (larger)"</string>
+    <string name="ui_24787ea4ced6" formatted="false">"Macho (smaller)"</string>
+    <string name="ui_7b26e6d4bf1c" formatted="false">"Kettle"</string>
+    <string name="ui_25b5c8ed560b" formatted="false">"Inner"</string>
+    <string name="ui_cd41a1f4fd20" formatted="false">"Outer"</string>
+    <string name="ui_a7dee6988001" formatted="false">"Bowed"</string>
+    <string name="ui_cc80ff05760c" formatted="false">"Plucked"</string>
+    <string name="ui_e0e8f55da57d" formatted="false">"Lever"</string>
+    <string name="ui_f6fc6f8230e1" formatted="false">"Pedal"</string>
+    <string name="ui_379a95d20bac" formatted="false">"Acoustic"</string>
+    <string name="ui_d605716ba5d2" formatted="false">"Acoustic"</string>
+    <string name="ui_3db4fe91079d" formatted="false">"Tenor"</string>
+    <string name="ui_0eb1eee5da40" formatted="false">"Drop D"</string>
+    <string name="ui_50cf242a291d" formatted="false">"Drop C"</string>
+    <string name="ui_baa9f670df68" formatted="false">"Open G"</string>
+    <string name="ui_6e48c72f0cac" formatted="false">"DADGAD"</string>
+    <string name="ui_2f503fc9a9e6" formatted="false">"Open D"</string>
+    <string name="ui_9102abc1a3c9" formatted="false">"Standard · 8 strings"</string>
+    <string name="ui_b302f07499e0" formatted="false">"Drop E · 8 strings"</string>
+    <string name="ui_732aa6239c8f" formatted="false">"Baritone · B"</string>
+    <string name="ui_2a072763f6bc" formatted="false">"Baritone · A"</string>
+    <string name="ui_735ed5a6506a" formatted="false">"Tenor · Chicago"</string>
+    <string name="ui_4920f5cc9b23" formatted="false">"Cross A"</string>
+    <string name="ui_c39f3a0c96eb" formatted="false">"GDGD"</string>
+    <string name="ui_5b0f03bf67da" formatted="false">"A–D–G–C"</string>
+    <string name="ui_47ac0e794d78" formatted="false">"E–A–D–G"</string>
+    <string name="ui_d16238ad0f33" formatted="false">"C major · 22 strings"</string>
+    <string name="ui_ed3dab97f37e" formatted="false">"C major · 34 strings"</string>
+    <string name="ui_dfce8fad0d9d" formatted="false">"C major · 36 strings"</string>
+    <string name="ui_65db10279508" formatted="false">"Pedals at natural · 47 strings"</string>
+    <string name="ui_36cd62b2bb4c" formatted="false">"Pedals at flat · 47 strings"</string>
+    <string name="ui_bdf2c95f782b" formatted="false">"Mariachi · re-entrant"</string>
+    <string name="ui_0e2f642131cf" formatted="false">"Mariachi · A re-entrant"</string>
+    <string name="ui_bf1158bd95f9" formatted="false">"Por cuatro · 8 strings"</string>
+    <string name="ui_c8ef49fb3f9d" formatted="false">"Por menor antiguo · 8 strings"</string>
+    <string name="ui_a47b57efdc79" formatted="false">"Traditional · 5 strings"</string>
+    <string name="ui_c82bd5fd4adc" formatted="false">"G · 8 strings / 5 courses"</string>
+    <string name="ui_0622a85fd88d" formatted="false">"G · 5 strings"</string>
+    <string name="ui_94e22a781c01" formatted="false">"Reference in C · 4 strings"</string>
+    <string name="ui_4ebae4c0bfba" formatted="false">"C · 3 courses"</string>
+    <string name="ui_67dc46cc002f" formatted="false">"D · 3 courses"</string>
+    <string name="ui_ec5de2ed91a6" formatted="false">"B–E–A–D–G · 5 courses"</string>
+    <string name="ui_2f006a217120" formatted="false">"D–G–B–E · 4 triple courses"</string>
+    <string name="ui_20c8f9729aef" formatted="false">"C–F–A–D · 4 triple courses"</string>
+    <string name="ui_cc0c96ba8275" formatted="false">"A–D–A–E · 4 strings"</string>
+    <string name="ui_413a864999c6" formatted="false">"Brazilian · D–G–B–D"</string>
+    <string name="ui_80abe5cd4304" formatted="false">"Portuguese · D–G–B–E"</string>
+    <string name="ui_987677084e19" formatted="false">"Argentine · 5 courses"</string>
+    <string name="ui_1d09127230a2" formatted="false">"Bolivian · 5 courses"</string>
+    <string name="ui_0184611c15a8" formatted="false">"C–G–D–A · 4 pairs"</string>
+    <string name="ui_be977a91855a" formatted="false">"G–D–A–E · 4 pairs"</string>
+    <string name="ui_13a63c3c992e" formatted="false">"Irish · GDAD in unison"</string>
+    <string name="ui_30678e246e71" formatted="false">"Irish · GDAE in unison"</string>
+    <string name="ui_36f995da6379" formatted="false">"Greek · 4 courses"</string>
+    <string name="ui_34f574d793d1" formatted="false">"Greek · 3 courses"</string>
+    <string name="ui_4edbd6f10883" formatted="false">"Spanish · 6 courses"</string>
+    <string name="ui_056af3413892" formatted="false">"Renaissance · G / 6 courses"</string>
+    <string name="ui_cc87ee926852" formatted="false">"Arabic · C / 11 strings"</string>
+    <string name="ui_0a19bebe86e6" formatted="false">"Turkish · 11 strings"</string>
+    <string name="ui_f2d22354ef61" formatted="false">"Prima · E–E–A"</string>
+    <string name="ui_ce0cba024946" formatted="false">"Folk · G–B–D"</string>
+    <string name="ui_6c0e17ae0781" formatted="false">"D Mixolydian · 3 strings"</string>
+    <string name="ui_ea7d64c0827f" formatted="false">"D Ionian · 3 strings"</string>
+    <string name="ui_316493c863cb" formatted="false">"D Mixolydian · doubled melody"</string>
+    <string name="ui_cf4334e5767e" formatted="false">"Reference diatonic · C / 22 strings"</string>
+    <string name="ui_baf95f2d996c" formatted="false">"Reference C · 7 main strings"</string>
+    <string name="ui_a21aa6074168" formatted="false">"Reference C♯ · 7 main strings"</string>
+    <string name="ui_f23cac565001" formatted="false">"Hon chōshi · base C"</string>
+    <string name="ui_e3d0f7e87e0f" formatted="false">"Ni agari · base C"</string>
+    <string name="ui_70f8c9045fb9" formatted="false">"San sagari · base C"</string>
+    <string name="ui_8c5db4834f1f" formatted="false">"Hira jōshi · base D"</string>
+    <string name="ui_79d861ca136b" formatted="false">"D pentatonic · 21 strings"</string>
+    <string name="ui_2a7159b7fe29" formatted="false">"G pentatonic · 21 strings"</string>
+    <string name="ui_fb10637e24ce" formatted="false">"D–A · 2 strings"</string>
+    <string name="ui_b384a515aabd" formatted="false">"Reference · 4 kettles"</string>
+    <string name="ui_be79c17d4ce5" formatted="false">"Reference · 2 kettles"</string>
+    <string name="ui_ceabbc333177" formatted="false">"Reference · tumba / conga / quinto"</string>
+    <string name="ui_58beddeb223e" formatted="false">"Reference · conga / quinto"</string>
+    <string name="ui_c042b6baef77" formatted="false">"Reference · hembra / macho"</string>
+    <string name="ui_6ff977d7b2b6" formatted="false">"Reference · bayan / dayan in C"</string>
+    <string name="ui_cc24ca2cd522" formatted="false">"Reference · bayan / dayan in D"</string>
+    <string name="ui_240d3147a0f2" formatted="false">"C · long tones"</string>
+    <string name="ui_e51f1aef50c8" formatted="false">"C · chromatic range"</string>
+    <string name="ui_7fcb5d757cee" formatted="false">"B♭ · long tones"</string>
+    <string name="ui_6f4ffcf53023" formatted="false">"A · long tones"</string>
+    <string name="ui_d44513496c9f" formatted="false">"E♭ · long tones"</string>
+    <string name="ui_4686349dd60a" formatted="false">"Alto · E♭"</string>
+    <string name="ui_9f754d505fc3" formatted="false">"Tenor · B♭"</string>
+    <string name="ui_756a1bef8c50" formatted="false">"Soprano · B♭"</string>
+    <string name="ui_177b02f97aa4" formatted="false">"Baritone · E♭"</string>
+    <string name="ui_7ec51106ed00" formatted="false">"Concert pitch · long tones"</string>
+    <string name="ui_845ce70fab42" formatted="false">"F · long tones"</string>
+    <string name="ui_46b2815d1ead" formatted="false">"Bass clef · concert pitch"</string>
+    <string name="ui_dbb4a5d13d65" formatted="false">"Treble clef · B♭"</string>
+    <string name="ui_9bcf1204497f" formatted="false">"Concert pitch · B♭"</string>
+    <string name="ui_bd4c49b8fb2e" formatted="false">"Concert pitch · C"</string>
+    <string name="ui_9096dbfd42b2" formatted="false">"Concert pitch · E♭"</string>
+    <string name="ui_6ecea2242e5c" formatted="false">"Concert pitch · F"</string>
+    <string name="ui_8b837d053077" formatted="false">"C6 · 6 strings"</string>
+    <string name="ui_8c57929f5b88" formatted="false">"G open · 6 strings"</string>
+    <string name="ui_9d3d05fac324" formatted="false">"E open · 6 strings"</string>
+    <string name="ui_ca1f9510d37f" formatted="false">"E9 · 10 strings / pedals released"</string>
+    <string name="ui_bbc20a62ef94" formatted="false">"C6 · 10 strings / pedals released"</string>
+    <string name="ui_2e6dcb46fe53" formatted="false">"The note and Hz show concert pitch. Each target also shows the written note. Sustain a comfortable note without vibrato; adjust the tuning slide or joint and check other registers."</string>
+    <string name="ui_212b02d01e8d" formatted="false">"The dayan tonic depends on the piece. The bayan has no fixed pitch during performance. These notes are editable references; use open strokes and let the sound decay."</string>
+    <string name="ui_1d2d4a85c4bf" formatted="false">"These notes are references, not mandatory tunings. Size, head and technique affect the reading. Select one drum, strike without damping and compare by ear too; do not overtighten the head to reach a note."</string>
+    <string name="ui_f7c0be336014" formatted="false">"Seven main strings with a selected tonic. The order and sympathetic strings depend on the instrument, school and raga; sympathetic strings are not included. Customise this reference before tuning. The app uses equal temperament, not shrutis."</string>
+    <string name="ui_c49768852920" formatted="false">"Diatonic template for a 22-string bowed psaltery. Other psalteries have different layouts, registers or courses: adapt the notes to your instrument."</string>
+    <string name="ui_b598676bcce2" formatted="false">"Tuning, octaves and courses vary by region and construction. Check this template and save your tuning with a name. Do not change octaves simply to reach the reference."</string>
+    <string name="ui_52dc089db07d" formatted="false">"The starting pitch depends on the piece and performer. These tunings are transposable examples; use Transpose in the editor to preserve the intervals."</string>
+    <string name="ui_de8f0b99eb8d" formatted="false">"Pentatonic reference for 21 strings; string 1 is the highest. Bridges and strings must suit the instrument\'s register. Pressed notes are not additional strings."</string>
+    <string name="ui_eca4c5792e3e" formatted="false">"Choose the string count and set all levers or pedals to the indicated position before tuning. Registers vary by model; customise the notes if needed."</string>
+    <string name="ui_8d2a42ff2551" formatted="false">"Open strings, with pedals and levers released. Copedents and compensated tunings vary by player; these presets use equal temperament."</string>
+    <string name="ui_a198f343cb71" formatted="false">"Courses and the bass string vary by school. Presets show open strings in equal temperament; they do not describe a maqam\'s microtonal intervals."</string>
+    <string name="ui_f89d88c8ed15" formatted="false">"Tune one string at a time. Double or triple courses show every string separately, including octaves. Choose a tuning compatible with your strings and instrument range."</string>
+    <string name="ui_1589f3657d83" formatted="false">"B♭ · chromatic range"</string>
+    <string name="ui_3ff909a0c895" formatted="false">"A · chromatic range"</string>
+    <string name="ui_f011272fc192" formatted="false">"E♭ · chromatic range"</string>
+    <string name="ui_5fedb51ff5f3" formatted="false">"Alto · chromatic range"</string>
+    <string name="ui_d171c8e2fd44" formatted="false">"Tenor · chromatic range"</string>
+    <string name="ui_43fc7d15d52f" formatted="false">"Soprano · chromatic range"</string>
+    <string name="ui_af3d5138dbcc" formatted="false">"Baritone · chromatic range"</string>
+    <string name="ui_e6e6364b7ba2" formatted="false">"Concert pitch · chromatic range"</string>
+    <string name="ui_235ec7046e41" formatted="false">"F · chromatic range"</string>
+    <string name="ui_62fc70d0d8bc" formatted="false">"Scroll the headstock to explore"</string>
 </resources>
